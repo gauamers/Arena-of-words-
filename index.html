@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#080811">
+    <meta
+        name="description"
+        content="Arena of Words — A world built around language and strategy."
+    >
+
+    <title>Arena of Words</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+
+            --background: #080811;
+            --text: #f3efff;
+            --muted: #aaa2bd;
+            --violet: #a88ae8;
+            --violet-bright: #c7adff;
+            --gold: #e8cf9a;
+            --line: rgba(192, 173, 240, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(
+                    ellipse at 75% 30%,
+                    rgba(86, 62, 126, 0.20),
+                    transparent 45%
+                ),
+                var(--background);
+
+            color: var(--text);
+
+            font-family:
+                Inter,
+                system-ui,
+                -apple-system,
+                "Segoe UI",
+                sans-serif;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .home-screen {
+            position: relative;
+
+            width: min(1180px, calc(100% - 64px));
+            height: 100%;
+
+            max-height: 850px;
+
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+        }
+
+        /* Main title and description */
+
+        .hero-copy {
+            position: relative;
+            z-index: 2;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            color: var(--violet-bright);
+
+            font-size: 10px;
+            letter-spacing: 0.22em;
+        }
+
+        .eyebrow-line {
+            width: 28px;
+            height: 1px;
+
+            background: var(--violet);
+        }
+
+        h1 {
+            margin: 25px 0 20px;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(58px, 7.5vw, 96px);
+            line-height: 0.98;
+
+            letter-spacing: -0.065em;
+        }
+
+        h1 em {
+            color: var(--violet-bright);
+            font-weight: normal;
+        }
+
+        .description {
+            max-width: 430px;
+
+            color: var(--muted);
+
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* Main buttons */
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+
+            margin-top: 34px;
+        }
+
+        .button {
+            min-height: 49px;
+            padding: 0 20px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            border: 1px solid var(--line);
+            border-radius: 7px;
+
+            background: transparent;
+            color: var(--text);
+
+            font-size: 10px;
+            letter-spacing: 0.08em;
+
+            cursor: default;
+        }
+
+        .button-primary {
+            border-color: transparent;
+
+            background:
+                linear-gradient(
+                    130deg,
+                    #9d7bd8,
+                    #7055a8
+                );
+
+            color: white;
+        }
+
+        .button-outline {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .button-ghost {
+            color: var(--muted);
+        }
+
+        /* Decorative artwork */
+
+        .hero-art {
+            position: relative;
+
+            height: 470px;
+
+            display: grid;
+            place-items: center;
+
+            isolation: isolate;
+        }
+
+        .orbit {
+            position: absolute;
+
+            border: 1px solid rgba(174, 144, 240, 0.17);
+            border-radius: 50%;
+        }
+
+        .orbit-one {
+            width: 440px;
+            height: 190px;
+
+            transform: rotate(-24deg);
+        }
+
+        .orbit-two {
+            width: 500px;
+            height: 285px;
+
+            transform: rotate(34deg);
+        }
+
+        .orbit-three {
+            width: 330px;
+            height: 330px;
+
+            border-style: dashed;
+        }
+
+        .hero-card {
+            position: absolute;
+
+            width: 190px;
+            height: 280px;
+
+            padding: 22px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            border: 1px solid rgba(209, 188, 255, 0.38);
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #29213d,
+                    #100e1c 72%
+                );
+
+            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.48);
+        }
+
+        .card-back {
+            transform: rotate(-15deg) translate(-72px, 12px);
+            opacity: 0.65;
+        }
+
+        .card-front {
+            z-index: 2;
+
+            transform: rotate(8deg) translate(28px, -5px);
+
+            background:
+                linear-gradient(
+                    150deg,
+                    #33294b,
+                    #151020 70%
+                );
+        }
+
+        .hero-card .corner {
+            align-self: flex-start;
+
+            color: var(--gold);
+            font: 17px Georgia, serif;
+        }
+
+        .hero-card strong {
+            margin-top: 33px;
+
+            font: 16px Georgia, serif;
+            letter-spacing: 0.22em;
+        }
+
+        .hero-word {
+            margin-top: 19px;
+
+            color: var(--violet-bright);
+
+            font: 29px Georgia, serif;
+        }
+
+        .hero-symbol {
+            margin-top: 18px;
+
+            color: var(--gold);
+            font-size: 31px;
+        }
+
+        .hero-card small {
+            margin-top: auto;
+
+            color: #777087;
+
+            font-size: 8px;
+            letter-spacing: 0.2em;
+        }
+
+        .floating-word {
+            position: absolute;
+
+            color: var(--muted);
+            font: italic 13px Georgia, serif;
+
+            opacity: 0.7;
+        }
+
+        .floating-one {
+            right: 7%;
+            top: 18%;
+        }
+
+        .floating-two {
+            left: 2%;
+            bottom: 20%;
+        }
+
+        .floating-three {
+            left: 10%;
+            top: 17%;
+        }
+
+        /* Smaller screens */
+
+        @media (max-width: 760px) {
+            .home-screen {
+                width: calc(100% - 36px);
+
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+
+                align-content: center;
+            }
+
+            .hero-copy {
+                padding-top: 25px;
+            }
+
+            h1 {
+                font-size: clamp(58px, 14vw, 78px);
+            }
+
+            .description {
+                font-size: 12px;
+            }
+
+            .hero-actions {
+                gap: 8px;
+                margin-top: 25px;
+            }
+
+            .button {
+                min-height: 44px;
+                padding: 0 13px;
+
+                font-size: 9px;
+            }
+
+            .hero-art {
+                height: 300px;
+            }
+
+            .orbit-one {
+                width: 310px;
+                height: 130px;
+            }
+
+            .orbit-two {
+                width: 350px;
+                height: 200px;
+            }
+
+            .orbit-three {
+                width: 240px;
+                height: 240px;
+            }
+
+            .hero-card {
+                width: 130px;
+                height: 195px;
+                padding: 16px;
+            }
+
+            .card-front {
+                transform: rotate(8deg) translate(15px, 0);
+            }
+
+            .card-back {
+                transform: rotate(-15deg) translate(-55px, 10px);
+            }
+
+            .hero-card strong {
+                margin-top: 20px;
+            }
+
+            .hero-word {
+                font-size: 23px;
+            }
+
+            .hero-symbol {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .hero-art {
+                height: 260px;
+            }
+
+            .hero-actions {
+                gap: 6px;
+            }
+
+            .button {
+                padding: 0 10px;
+                font-size: 8px;
+            }
+
+            .hero-card {
+                width: 115px;
+                height: 175px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="home-screen">
+
+        <section class="hero-copy">
+
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                ENGLISH LANGUAGE STRATEGY
+            </div>
+
+            <h1>
+                Arena of<br>
+                <em>Words.</em>
+            </h1>
+
+            <p class="description">
+                A world built around language, strategy,
+                and the power of words.
+            </p>
+
+            <div class="hero-actions">
+
+                <button class="button button-primary" type="button">
+                    ▶ <span>Play</span>
+                </button>
+
+                <button class="button button-outline" type="button">
+                    Challenges &amp; Achievements
+                </button>
+
+                <button class="button button-ghost" type="button">
+                    Dados
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="hero-art" aria-label="Decorative Arena of Words artwork">
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+
+            <div class="hero-card card-back">
+                <span class="corner">WORD</span>
+                <strong>✦</strong>
+                <small>ARENA</small>
+            </div>
+
+            <div class="hero-card card-front">
+                <span class="corner">A</span>
+
+                <strong>ARENA</strong>
+
+                <span class="hero-word">WORDS</span>
+
+                <span class="hero-symbol">✦</span>
+
+                <small>ENGLISH EDITION</small>
+
+            </div>
+
+            <span class="floating-word floating-one">
+                syntax
+            </span>
+
+            <span class="floating-word floating-two">
+                meaning
+            </span>
+
+            <span class="floating-word floating-three">
+                strategy
+            </span>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
