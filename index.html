@@ -5,10 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#09080F">
-  <meta name="description" content="Out of context — Work it out, break it down, get it together, turn it around, take it out.">
+  <meta name="theme-color" content="#080910">
+  <meta name="description" content="Out of context — A world built around language, strategy and words.">
 
-  <title>Out of context — English Language Strategy</title>
+  <title>Out of context</title>
 
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/responsive.css">
@@ -16,169 +16,336 @@
 
 <body>
 
-  <div class="site-background" aria-hidden="true">
-    <div class="background-glow"></div>
-    <div class="background-orbit background-orbit--one"></div>
-    <div class="background-orbit background-orbit--two"></div>
-    <div class="background-grain"></div>
+  <!-- =====================================================
+       BACKGROUND ENVIRONMENT
+  ====================================================== -->
+
+  <div class="environment" aria-hidden="true">
+
+    <div class="environment__glow"></div>
+    <div class="environment__glow environment__glow--secondary"></div>
+
+    <div class="environment__grid"></div>
+
+    <div class="environment__orbit environment__orbit--one"></div>
+    <div class="environment__orbit environment__orbit--two"></div>
+
+    <div class="environment__grain"></div>
+
   </div>
 
-  <div class="site-wrapper">
+
+  <!-- =====================================================
+       APPLICATION
+  ====================================================== -->
+
+  <div class="app" id="app">
 
     <!-- HEADER -->
 
-    <header class="site-header">
+    <header class="header">
 
-      <a class="brand" href="#home" aria-label="Out of context home">
-        <span class="brand__name">OUT OF CONTEXT</span>
-      </a>
+      <div class="header__identity">
 
-      <div class="header-note">
-        <span class="status-indicator"></span>
-        <span>A WORLD BUILT AROUND WORDS</span>
+        <span class="header__brand">OUT OF CONTEXT</span>
+
+        <span class="header__separator"></span>
+
+        <span class="header__edition">LANGUAGE EXPERIENCE</span>
+
+      </div>
+
+      <div class="header__status">
+
+        <span class="status-light"></span>
+
+        <span>LOBBY</span>
+
       </div>
 
     </header>
 
 
-    <!-- MAIN -->
+    <!-- MAIN LOBBY -->
 
-    <main id="home" class="main-content">
+    <main class="lobby" id="lobby">
 
-      <section class="hero" aria-labelledby="hero-title">
+      <!-- INTRODUCTION -->
 
-        <!-- TEXT CONTENT -->
+      <section class="lobby-intro">
 
-        <div class="hero__content">
-
-          <div class="hero__eyebrow">
-            <span class="eyebrow-line"></span>
-            <span>ENGLISH LANGUAGE STRATEGY</span>
-          </div>
-
-          <h1 class="hero__title" id="hero-title">
-            <span class="title-line">Out of</span>
-            <span class="title-line title-line--accent">context.</span>
-          </h1>
-
-          <p class="hero__description">
-            Work it out, break it down, get it together,
-            turn it around, take it out.
-          </p>
-
-          <div class="hero__divider"></div>
-
-          <!-- MAIN NAVIGATION -->
-
-          <nav class="main-navigation" aria-label="Main navigation">
-
-            <button
-              class="nav-button nav-button--primary"
-              type="button"
-              data-navigation="play"
-              id="play-button"
-            >
-              <span>Play</span>
-            </button>
-
-            <button
-              class="nav-button"
-              type="button"
-              data-navigation="challenges"
-              id="challenges-button"
-            >
-              <span>Challenges &amp; Achievements</span>
-            </button>
-
-            <button
-              class="nav-button"
-              type="button"
-              data-navigation="data"
-              id="data-button"
-            >
-              <span>Data</span>
-            </button>
-
-          </nav>
-
-          <div class="hero__signature">
-            <span class="signature-line"></span>
-            <span>THINK DIFFERENTLY. UNDERSTAND DEEPLY.</span>
-          </div>
-
+        <div class="eyebrow">
+          <span class="eyebrow__line"></span>
+          <span>ENGLISH LANGUAGE STRATEGY</span>
         </div>
 
+        <h1 class="lobby-title">
+          Out of
+          <span>context.</span>
+        </h1>
 
-        <!-- VISUAL COMPOSITION -->
+        <p class="lobby-description">
+          Work it out, break it down, get it together,
+          turn it around, take it out.
+        </p>
 
-        <div class="hero__visual" aria-hidden="true">
+      </section>
 
-          <div class="visual-label visual-label--top">
-            meaning
-          </div>
 
-          <div class="visual-label visual-label--right">
-            syntax
-          </div>
+      <!-- CENTRAL MONITOR -->
 
-          <div class="visual-label visual-label--bottom">
-            expression
-          </div>
+      <section
+        class="monitor"
+        id="lobby-monitor"
+        aria-label="Lobby visual environment"
+      >
 
-          <div class="card-orbit card-orbit--one"></div>
-          <div class="card-orbit card-orbit--two"></div>
-          <div class="card-orbit card-orbit--three"></div>
+        <div class="monitor__ambient"></div>
 
-          <div class="floating-card floating-card--back">
+        <div class="monitor__frame">
 
-            <span class="card-small-label">BEYOND</span>
+          <!-- MONITOR TOP BAR -->
 
-            <div class="card-center">
-              <span class="card-star">✦</span>
-              <span class="card-word">WORDS</span>
+          <div class="monitor__topbar">
+
+            <div class="monitor__indicators">
+
+              <span class="monitor-dot monitor-dot--purple"></span>
+              <span class="monitor-dot"></span>
+              <span class="monitor-dot"></span>
+
             </div>
 
-            <span class="card-bottom-label">THINK IN CONTEXT</span>
+            <span class="monitor__label">
+              WORD ENVIRONMENT
+            </span>
+
+            <span class="monitor__edition">
+              OOC — 001
+            </span>
 
           </div>
 
-          <div class="floating-card floating-card--front">
 
-            <span class="card-small-label">OUT OF</span>
+          <!-- MONITOR DISPLAY -->
 
-            <div class="card-center">
-              <span class="card-star">✦</span>
-              <span class="card-word">CONTEXT.</span>
+          <div class="monitor__display" id="lobby-display">
+
+            <div class="display__background">
+
+              <div class="display__light display__light--one"></div>
+              <div class="display__light display__light--two"></div>
+
+              <div class="display__grid"></div>
+
             </div>
 
-            <span class="card-bottom-label">EST. 2026</span>
+
+            <!-- VISUAL DECORATION -->
+
+            <div class="display__coordinates display__coordinates--left">
+              01 / LANGUAGE
+            </div>
+
+            <div class="display__coordinates display__coordinates--right">
+              CONTEXT / 001
+            </div>
+
+
+            <!-- CARD ENVIRONMENT -->
+
+            <div
+              class="card-environment"
+              id="card-environment"
+              aria-label="Floating constellation cards"
+            >
+
+              <div class="card-environment__orbit card-environment__orbit--one"></div>
+              <div class="card-environment__orbit card-environment__orbit--two"></div>
+              <div class="card-environment__orbit card-environment__orbit--three"></div>
+
+
+              <!-- ORBITAL STARS -->
+
+              <div class="orbital-stars" id="orbital-stars">
+
+                <span class="orbital-star" data-star-id="star-01" data-orbit-angle="0">✦</span>
+
+                <span class="orbital-star" data-star-id="star-02" data-orbit-angle="60">✧</span>
+
+                <span class="orbital-star" data-star-id="star-03" data-orbit-angle="120">✦</span>
+
+                <span class="orbital-star" data-star-id="star-04" data-orbit-angle="180">✧</span>
+
+                <span class="orbital-star" data-star-id="star-05" data-orbit-angle="240">✦</span>
+
+                <span class="orbital-star" data-star-id="star-06" data-orbit-angle="300">✧</span>
+
+              </div>
+
+
+              <!-- BACK CARD -->
+
+              <article class="game-card game-card--back" id="card-back">
+
+                <div class="game-card__inner">
+
+                  <div class="game-card__top">
+                    <span>OOC</span>
+                    <span>01</span>
+                  </div>
+
+                  <div class="game-card__symbol">
+                    <span>✧</span>
+                  </div>
+
+                  <div class="game-card__content">
+                    <span class="game-card__small">BEYOND</span>
+                    <span class="game-card__word">WORDS</span>
+                  </div>
+
+                  <div class="game-card__bottom">
+                    <span>EVERY WORD HAS A STORY</span>
+                  </div>
+
+                </div>
+
+              </article>
+
+
+              <!-- FRONT CARD -->
+
+              <article class="game-card game-card--front" id="card-front">
+
+                <div class="game-card__inner">
+
+                  <div class="game-card__top">
+                    <span>OUT OF</span>
+                    <span>CONTEXT</span>
+                  </div>
+
+                  <div class="game-card__symbol">
+                    <span>✦</span>
+                  </div>
+
+                  <div class="game-card__content">
+                    <span class="game-card__small">THE ART OF</span>
+                    <span class="game-card__word">WORDS.</span>
+                  </div>
+
+                  <div class="game-card__bottom">
+                    <span>EST. 2026</span>
+                  </div>
+
+                </div>
+
+              </article>
+
+
+              <!-- PARTICLE LAYER -->
+
+              <div
+                class="particle-layer"
+                id="particle-layer"
+                aria-hidden="true"
+              ></div>
+
+              <canvas
+                class="effect-canvas"
+                id="effect-canvas"
+                aria-hidden="true"
+              ></canvas>
+
+            </div>
+
+
+            <!-- DISPLAY FOOTER -->
+
+            <div class="display__footer">
+
+              <span>THINK · LEARN · DISCOVER</span>
+
+              <span>EVERY WORD MATTERS</span>
+
+            </div>
 
           </div>
 
-          <span class="visual-star visual-star--one">✦</span>
-          <span class="visual-star visual-star--two">✧</span>
-          <span class="visual-star visual-star--three">·</span>
+
+          <!-- MONITOR BOTTOM BAR -->
+
+          <div class="monitor__bottom">
+
+            <span class="monitor__bottom-label">
+              OUT OF CONTEXT
+            </span>
+
+            <span class="monitor__bottom-version">
+              VISUAL SYSTEM 01
+            </span>
+
+          </div>
 
         </div>
 
       </section>
+
+
+      <!-- NAVIGATION -->
+
+      <nav class="lobby-navigation" aria-label="Lobby navigation">
+
+        <button
+          class="lobby-button lobby-button--primary"
+          type="button"
+          data-navigation="play"
+        >
+          <span>Play</span>
+        </button>
+
+        <button
+          class="lobby-button"
+          type="button"
+          data-navigation="challenges"
+        >
+          <span>Challenges &amp; Achievements</span>
+        </button>
+
+        <button
+          class="lobby-button"
+          type="button"
+          data-navigation="data"
+        >
+          <span>Data</span>
+        </button>
+
+      </nav>
+
+
+      <!-- LOWER SIGNATURE -->
+
+      <div class="lobby-signature">
+
+        <span class="lobby-signature__line"></span>
+
+        <span>
+          THINK DIFFERENTLY. UNDERSTAND DEEPLY.
+        </span>
+
+      </div>
 
     </main>
 
 
     <!-- FOOTER -->
 
-    <footer class="site-footer">
+    <footer class="footer">
 
       <span>OUT OF CONTEXT</span>
 
-      <span class="footer-center">
-        LANGUAGE · STRATEGY · DISCOVERY
-      </span>
+      <span>LANGUAGE · STRATEGY · DISCOVERY</span>
 
-      <span class="footer-version">
-        VERSION 01
-      </span>
+      <span>VERSION 01</span>
 
     </footer>
 
