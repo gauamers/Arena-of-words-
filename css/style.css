@@ -1597,6 +1597,57 @@ button:disabled {
 }
 
 
+
+/* =========================================================
+   ADT — INTERACTION LOCK
+========================================================= */
+
+.lobby.is-adt-locked {
+
+  cursor: wait;
+
+}
+
+.lobby.is-adt-locked .lobby-navigation {
+
+  pointer-events: none;
+
+}
+
+.lobby.is-adt-locked .lobby-button {
+
+  opacity: 0.55;
+
+  filter: saturate(0.65);
+
+  cursor: wait;
+
+}
+
+.lobby.is-adt-locked .monitor__frame {
+
+  border-color: rgba(185, 154, 255, 0.35);
+
+  box-shadow:
+
+    0 35px 100px rgba(0, 0, 0, 0.45),
+
+    0 0 55px rgba(146, 110, 199, 0.14);
+
+}
+
+.lobby.is-adt-locked .orbital-stars {
+
+  pointer-events: none;
+
+}
+
+
+/* =========================================================
+   END ADT LOCK VISUAL
+========================================================= */
+
+
 /* =========================================================
    END OF STYLE SYSTEM
 ========================================================= */
