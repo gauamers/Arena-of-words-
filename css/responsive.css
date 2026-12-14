@@ -1,391 +1,544 @@
 
-/* ==================================================
-   LARGE DESKTOPS
-================================================== */
+/* =========================================================
+   ARENA OF WORDS
+   RESPONSIVE SYSTEM
+========================================================= */
 
-@media (min-width: 1500px) and (min-height: 800px) {
-  .app-shell {
-    padding-left: 7vw;
-    padding-right: 7vw;
-  }
+/* =========================================================
+   01. LARGE DESKTOPS
+========================================================= */
+
+@media (min-width: 1500px) {
 
   .home-screen {
-    gap: 4vw;
+    max-width: 1900px;
+
+    margin-inline: auto;
+
+    padding-inline: clamp(100px, 10vw, 190px);
+
+    gap: 5vw;
   }
 
   .hero-title {
-    font-size: clamp(120px, min(9vw, 14vh), 190px);
+    font-size: clamp(8rem, 8vw, 11.5rem);
   }
 
-  .main-menu {
-    margin-top: 62px;
-    gap: 16px;
+  .hero-subtitle {
+    font-size: 1.35rem;
   }
 
   .menu-button {
-    min-height: 62px;
-    padding-left: 27px;
-    padding-right: 27px;
-    font-size: 14px;
+    min-height: 56px;
+
+    padding-inline: 22px;
+
+    font-size: 0.95rem;
   }
 
-  .visual-stage {
-    height: 80vh;
+  .card-scene {
+    width: min(100%, 850px);
   }
 
-  .game-card {
-    width: clamp(300px, 21vw, 390px);
+  .wallpaper-glow {
+    width: 1050px;
   }
 }
 
-/* ==================================================
-   MEDIUM DESKTOPS AND LAPTOPS
-================================================== */
+/* =========================================================
+   02. STANDARD LAPTOPS
+========================================================= */
 
-@media (min-width: 701px) and (max-width: 1200px) {
-  .app-shell {
-    padding-left: 5vw;
-    padding-right: 5vw;
-  }
+@media (min-width: 901px) and (max-width: 1199px) {
 
   .home-screen {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns:
+      minmax(0, 0.95fr)
+      minmax(0, 1.05fr);
+
+    padding-inline: 6vw;
+
+    gap: 2vw;
+  }
+
+  .hero-title {
+    font-size: clamp(4.5rem, 7.5vw, 6.8rem);
+  }
+
+  .card-scene {
+    width: 110%;
+    max-width: 650px;
+  }
+
+  .menu-button {
+    min-height: 44px;
+
+    padding-inline: 13px;
+
+    gap: 15px;
+  }
+}
+
+/* =========================================================
+   03. SHORT DESKTOP SCREENS
+========================================================= */
+
+@media (min-width: 901px) and (max-height: 700px) {
+
+  .home-screen {
+    padding-block: 25px;
+  }
+
+  .hero-title {
+    font-size: clamp(4rem, 6.4vw, 6rem);
+  }
+
+  .hero-ornament {
+    margin-bottom: 16px;
+  }
+
+  .hero-divider {
+    margin-top: 20px;
+  }
+
+  .hero-subtitle {
+    margin-top: 10px;
+    margin-bottom: 22px;
+  }
+
+  .menu-button {
+    min-height: 42px;
+  }
+
+  .card-scene {
+    width: min(100%, 590px);
+  }
+}
+
+/* =========================================================
+   04. TABLETS AND SMALL LAPTOPS
+========================================================= */
+
+@media (min-width: 601px) and (max-width: 900px) {
+
+  .home-screen {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    padding-inline: 4vw;
+
     gap: 1vw;
   }
 
   .hero-title {
-    font-size: clamp(64px, min(8.7vw, 13vh), 112px);
+    font-size: clamp(3.8rem, 8.3vw, 6.2rem);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
   }
 
   .main-menu {
-    gap: 8px;
-    margin-top: 36px;
+    gap: 7px;
   }
 
   .menu-button {
-    min-height: 46px;
-    padding-left: 13px;
-    padding-right: 13px;
-    font-size: 10px;
+    min-height: 43px;
+
+    padding-inline: 11px;
+
+    gap: 10px;
+
+    font-size: 0.72rem;
   }
 
-  .menu-primary {
-    min-width: 90px;
+  .card-scene {
+    width: 115%;
+    max-width: 560px;
   }
 
-  .menu-data {
-    min-width: 65px;
+  .card-stack {
+    width: 51%;
+    height: 69%;
   }
 
-  .visual-stage {
-    min-height: 270px;
-    height: 68vh;
+  .wallpaper-orbit {
+    left: 65%;
   }
 
-  .game-card {
-    width: clamp(190px, 24vw, 280px);
+  .wallpaper-glow {
+    left: 65%;
   }
 }
 
-/* ==================================================
-   PORTRAIT TABLETS AND PHONES
-================================================== */
+/* =========================================================
+   05. MOBILE LANDSCAPE
+========================================================= */
 
-@media (max-width: 700px) and (orientation: portrait) {
-  .app-shell {
-    padding:
-      max(17px, env(safe-area-inset-top))
-      max(18px, env(safe-area-inset-right))
-      max(15px, env(safe-area-inset-bottom))
-      max(18px, env(safe-area-inset-left));
-  }
+@media (max-width: 900px) and (orientation: landscape) {
 
   .home-screen {
-    width: 100%;
-    height: 100%;
+    grid-template-columns:
+      minmax(0, 0.95fr)
+      minmax(0, 1.05fr);
 
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    padding:
+      max(12px, 3vh)
+      max(22px, 5vw);
 
-    gap: 0;
-  }
-
-  .hero {
-    align-items: start;
-    padding-top: clamp(18px, 4vh, 38px);
-  }
-
-  .hero-content {
-    max-width: none;
+    gap: 2vw;
   }
 
   .hero-title {
-    font-size: clamp(58px, 14.5vw, 88px);
-    line-height: 0.91;
+    font-size: clamp(3.2rem, 8.5vh, 5.8rem);
   }
+
+  .hero-ornament {
+    margin-bottom: 12px;
+  }
+
+  .hero-divider {
+    margin-top: 15px;
+  }
+
+  .hero-subtitle {
+    margin-top: 9px;
+    margin-bottom: 17px;
+
+    font-size: clamp(0.75rem, 2vh, 1rem);
+  }
+
+  .main-menu {
+    gap: 6px;
+  }
+
+  .menu-button {
+    min-height: 39px;
+
+    padding-inline: 10px;
+
+    gap: 9px;
+
+    font-size: clamp(0.62rem, 1.7vh, 0.8rem);
+  }
+
+  .card-scene {
+    width: min(100%, 78vh);
+  }
+
+  .card-stack {
+    height: 70%;
+    width: 47%;
+  }
+
+  .wallpaper-glow {
+    width: 65vh;
+  }
+}
+
+/* =========================================================
+   06. MOBILE PORTRAIT
+========================================================= */
+
+@media (max-width: 600px) and (orientation: portrait) {
+
+  .home-screen {
+    display: flex;
+    flex-direction: column;
+
+    align-items: stretch;
+    justify-content: center;
+
+    gap: 0;
+
+    padding:
+      max(24px, env(safe-area-inset-top))
+      clamp(20px, 6vw, 32px)
+      max(24px, env(safe-area-inset-bottom));
+  }
+
+  /* Hero */
+
+  .hero {
+    flex: 0 0 auto;
+
+    align-items: flex-end;
+
+    width: 100%;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+
+  .hero-ornament {
+    width: 56px;
+
+    margin-bottom: clamp(12px, 2.5vh, 22px);
+  }
+
+  .hero-title {
+    font-size: clamp(3.5rem, 12vw, 5.3rem);
+
+    line-height: 0.87;
+  }
+
+  .hero-divider {
+    width: 112px;
+
+    margin-top: 18px;
+  }
+
+  .hero-subtitle {
+    margin-top: 10px;
+    margin-bottom: 22px;
+
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+  }
+
+  /* Menu */
 
   .main-menu {
     display: grid;
 
     grid-template-columns:
-      minmax(0, 0.85fr)
-      minmax(0, 1.75fr)
-      minmax(0, 0.8fr);
+      0.72fr
+      1.8fr
+      0.72fr;
+
+    align-items: stretch;
 
     gap: 7px;
 
-    margin-top: clamp(22px, 4vh, 34px);
+    width: 100%;
+    max-width: 100%;
   }
 
   .menu-button {
+    justify-content: center;
+
     min-width: 0;
-    min-height: 46px;
+    min-height: 45px;
 
-    padding-left: 8px;
-    padding-right: 8px;
+    gap: 5px;
 
-    font-size: clamp(8px, 2.55vw, 11px);
-    letter-spacing: -0.025em;
+    padding-inline: 5px;
+
+    font-size: clamp(0.62rem, 2.5vw, 0.77rem);
+
+    text-align: center;
   }
 
-  .menu-primary,
-  .menu-data {
-    min-width: 0;
+  .menu-button-symbol {
+    font-size: 11px;
   }
+
+  /* Cards */
 
   .visual-stage {
+    flex: 1 1 auto;
+
     width: 100%;
-    height: 100%;
-
     min-height: 0;
-    max-height: 440px;
 
-    overflow: visible;
+    align-items: center;
+    justify-content: center;
   }
 
   .card-scene {
-    width: min(100%, 390px);
+    width: min(100%, 48vh, 420px);
+
     max-height: 100%;
+
+    aspect-ratio: 1 / 0.92;
   }
 
-  .game-card {
-    width: clamp(175px, 51vw, 240px);
-    border-radius: 10px;
+  .card-stack {
+    width: 44%;
+    height: 68%;
   }
 
-  .card-emblem {
-    font-size: 42px;
+  .card-frame {
+    inset: 7px;
   }
 
   .card-word {
-    font-size: 25px;
+    font-size: clamp(18px, 6vw, 27px);
+  }
+
+  .card-emblem {
+    width: clamp(42px, 13vw, 61px);
+  }
+
+  .card-number {
+    font-size: 6px;
   }
 
   .orbit-star {
-    width: 34px;
-    height: 34px;
-    font-size: 20px;
+    width: 32px;
+    height: 32px;
+
+    font-size: 18px;
   }
 
-  .wallpaper-glow {
-    width: 100vw;
-    height: 100vw;
+  /* Atmosphere */
 
-    top: 32%;
-    right: -35%;
+  .wallpaper-glow {
+    width: min(110vw, 600px);
+
+    top: 63%;
+    left: 50%;
   }
 
   .wallpaper-orbit {
-    width: 105vw;
-    height: 37vw;
+    top: 64%;
+    left: 50%;
 
-    top: 54%;
-    right: -22%;
+    width: 95vw;
+    height: 40vw;
   }
 
-  .orbit-three {
-    width: 85vw;
-    height: 34vw;
-  }
-}
-
-/* ==================================================
-   SHORT PORTRAIT SCREENS
-================================================== */
-
-@media (max-width: 700px) and (orientation: portrait) and (max-height: 740px) {
-  .app-shell {
-    padding-top: max(9px, env(safe-area-inset-top));
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-
-  .hero {
-    padding-top: 10px;
-  }
-
-  .hero-title {
-    font-size: clamp(50px, 12.5vw, 70px);
-  }
-
-  .main-menu {
-    margin-top: 17px;
-  }
-
-  .menu-button {
-    min-height: 40px;
-  }
-
-  .visual-stage {
-    max-height: 300px;
-  }
-
-  .game-card {
-    width: clamp(155px, 44vw, 205px);
-  }
-
-  .card-emblem {
-    font-size: 34px;
-  }
-
-  .card-word {
-    font-size: 21px;
+  .wallpaper-grid {
+    background-size: 55px 55px;
   }
 }
 
-/* ==================================================
-   VERY NARROW PHONES
-================================================== */
+/* =========================================================
+   07. VERY SMALL MOBILE SCREENS
+========================================================= */
 
-@media (max-width: 360px) and (orientation: portrait) {
-  .app-shell {
-    padding-left: 13px;
-    padding-right: 13px;
+@media (max-width: 380px) and (orientation: portrait) {
+
+  .home-screen {
+    padding-inline: 17px;
   }
 
   .hero-title {
-    font-size: 56px;
+    font-size: clamp(3.1rem, 12vw, 3.9rem);
+  }
+
+  .hero-subtitle {
+    margin-bottom: 17px;
   }
 
   .main-menu {
-    grid-template-columns:
-      minmax(0, 0.82fr)
-      minmax(0, 1.8fr)
-      minmax(0, 0.75fr);
-
     gap: 5px;
   }
 
   .menu-button {
-    padding-left: 5px;
-    padding-right: 5px;
-    font-size: 8px;
-  }
+    min-height: 41px;
 
-  .game-card {
-    width: 164px;
-  }
-}
-
-/* ==================================================
-   LANDSCAPE PHONES
-================================================== */
-
-@media (max-width: 900px) and (orientation: landscape) {
-  .app-shell {
-    padding:
-      max(8px, env(safe-area-inset-top))
-      5vw
-      max(8px, env(safe-area-inset-bottom));
-  }
-
-  .home-screen {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 1vw;
-  }
-
-  .hero-title {
-    font-size: clamp(42px, min(8vw, 13vh), 80px);
-  }
-
-  .main-menu {
-    gap: 7px;
-    margin-top: 18px;
-  }
-
-  .menu-button {
-    min-height: 38px;
-    padding-left: 10px;
-    padding-right: 10px;
-    font-size: 9px;
-  }
-
-  .menu-primary {
-    min-width: 75px;
-  }
-
-  .menu-data {
-    min-width: 55px;
-  }
-
-  .visual-stage {
-    height: 92%;
-    min-height: 0;
+    font-size: 0.61rem;
   }
 
   .card-scene {
-    width: min(100%, 290px);
+    width: min(100%, 43vh);
   }
 
-  .game-card {
-    width: clamp(130px, 22vw, 190px);
-    border-radius: 8px;
-  }
-
-  .card-emblem {
-    font-size: 30px;
-  }
-
-  .card-word {
-    font-size: 19px;
+  .card-stack {
+    width: 47%;
+    height: 69%;
   }
 
   .orbit-star {
-    width: 28px;
-    height: 28px;
+    width: 29px;
+    height: 29px;
+
     font-size: 16px;
   }
 }
 
-/* ==================================================
-   EXTREMELY SHORT SCREENS
-================================================== */
+/* =========================================================
+   08. VERY SHORT MOBILE SCREENS
+========================================================= */
 
-@media (max-height: 430px) {
-  .hero-title {
-    font-size: clamp(36px, 10vh, 65px);
+@media (max-height: 650px) and (orientation: portrait) {
+
+  .home-screen {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-  .main-menu {
-    margin-top: 14px;
+  .hero-ornament {
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.8rem, 10vw, 4rem);
+  }
+
+  .hero-divider {
+    margin-top: 12px;
+  }
+
+  .hero-subtitle {
+    margin-top: 7px;
+    margin-bottom: 13px;
+  }
+
+  .menu-button {
+    min-height: 38px;
+  }
+
+  .card-scene {
+    width: min(100%, 38vh, 330px);
+  }
+}
+
+/* =========================================================
+   09. EXTREME WIDE SCREENS
+========================================================= */
+
+@media (min-width: 1800px) and (min-aspect-ratio: 2/1) {
+
+  .home-screen {
+    grid-template-columns: 0.9fr 1.1fr;
+
+    padding-inline: 12vw;
+  }
+
+  .hero-title {
+    font-size: clamp(9rem, 8vw, 12rem);
+  }
+
+  .card-scene {
+    width: min(100%, 900px);
+  }
+}
+
+/* =========================================================
+   10. REDUCED VIEWPORT HEIGHT
+========================================================= */
+
+@media (max-height: 480px) {
+
+  .home-screen {
+    padding-block: 10px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 9vh, 4rem);
+  }
+
+  .hero-ornament {
+    margin-bottom: 8px;
+  }
+
+  .hero-divider {
+    margin-top: 9px;
+  }
+
+  .hero-subtitle {
+    margin-top: 6px;
+    margin-bottom: 10px;
   }
 
   .menu-button {
     min-height: 34px;
   }
 
-  .visual-stage {
-    min-height: 0;
-  }
-
-  .game-card {
-    width: clamp(115px, 20vw, 175px);
-  }
-
-  .card-emblem {
-    font-size: 25px;
-  }
-
-  .card-word {
-    font-size: 17px;
+  .card-scene {
+    width: min(100%, 70vh);
   }
 }
