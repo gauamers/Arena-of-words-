@@ -1,9 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en-CA">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <meta name="theme-color" content="#080811">
 
@@ -16,16 +21,30 @@
 
     <style>
 
+        /* =========================================
+           1. GLOBAL SETTINGS
+        ========================================= */
+
         :root {
             color-scheme: dark;
 
             --background: #080811;
             --text: #f3efff;
             --muted: #aaa2bd;
+
             --violet: #a88ae8;
             --violet-bright: #c7adff;
             --gold: #e8cf9a;
+
             --line: rgba(192, 173, 240, 0.18);
+
+            --page-padding: clamp(20px, 5vw, 80px);
+
+            --card-width: clamp(
+                115px,
+                min(14vw, 23vh),
+                190px
+            );
         }
 
         * {
@@ -36,8 +55,14 @@
         body {
             width: 100%;
             height: 100%;
-            min-height: 100%;
+
+            min-width: 0;
+            min-height: 0;
+
             margin: 0;
+
+            overflow: hidden;
+            overscroll-behavior: none;
         }
 
         html {
@@ -45,14 +70,13 @@
         }
 
         body {
-            min-height: 100vh;
-            min-height: 100dvh;
+            position: relative;
+
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
 
             overflow: hidden;
-
-            display: flex;
-            align-items: stretch;
-            justify-content: center;
 
             background:
                 radial-gradient(
@@ -76,57 +100,91 @@
             font: inherit;
         }
 
-        /* Main screen */
+
+        /* =========================================
+           2. MAIN LAYOUT
+        ========================================= */
 
         .home-screen {
             position: relative;
 
-            width: min(1180px, calc(100% - 64px));
+            width: 100%;
+            height: 100%;
 
-            height: 100vh;
-            height: 100dvh;
-
+            min-width: 0;
             min-height: 0;
 
+            padding:
+                clamp(18px, 3.5vh, 42px)
+                var(--page-padding);
+
             display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
+
+            grid-template-columns:
+                minmax(0, 0.95fr)
+                minmax(0, 1.05fr);
+
             align-items: center;
 
-            margin: 0 auto;
+            column-gap: clamp(20px, 4vw, 80px);
+
+            overflow: hidden;
         }
 
-        /* Main title and description */
+
+        /* =========================================
+           3. HERO TEXT
+        ========================================= */
 
         .hero-copy {
             position: relative;
             z-index: 2;
+
+            width: 100%;
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
         }
 
         .eyebrow {
             display: flex;
             align-items: center;
+
             gap: 11px;
 
             color: var(--violet-bright);
 
-            font-size: 10px;
+            font-size: clamp(8px, 0.75vw, 10px);
             letter-spacing: 0.22em;
         }
 
         .eyebrow-line {
-            width: 28px;
+            flex: 0 0 28px;
+
             height: 1px;
 
             background: var(--violet);
         }
 
         h1 {
-            margin: 25px 0 20px;
+            max-width: 100%;
 
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: clamp(58px, 7.5vw, 96px);
+            margin: clamp(16px, 2.5vh, 25px) 0 16px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: clamp(
+                48px,
+                min(7.2vw, 11vh),
+                100px
+            );
+
             line-height: 0.98;
-
             letter-spacing: -0.065em;
         }
 
@@ -136,41 +194,62 @@
         }
 
         .description {
+            width: 100%;
             max-width: 430px;
+
+            margin: 0;
 
             color: var(--muted);
 
-            font-size: 14px;
+            font-size: clamp(11px, 1vw, 14px);
             line-height: 1.8;
         }
 
-        /* Main buttons */
+
+        /* =========================================
+           4. MAIN BUTTONS
+        ========================================= */
 
         .hero-actions {
+            width: 100%;
+            max-width: 560px;
+
             display: flex;
             flex-wrap: wrap;
-            gap: 11px;
+            align-items: center;
 
-            margin-top: 34px;
+            gap: clamp(6px, 0.8vw, 11px);
+
+            margin-top: clamp(20px, 3vh, 34px);
         }
 
         .button {
-            min-height: 49px;
-            padding: 0 20px;
+            min-width: 0;
+            min-height: 46px;
+
+            max-width: 100%;
+
+            padding:
+                0 clamp(10px, 1.4vw, 20px);
 
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+
+            gap: 9px;
 
             border: 1px solid var(--line);
             border-radius: 7px;
 
             background: transparent;
+
             color: var(--text);
 
-            font-size: 10px;
-            letter-spacing: 0.08em;
+            font-size: clamp(8px, 0.75vw, 10px);
+            letter-spacing: 0.06em;
+
+            text-align: center;
+            white-space: normal;
 
             cursor: default;
         }
@@ -196,44 +275,59 @@
             color: var(--muted);
         }
 
-        /* Decorative artwork */
+
+        /* =========================================
+           5. DECORATIVE ARTWORK
+        ========================================= */
 
         .hero-art {
             position: relative;
 
             width: 100%;
-            height: 470px;
+            max-width: 650px;
+
+            height: min(72vh, 650px);
+
+            min-width: 0;
+            min-height: 0;
+
+            margin: auto;
 
             display: grid;
             place-items: center;
 
             isolation: isolate;
+
+            overflow: clip;
         }
 
         .orbit {
             position: absolute;
 
             border: 1px solid rgba(174, 144, 240, 0.17);
+
             border-radius: 50%;
+
+            pointer-events: none;
         }
 
         .orbit-one {
-            width: 440px;
-            height: 190px;
+            width: min(85%, 440px);
+            height: min(42%, 190px);
 
             transform: rotate(-24deg);
         }
 
         .orbit-two {
-            width: 500px;
-            height: 285px;
+            width: min(96%, 500px);
+            height: min(62%, 285px);
 
             transform: rotate(34deg);
         }
 
         .orbit-three {
-            width: 330px;
-            height: 330px;
+            width: min(65%, 330px);
+            aspect-ratio: 1;
 
             border-style: dashed;
         }
@@ -241,16 +335,19 @@
         .hero-card {
             position: absolute;
 
-            width: 190px;
-            height: 280px;
+            width: var(--card-width);
+            height: calc(var(--card-width) * 1.47);
 
-            padding: 22px;
+            max-height: 80%;
+
+            padding: clamp(12px, 1.7vw, 22px);
 
             display: flex;
             flex-direction: column;
             align-items: center;
 
             border: 1px solid rgba(209, 188, 255, 0.38);
+
             border-radius: 12px;
 
             background:
@@ -260,18 +357,24 @@
                     #100e1c 72%
                 );
 
-            box-shadow: 0 35px 75px rgba(0, 0, 0, 0.48);
+            box-shadow:
+                0 35px 75px rgba(0, 0, 0, 0.48);
         }
 
         .card-back {
-            transform: rotate(-15deg) translate(-72px, 12px);
+            transform:
+                rotate(-15deg)
+                translate(-35%, 4%);
+
             opacity: 0.65;
         }
 
         .card-front {
             z-index: 2;
 
-            transform: rotate(8deg) translate(28px, -5px);
+            transform:
+                rotate(8deg)
+                translate(15%, -2%);
 
             background:
                 linear-gradient(
@@ -285,29 +388,38 @@
             align-self: flex-start;
 
             color: var(--gold);
-            font: 17px Georgia, serif;
+
+            font: clamp(13px, 1.3vw, 17px) Georgia, serif;
         }
 
         .hero-card strong {
-            margin-top: 33px;
+            margin-top: 18%;
 
-            font: 16px Georgia, serif;
+            font:
+                clamp(12px, 1.2vw, 16px)
+                Georgia,
+                serif;
+
             letter-spacing: 0.22em;
         }
 
         .hero-word {
-            margin-top: 19px;
+            margin-top: 12%;
 
             color: var(--violet-bright);
 
-            font: 29px Georgia, serif;
+            font:
+                clamp(21px, 2.2vw, 29px)
+                Georgia,
+                serif;
         }
 
         .hero-symbol {
-            margin-top: 18px;
+            margin-top: 12%;
 
             color: var(--gold);
-            font-size: 31px;
+
+            font-size: clamp(22px, 2.4vw, 31px);
         }
 
         .hero-card small {
@@ -315,7 +427,7 @@
 
             color: #777087;
 
-            font-size: 8px;
+            font-size: clamp(6px, 0.6vw, 8px);
             letter-spacing: 0.2em;
         }
 
@@ -323,9 +435,12 @@
             position: absolute;
 
             color: var(--muted);
-            font: italic 13px Georgia, serif;
+
+            font: italic clamp(10px, 1vw, 13px) Georgia, serif;
 
             opacity: 0.7;
+
+            pointer-events: none;
         }
 
         .floating-one {
@@ -343,124 +458,175 @@
             top: 17%;
         }
 
-        /* Mobile and narrow screens */
 
-        @media (max-width: 1024px) and (orientation: portrait) {
+        /* =========================================
+           6. DESKTOP: SHORT SCREENS
+        ========================================= */
+
+        @media (max-height: 720px) and (orientation: landscape) {
 
             .home-screen {
-                width: calc(100% - 36px);
+                padding-top: 12px;
+                padding-bottom: 12px;
 
-                height: 100vh;
-                height: 100dvh;
+                column-gap: 3vw;
+            }
 
-                grid-template-columns: 1fr;
-                grid-template-rows: auto minmax(0, 1fr);
+            h1 {
+                font-size: clamp(
+                    43px,
+                    min(6.5vw, 10vh),
+                    76px
+                );
 
-                align-content: stretch;
+                margin-top: 12px;
+                margin-bottom: 12px;
+            }
+
+            .description {
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .hero-actions {
+                margin-top: 18px;
+            }
+
+            .button {
+                min-height: 40px;
+            }
+
+            .hero-art {
+                height: 85%;
+            }
+
+            :root {
+                --card-width: clamp(
+                    105px,
+                    min(12vw, 22vh),
+                    155px
+                );
+            }
+        }
+
+
+        /* =========================================
+           7. NARROW LANDSCAPE SCREENS
+        ========================================= */
+
+        @media (max-width: 760px) and (orientation: landscape) {
+
+            .home-screen {
+                padding: 12px 22px;
+
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    minmax(0, 1fr);
+
+                column-gap: 12px;
+            }
+
+            h1 {
+                font-size: clamp(38px, 7vw, 58px);
+            }
+
+            .hero-actions {
+                margin-top: 14px;
+                gap: 5px;
+            }
+
+            .button {
+                min-height: 36px;
+                padding: 0 9px;
+                font-size: 8px;
+            }
+
+            .hero-art {
+                height: 90%;
+            }
+
+            :root {
+                --card-width: clamp(90px, 17vh, 120px);
+            }
+        }
+
+
+        /* =========================================
+           8. TABLETS AND PORTRAIT SCREENS
+        ========================================= */
+
+        @media (max-width: 900px) and (orientation: portrait) {
+
+            .home-screen {
+                padding:
+                    clamp(18px, 3vh, 35px)
+                    clamp(18px, 5vw, 36px)
+                    8px;
+
+                grid-template-columns: minmax(0, 1fr);
+
+                grid-template-rows:
+                    auto
+                    minmax(0, 1fr);
+
                 align-items: center;
 
-                gap: 0;
-
-                padding: clamp(20px, 4vh, 42px) 0 10px;
+                row-gap: 0;
             }
 
             .hero-copy {
                 width: 100%;
-                padding-top: 0;
-            }
-
-            .eyebrow {
-                font-size: 9px;
             }
 
             h1 {
-                margin: 17px 0 14px;
-
-                font-size: clamp(58px, 10vw, 82px);
+                font-size: clamp(
+                    54px,
+                    10vw,
+                    82px
+                );
             }
 
             .description {
-                max-width: 430px;
-
-                font-size: 13px;
-                line-height: 1.6;
+                font-size: 12px;
             }
 
             .hero-actions {
+                margin-top: 20px;
                 gap: 8px;
-                margin-top: 22px;
             }
 
             .button {
-                min-height: 46px;
-                padding: 0 14px;
-
+                min-height: 43px;
                 font-size: 9px;
             }
 
             .hero-art {
                 width: 100%;
                 height: 100%;
-                min-height: 0;
 
-                max-height: none;
+                max-width: 600px;
+                max-height: 480px;
             }
 
-            .orbit-one {
-                width: min(78vw, 420px);
-                height: min(34vw, 190px);
-            }
-
-            .orbit-two {
-                width: min(88vw, 480px);
-                height: min(50vw, 270px);
-            }
-
-            .orbit-three {
-                width: min(60vw, 320px);
-                height: min(60vw, 320px);
-            }
-
-            .hero-card {
-                width: clamp(125px, 21vw, 165px);
-                height: clamp(185px, 31vw, 245px);
-
-                padding: 18px;
-            }
-
-            .card-front {
-                transform: rotate(8deg) translate(18px, 0);
-            }
-
-            .card-back {
-                transform: rotate(-15deg) translate(-55px, 10px);
-            }
-
-            .hero-card strong {
-                margin-top: 24px;
-            }
-
-            .hero-word {
-                font-size: 25px;
-            }
-
-            .hero-symbol {
-                font-size: 27px;
-            }
-
-            .floating-word {
-                font-size: 11px;
+            :root {
+                --card-width: clamp(
+                    115px,
+                    min(21vw, 17vh),
+                    165px
+                );
             }
 
         }
 
-        /* Very small phones */
+
+        /* =========================================
+           9. SMALL MOBILE SCREENS
+        ========================================= */
 
         @media (max-width: 390px) and (orientation: portrait) {
 
             .home-screen {
-                width: calc(100% - 28px);
-                padding-top: 18px;
+                padding: 16px 14px 5px;
             }
 
             .eyebrow {
@@ -468,7 +634,10 @@
             }
 
             h1 {
-                font-size: clamp(53px, 13vw, 64px);
+                font-size: clamp(49px, 13vw, 62px);
+
+                margin-top: 14px;
+                margin-bottom: 12px;
             }
 
             .description {
@@ -476,126 +645,195 @@
             }
 
             .hero-actions {
-                gap: 6px;
-                margin-top: 18px;
-            }
-
-            .button {
-                min-height: 42px;
-                padding: 0 10px;
-
-                font-size: 8px;
-            }
-
-            .hero-card {
-                width: 112px;
-                height: 170px;
-
-                padding: 14px;
-            }
-
-            .hero-card strong {
-                margin-top: 18px;
-                font-size: 13px;
-            }
-
-            .hero-word {
-                font-size: 21px;
-            }
-
-            .hero-symbol {
-                font-size: 23px;
-            }
-
-        }
-
-        /* Landscape phones and tablets */
-
-        @media (max-height: 520px) and (orientation: landscape) {
-
-            .home-screen {
-                width: calc(100% - 40px);
-                grid-template-columns: 1fr 1fr;
-            }
-
-            h1 {
-                font-size: clamp(42px, 8vw, 66px);
-                margin: 12px 0;
-            }
-
-            .hero-actions {
-                margin-top: 15px;
+                margin-top: 16px;
                 gap: 6px;
             }
 
             .button {
-                min-height: 38px;
-                padding: 0 10px;
+                min-height: 40px;
+                padding: 0 9px;
                 font-size: 8px;
             }
 
             .hero-art {
-                height: 100%;
+                max-height: 330px;
             }
 
-            .hero-card {
-                width: 105px;
-                height: 155px;
+            :root {
+                --card-width: 112px;
             }
 
-            .orbit-one {
-                width: 300px;
-                height: 120px;
+        }
+
+
+        /* =========================================
+           10. AUTOMATIC COMPACT MODE
+        ========================================= */
+
+        .layout-compact .home-screen {
+            padding: 12px clamp(14px, 2.5vw, 28px);
+
+            column-gap: 18px;
+        }
+
+        .layout-compact h1 {
+            font-size: clamp(
+                42px,
+                min(6vw, 9vh),
+                72px
+            );
+
+            margin-top: 12px;
+            margin-bottom: 10px;
+        }
+
+        .layout-compact .hero-actions {
+            margin-top: 15px;
+            gap: 6px;
+        }
+
+        .layout-compact .button {
+            min-height: 37px;
+            padding: 0 10px;
+        }
+
+        .layout-compact .hero-art {
+            height: 85%;
+        }
+
+        .layout-compact {
+            --card-width: clamp(
+                95px,
+                min(11vw, 20vh),
+                145px
+            );
+        }
+
+
+        /* =========================================
+           11. EMERGENCY FIT MODE
+        ========================================= */
+
+        .layout-ultra-compact .home-screen {
+            padding: 8px 12px;
+
+            column-gap: 10px;
+        }
+
+        .layout-ultra-compact h1 {
+            font-size: clamp(35px, 5vw, 52px);
+
+            margin: 8px 0;
+        }
+
+        .layout-ultra-compact .eyebrow {
+            font-size: 7px;
+        }
+
+        .layout-ultra-compact .description {
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .layout-ultra-compact .hero-actions {
+            margin-top: 10px;
+            gap: 4px;
+        }
+
+        .layout-ultra-compact .button {
+            min-height: 32px;
+            padding: 0 7px;
+
+            font-size: 7px;
+        }
+
+        .layout-ultra-compact .hero-art {
+            height: 70%;
+        }
+
+        .layout-ultra-compact .floating-word {
+            display: none;
+        }
+
+        .layout-ultra-compact {
+            --card-width: 90px;
+        }
+
+
+        /* Hide decoration if the viewport is extremely limited */
+
+        .layout-ultra-compact .hero-art {
+            opacity: 0.45;
+        }
+
+        @media (max-height: 430px) {
+
+            .hero-art {
+                height: 65%;
             }
 
-            .orbit-two {
-                width: 340px;
-                height: 180px;
-            }
-
-            .orbit-three {
-                width: 210px;
-                height: 210px;
+            .floating-word {
+                display: none;
             }
 
         }
 
     </style>
-
 </head>
 
 <body>
 
     <main class="home-screen">
 
+        <!-- Main text -->
+
         <section class="hero-copy">
 
             <div class="eyebrow">
+
                 <span class="eyebrow-line"></span>
+
                 ENGLISH LANGUAGE STRATEGY
+
             </div>
+
 
             <h1>
                 Arena of<br>
                 <em>Words.</em>
             </h1>
 
+
             <p class="description">
                 A world built around language, strategy,
                 and the power of words.
             </p>
 
+
+            <!-- Inactive buttons for now -->
+
             <div class="hero-actions">
 
-                <button class="button button-primary" type="button">
+                <button
+                    class="button button-primary"
+                    type="button"
+                >
                     ▶ <span>Play</span>
                 </button>
 
-                <button class="button button-outline" type="button">
+
+                <button
+                    class="button button-outline"
+                    type="button"
+                >
                     Challenges &amp; Achievements
                 </button>
 
-                <button class="button button-ghost" type="button">
+
+                <button
+                    class="button button-ghost"
+                    type="button"
+                >
                     Dados
                 </button>
 
@@ -603,14 +841,20 @@
 
         </section>
 
+
+        <!-- Decorative artwork -->
+
         <section
             class="hero-art"
             aria-label="Decorative Arena of Words artwork"
         >
 
             <div class="orbit orbit-one"></div>
+
             <div class="orbit orbit-two"></div>
+
             <div class="orbit orbit-three"></div>
+
 
             <div class="hero-card card-back">
 
@@ -621,6 +865,7 @@
                 <small>ARENA</small>
 
             </div>
+
 
             <div class="hero-card card-front">
 
@@ -635,6 +880,7 @@
                 <small>ENGLISH EDITION</small>
 
             </div>
+
 
             <span class="floating-word floating-one">
                 syntax
@@ -651,6 +897,151 @@
         </section>
 
     </main>
+
+
+    <!-- =========================================
+         12. INTERFACE FIT EVALUATION SYSTEM
+    ========================================= -->
+
+    <script>
+
+        function evaluateLayout() {
+
+            const body = document.body;
+
+            const main = document.querySelector(".home-screen");
+
+            const importantElements = [
+                document.querySelector(".hero-copy"),
+                document.querySelector(".hero-actions"),
+                document.querySelector(".hero-art"),
+                ...document.querySelectorAll(".hero-actions .button")
+            ];
+
+            const viewportWidth = document.documentElement.clientWidth;
+            const viewportHeight = document.documentElement.clientHeight;
+
+            const tolerance = 2;
+
+            function hasOverflow() {
+
+                const mainRect = main.getBoundingClientRect();
+
+                if (
+                    mainRect.left < -tolerance ||
+                    mainRect.top < -tolerance ||
+                    mainRect.right > viewportWidth + tolerance ||
+                    mainRect.bottom > viewportHeight + tolerance
+                ) {
+                    return true;
+                }
+
+                for (const element of importantElements) {
+
+                    if (!element) {
+                        continue;
+                    }
+
+                    const rect = element.getBoundingClientRect();
+
+                    if (
+                        rect.left < -tolerance ||
+                        rect.top < -tolerance ||
+                        rect.right > viewportWidth + tolerance ||
+                        rect.bottom > viewportHeight + tolerance
+                    ) {
+                        return true;
+                    }
+
+                }
+
+                return false;
+            }
+
+
+            /* Start by testing the normal layout */
+
+            body.classList.remove(
+                "layout-compact",
+                "layout-ultra-compact"
+            );
+
+
+            requestAnimationFrame(() => {
+
+                /* First adaptation */
+
+                if (hasOverflow()) {
+
+                    body.classList.add("layout-compact");
+
+                }
+
+
+                requestAnimationFrame(() => {
+
+                    /* Second adaptation */
+
+                    if (hasOverflow()) {
+
+                        body.classList.add("layout-ultra-compact");
+
+                    }
+
+                });
+
+            });
+
+        }
+
+
+        /* Evaluate after the page loads */
+
+        window.addEventListener(
+            "load",
+            evaluateLayout
+        );
+
+
+        /* Evaluate after viewport changes */
+
+        window.addEventListener(
+            "resize",
+            evaluateLayout
+        );
+
+
+        /* Evaluate browser zoom and visual viewport changes */
+
+        if (window.visualViewport) {
+
+            window.visualViewport.addEventListener(
+                "resize",
+                evaluateLayout
+            );
+
+        }
+
+
+        /* Evaluate after orientation changes */
+
+        window.addEventListener(
+            "orientationchange",
+            evaluateLayout
+        );
+
+
+        /* Evaluate after fonts finish loading */
+
+        if (document.fonts && document.fonts.ready) {
+
+            document.fonts.ready.then(
+                evaluateLayout
+            );
+
+        }
+
+    </script>
 
 </body>
 
