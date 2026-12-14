@@ -1,0 +1,1309 @@
+/* =========================================================
+   OUT OF CONTEXT
+   SINGLE-SCREEN LOBBY
+   MAIN VISUAL SYSTEM
+========================================================= */
+
+
+/* =========================================================
+   01. DESIGN TOKENS
+========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  --black: #080910;
+  --black-soft: #0D0E18;
+  --black-panel: #11121D;
+
+  --surface: #171827;
+  --surface-light: #202136;
+
+  --purple: #B99AFF;
+  --purple-light: #D0B9FF;
+  --purple-dark: #7855B4;
+
+  --gold: #E0C991;
+  --gold-soft: #A99570;
+
+  --white: #F3F0F9;
+  --text-soft: #A8A4B5;
+  --text-muted: #747184;
+
+  --border: rgba(213, 195, 255, 0.12);
+  --border-light: rgba(213, 195, 255, 0.22);
+
+  --font-display: Georgia, "Times New Roman", serif;
+
+  --font-ui:
+    Inter,
+    "Segoe UI",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+
+  --page-max: 1700px;
+
+  --page-padding: clamp(14px, 4vw, 75px);
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --transition-fast: 200ms ease;
+  --transition-normal: 400ms ease;
+
+  --header-height: clamp(42px, 7vh, 88px);
+  --footer-height: clamp(30px, 5vh, 65px);
+
+}
+
+
+/* =========================================================
+   02. RESET AND VIEWPORT CONTROL
+========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: 0;
+
+  -webkit-user-select: none;
+  user-select: none;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background: var(--black);
+
+  scroll-behavior: auto;
+
+  overscroll-behavior: none;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--black);
+
+  color: var(--white);
+
+  font-family: var(--font-ui);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  color: inherit;
+}
+
+#app {
+  isolation: isolate;
+}
+
+
+/* =========================================================
+   03. ENVIRONMENT
+========================================================= */
+
+.environment {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(76, 54, 113, 0.10),
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      #080910,
+      #0B0A13 55%,
+      #080910
+    );
+}
+
+.environment__glow {
+  position: absolute;
+
+  width: 75vw;
+  height: 75vw;
+
+  max-width: 1100px;
+  max-height: 1100px;
+
+  top: 5%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(123, 85, 179, 0.10),
+    transparent 68%
+  );
+
+  filter: blur(50px);
+}
+
+.environment__glow--secondary {
+  width: 45vw;
+  height: 45vw;
+
+  top: 48%;
+  left: 75%;
+
+  opacity: 0.5;
+
+  background: radial-gradient(
+    circle,
+    rgba(101, 75, 159, 0.12),
+    transparent 70%
+  );
+}
+
+.environment__grid {
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.12;
+
+  background-image:
+    linear-gradient(
+      rgba(185, 154, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(185, 154, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 65px 65px;
+
+  mask-image: radial-gradient(
+    ellipse,
+    black 10%,
+    transparent 78%
+  );
+}
+
+.environment__orbit {
+  position: absolute;
+
+  border: 1px solid rgba(188, 162, 235, 0.045);
+
+  border-radius: 50%;
+}
+
+.environment__orbit--one {
+  width: 100vw;
+  height: 38vw;
+
+  top: 30%;
+  left: 10%;
+
+  transform: rotate(-22deg);
+}
+
+.environment__orbit--two {
+  width: 90vw;
+  height: 48vw;
+
+  top: 42%;
+  left: 25%;
+
+  transform: rotate(26deg);
+}
+
+.environment__grain {
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.025;
+
+  background-image: url(
+    "data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"
+  );
+}
+
+
+/* =========================================================
+   04. APPLICATION STRUCTURE
+   SINGLE VIEWPORT GRID
+========================================================= */
+
+.app {
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+  max-width: var(--page-max);
+
+  height: 100vh;
+  height: 100dvh;
+
+  min-height: 0;
+
+  margin: 0 auto;
+
+  padding:
+    env(safe-area-inset-top, 0px)
+    var(--page-padding)
+    env(safe-area-inset-bottom, 0px);
+
+  display: grid;
+
+  grid-template-rows:
+    var(--header-height)
+    minmax(0, 1fr)
+    var(--footer-height);
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   05. HEADER
+========================================================= */
+
+.header {
+  position: relative;
+
+  z-index: 5;
+
+  width: 100%;
+  min-height: 0;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.header__identity {
+  min-width: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+}
+
+.header__brand {
+  color: var(--white);
+
+  font-size: clamp(9px, 0.8vw, 12px);
+
+  font-weight: 650;
+
+  letter-spacing: 0.20em;
+
+  white-space: nowrap;
+}
+
+.header__separator {
+  flex: 0 0 1px;
+
+  width: 1px;
+  height: 16px;
+
+  background: var(--border-light);
+}
+
+.header__edition {
+  color: var(--text-muted);
+
+  font-size: 9px;
+
+  letter-spacing: 0.16em;
+
+  white-space: nowrap;
+}
+
+.header__status {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color: var(--text-soft);
+
+  font-size: 9px;
+
+  letter-spacing: 0.16em;
+
+  white-space: nowrap;
+}
+
+.status-light {
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+
+  background: var(--purple);
+
+  box-shadow: 0 0 14px rgba(185, 154, 255, 0.75);
+}
+
+
+/* =========================================================
+   06. LOBBY STRUCTURE
+   CONTENT MUST FIT THE REMAINING HEIGHT
+========================================================= */
+
+.lobby {
+  width: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  display: grid;
+
+  grid-template-rows:
+    auto
+    minmax(0, 1fr)
+    auto
+    auto;
+
+  align-content: stretch;
+
+  justify-items: stretch;
+
+  gap: clamp(5px, 1.1vh, 14px);
+
+  padding: clamp(5px, 1.2vh, 15px) 0;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   07. INTRODUCTION
+========================================================= */
+
+.lobby-intro {
+  position: relative;
+
+  z-index: 3;
+
+  width: 100%;
+  max-width: 850px;
+
+  min-width: 0;
+
+  margin: 0;
+
+  align-self: center;
+}
+
+.eyebrow {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: clamp(5px, 1vh, 13px);
+
+  color: var(--purple);
+
+  font-size: clamp(7px, 0.7vw, 10px);
+
+  font-weight: 600;
+
+  letter-spacing: 0.19em;
+}
+
+.eyebrow__line {
+  width: 30px;
+  height: 1px;
+
+  flex: 0 0 30px;
+
+  background: var(--purple);
+}
+
+.lobby-title {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  font-family: var(--font-display);
+
+  font-size: clamp(2.5rem, 6.5vw, 7rem);
+
+  font-weight: 400;
+
+  line-height: 0.88;
+
+  letter-spacing: -0.075em;
+}
+
+.lobby-title span {
+  color: var(--purple);
+
+  font-style: italic;
+}
+
+.lobby-description {
+  max-width: 650px;
+
+  margin-top: clamp(7px, 1.3vh, 18px);
+
+  color: var(--text-soft);
+
+  font-size: clamp(9px, 1.1vw, 16px);
+
+  line-height: 1.5;
+
+  letter-spacing: 0.015em;
+}
+
+
+/* =========================================================
+   08. MONITOR
+========================================================= */
+
+.monitor {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  isolation: isolate;
+}
+
+.monitor__ambient {
+  position: absolute;
+
+  z-index: -1;
+
+  inset: -12% -5%;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(124, 86, 186, 0.14),
+    transparent 68%
+  );
+
+  filter: blur(55px);
+
+  pointer-events: none;
+}
+
+.monitor__frame {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(204, 184, 245, 0.20);
+
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(28, 26, 42, 0.96),
+    rgba(12, 13, 22, 0.98)
+  );
+
+  box-shadow:
+    0 25px 75px rgba(0, 0, 0, 0.40),
+    0 0 65px rgba(112, 77, 165, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+  transition:
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.monitor__frame:hover {
+  border-color: rgba(205, 181, 255, 0.29);
+
+  box-shadow:
+    0 25px 75px rgba(0, 0, 0, 0.40),
+    0 0 75px rgba(112, 77, 165, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+
+/* =========================================================
+   09. MONITOR TOP BAR
+========================================================= */
+
+.monitor__topbar {
+  position: relative;
+
+  z-index: 4;
+
+  flex: 0 0 clamp(27px, 4vh, 43px);
+
+  min-height: 0;
+
+  padding: 0 clamp(9px, 1.5vw, 20px);
+
+  display: grid;
+
+  grid-template-columns: 1fr 2fr 1fr;
+
+  align-items: center;
+
+  gap: 10px;
+
+  border-bottom: 1px solid rgba(210, 190, 255, 0.09);
+
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.monitor__indicators {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+}
+
+.monitor-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #494656;
+}
+
+.monitor-dot--purple {
+  background: var(--purple);
+
+  box-shadow: 0 0 10px rgba(185, 154, 255, 0.6);
+}
+
+.monitor__label,
+.monitor__edition {
+  color: var(--text-muted);
+
+  font-size: clamp(6px, 0.55vw, 8px);
+
+  font-weight: 500;
+
+  letter-spacing: 0.13em;
+
+  white-space: nowrap;
+}
+
+.monitor__label {
+  text-align: center;
+}
+
+.monitor__edition {
+  text-align: right;
+}
+
+
+/* =========================================================
+   10. MONITOR DISPLAY
+   FLEXIBLE CENTRAL AREA
+========================================================= */
+
+.monitor__display {
+  position: relative;
+
+  flex: 1 1 0;
+
+  width: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(76, 55, 109, 0.16),
+      transparent 60%
+    ),
+    linear-gradient(
+      145deg,
+      #0E0D19,
+      #0A0B13 70%,
+      #100D1A
+    );
+}
+
+.display__background {
+  position: absolute;
+
+  inset: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+.display__light {
+  position: absolute;
+
+  width: 55%;
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  filter: blur(65px);
+}
+
+.display__light--one {
+  top: 10%;
+  left: 22%;
+
+  background: rgba(127, 89, 184, 0.13);
+}
+
+.display__light--two {
+  bottom: -35%;
+  right: -5%;
+
+  background: rgba(77, 68, 153, 0.12);
+}
+
+.display__grid {
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.18;
+
+  background-image:
+    linear-gradient(
+      rgba(194, 173, 244, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(194, 173, 244, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 45px 45px;
+
+  mask-image: radial-gradient(
+    ellipse,
+    black 5%,
+    transparent 82%
+  );
+}
+
+
+/* =========================================================
+   11. DISPLAY LABELS
+========================================================= */
+
+.display__coordinates {
+  position: absolute;
+
+  z-index: 2;
+
+  top: clamp(8px, 2vh, 27px);
+
+  color: rgba(188, 178, 209, 0.45);
+
+  font-size: clamp(5px, 0.55vw, 8px);
+
+  font-weight: 500;
+
+  letter-spacing: 0.16em;
+}
+
+.display__coordinates--left {
+  left: clamp(9px, 2vw, 30px);
+}
+
+.display__coordinates--right {
+  right: clamp(9px, 2vw, 30px);
+}
+
+.display__footer {
+  position: absolute;
+
+  z-index: 3;
+
+  right: clamp(9px, 2vw, 30px);
+  bottom: clamp(8px, 1.8vh, 25px);
+  left: clamp(9px, 2vw, 30px);
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  color: rgba(188, 178, 209, 0.53);
+
+  font-size: clamp(5px, 0.55vw, 8px);
+
+  letter-spacing: 0.12em;
+}
+
+
+/* =========================================================
+   12. CARD ENVIRONMENT
+========================================================= */
+
+.card-environment {
+  position: absolute;
+
+  inset: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  isolation: isolate;
+}
+
+.card-environment__orbit {
+  position: absolute;
+
+  width: 49%;
+  height: 38%;
+
+  border: 1px solid rgba(192, 163, 239, 0.20);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.card-environment__orbit--one {
+  transform: rotate(-28deg);
+}
+
+.card-environment__orbit--two {
+  width: 59%;
+  height: 31%;
+
+  transform: rotate(38deg);
+
+  opacity: 0.75;
+}
+
+.card-environment__orbit--three {
+  width: 39%;
+  height: 58%;
+
+  transform: rotate(65deg);
+
+  opacity: 0.5;
+}
+
+
+/* =========================================================
+   13. GAME CARDS
+========================================================= */
+
+.game-card {
+  position: absolute;
+
+  width: clamp(100px, min(17vw, 25vh), 225px);
+
+  aspect-ratio: 0.69;
+
+  padding: 8px;
+
+  border: 1px solid rgba(225, 204, 255, 0.31);
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #322847,
+    #191627 58%,
+    #100F18
+  );
+
+  box-shadow:
+    0 30px 65px rgba(0, 0, 0, 0.45),
+    0 0 35px rgba(146, 110, 199, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+  transform-style: preserve-3d;
+
+  will-change: transform;
+
+  transition:
+    filter 450ms ease,
+    box-shadow 450ms ease;
+}
+
+.game-card__inner {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-between;
+
+  padding: 10px 8px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(225, 204, 255, 0.12);
+
+  border-radius: 7px;
+
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(179, 143, 238, 0.15),
+      transparent 55%
+    ),
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.025),
+      transparent
+    );
+}
+
+.game-card__top,
+.game-card__bottom {
+  position: relative;
+
+  z-index: 2;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 5px;
+
+  color: rgba(227, 213, 247, 0.67);
+
+  font-family: var(--font-display);
+
+  font-size: clamp(5px, 0.55vw, 8px);
+
+  letter-spacing: 0.13em;
+}
+
+.game-card__bottom {
+  justify-content: center;
+
+  font-family: var(--font-ui);
+
+  font-size: clamp(5px, 0.48vw, 7px);
+}
+
+.game-card__symbol {
+  position: absolute;
+
+  top: 35%;
+  left: 0;
+
+  width: 100%;
+
+  display: flex;
+
+  justify-content: center;
+
+  color: var(--gold);
+
+  font-size: clamp(22px, 2.4vw, 34px);
+
+  text-shadow: 0 0 22px rgba(224, 201, 145, 0.42);
+}
+
+.game-card__content {
+  position: absolute;
+
+  top: 51%;
+  left: 0;
+
+  width: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 7px;
+
+  transform: translateY(-50%);
+}
+
+.game-card__small {
+  color: rgba(229, 216, 245, 0.62);
+
+  font-size: clamp(5px, 0.5vw, 7px);
+
+  letter-spacing: 0.18em;
+}
+
+.game-card__word {
+  color: var(--white);
+
+  font-family: var(--font-display);
+
+  font-size: clamp(17px, 2vw, 29px);
+
+  font-style: italic;
+
+  letter-spacing: -0.04em;
+}
+
+.game-card--back {
+  z-index: 1;
+
+  transform: translate(-22%, 5%) rotate(-11deg);
+
+  opacity: 0.84;
+}
+
+.game-card--front {
+  z-index: 2;
+
+  transform: translate(15%, -3%) rotate(8deg);
+}
+
+.card-environment:hover .game-card--front {
+  filter: brightness(1.09);
+}
+
+
+/* =========================================================
+   14. ORBITAL STARS
+========================================================= */
+
+.orbital-stars {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 4;
+
+  pointer-events: none;
+}
+
+.orbital-star {
+  position: absolute;
+
+  display: grid;
+
+  place-items: center;
+
+  width: clamp(22px, 2.2vw, 30px);
+  height: clamp(22px, 2.2vw, 30px);
+
+  color: var(--gold);
+
+  font-family: var(--font-display);
+
+  font-size: clamp(16px, 1.6vw, 22px);
+
+  text-shadow:
+    0 0 9px rgba(224, 201, 145, 0.65),
+    0 0 22px rgba(185, 154, 255, 0.35);
+
+  pointer-events: auto;
+
+  cursor: grab;
+
+  touch-action: none;
+}
+
+.orbital-star:nth-child(1) {
+  top: 19%;
+  left: 51%;
+}
+
+.orbital-star:nth-child(2) {
+  top: 30%;
+  left: 72%;
+}
+
+.orbital-star:nth-child(3) {
+  top: 60%;
+  left: 77%;
+}
+
+.orbital-star:nth-child(4) {
+  top: 76%;
+  left: 47%;
+}
+
+.orbital-star:nth-child(5) {
+  top: 61%;
+  left: 23%;
+}
+
+.orbital-star:nth-child(6) {
+  top: 31%;
+  left: 27%;
+}
+
+.orbital-star:active {
+  cursor: grabbing;
+}
+
+.card-environment:hover .orbital-star {
+  text-shadow:
+    0 0 12px rgba(224, 201, 145, 0.85),
+    0 0 27px rgba(185, 154, 255, 0.48);
+}
+
+
+/* =========================================================
+   15. EFFECT LAYERS
+========================================================= */
+
+.particle-layer,
+.effect-canvas {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+.particle-layer {
+  z-index: 5;
+}
+
+.effect-canvas {
+  z-index: 6;
+}
+
+
+/* =========================================================
+   16. MONITOR BOTTOM
+========================================================= */
+
+.monitor__bottom {
+  flex: 0 0 clamp(25px, 3.5vh, 37px);
+
+  min-height: 0;
+
+  padding: 0 clamp(9px, 1.5vw, 20px);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  border-top: 1px solid rgba(210, 190, 255, 0.08);
+
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.monitor__bottom-label,
+.monitor__bottom-version {
+  color: var(--text-muted);
+
+  font-size: clamp(6px, 0.55vw, 8px);
+
+  letter-spacing: 0.14em;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   17. LOBBY NAVIGATION
+========================================================= */
+
+.lobby-navigation {
+  position: relative;
+
+  z-index: 5;
+
+  width: 100%;
+
+  min-width: 0;
+
+  margin: 0;
+
+  display: grid;
+
+  grid-template-columns: 1fr 1.35fr 1fr;
+
+  align-items: stretch;
+
+  gap: clamp(5px, 0.8vw, 12px);
+}
+
+.lobby-button {
+  position: relative;
+
+  min-width: 0;
+  min-height: clamp(34px, 5.5vh, 52px);
+
+  padding: 0 clamp(7px, 1.5vw, 24px);
+
+  display: inline-flex;
+
+  justify-content: center;
+  align-items: center;
+
+  border: 1px solid var(--border);
+
+  border-radius: 5px;
+
+  background: rgba(255, 255, 255, 0.018);
+
+  color: var(--text-soft);
+
+  font-size: clamp(9px, 0.8vw, 12px);
+
+  font-weight: 500;
+
+  line-height: 1.2;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.lobby-button:hover {
+  transform: translateY(-2px);
+
+  border-color: var(--border-light);
+
+  background: rgba(185, 154, 255, 0.07);
+
+  color: var(--white);
+}
+
+.lobby-button:active {
+  transform: translateY(0);
+}
+
+.lobby-button:focus-visible {
+  outline: 2px solid var(--purple);
+
+  outline-offset: 2px;
+}
+
+.lobby-button--primary {
+  border-color: rgba(185, 154, 255, 0.5);
+
+  background: linear-gradient(
+    120deg,
+    #C0A1FF,
+    #9670D1
+  );
+
+  color: #171020;
+
+  font-weight: 650;
+
+  box-shadow:
+    0 7px 25px rgba(146, 110, 199, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.lobby-button--primary:hover {
+  border-color: var(--purple-light);
+
+  background: linear-gradient(
+    120deg,
+    #D0B9FF,
+    #A986E7
+  );
+
+  color: #171020;
+
+  box-shadow: 0 10px 32px rgba(146, 110, 199, 0.22);
+}
+
+
