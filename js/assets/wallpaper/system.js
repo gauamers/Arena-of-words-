@@ -774,3 +774,774 @@ export class AnimationEngine {
 
     return execution.cleanupPromise;
   }
+
+// ------------------------------------------------------------
+// ADT LOCK
+// ------------------------------------------------------------
+
+  acquireLock(execution) {
+    if (!execution.definition.lockInteractions) {
+      return false;
+    }
+
+    if (this.lockOwner) {
+      throw new Error("[OOC] Lobby is already locked.");
+    }
+
+    this.lockOwner = execution;
+    this.updateState();
+
+    this.emit("lobby:lock", {
+      id: execution.id,
+      executionId: execution.executionId,
+      definition: execution.definition
+    });
+
+    this.emit("engine:locked", {
+      id: execution.id,
+      executionId: execution.executionId
+    });
+
+    return true;
+  }
+
+  releaseLock(execution) {
+    if (!this.lockOwner) return false;
+
+    if (
+      execution &&
+      this.lockOwner.executionId !== execution.executionId
+    ) {
+      return false;
+    }
+
+    const previousOwner = this.lockOwner;
+    this.lockOwner = null;
+
+    this.updateState();
+
+    this.emit("lobby:unlock", {
+      id: previousOwner.id,
+      executionId: previousOwner.executionId
+    });
+
+    this.emit("engine:unlocked", {
+      id: previousOwner.id,
+      executionId: previousOwner.executionId
+    });
+
+    return true;
+  }
+
+  updateState() {
+    if (this.destroyed) {
+      this.state = ENGINE_STATES.DESTROYED;
+    } else if (this.destroying) {
+      this.state = ENGINE_STATES.PAUSED;
+    } else if (this.lockOwner) {
+      this.state = ENGINE_STATES.LOCKED;
+    } else if (this.active.size > 0) {
+      this.state = ENGINE_STATES.RUNNING;
+    } else {
+      this.state = ENGINE_STATES.IDLE;
+    }
+  }
+
+// ------------------------------------------------------------
+// WAIT WITH A SAFETY LIMIT
+// ------------------------------------------------------------
+
+  async waitWithGrace(promise, grace = this.config.cleanupGracePeriod) {
+    let timer;
+
+    try {
+      await Promise.race([
+        promise,
+        new Promise(resolve => {
+          timer = setTimeout(resolve, grace);
+        })
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+// ------------------------------------------------------------
+// PREPARE ADT
+// ------------------------------------------------------------
+
+  async prepareADT(definition, reservation) {
+    const waiting = [];
+
+    // Interrupt incompatible pending ADPs.
+    for (const other of this.pending.values()) {
+      if (other === reservation) continue;
+
+      if (other.definition.type !== ANIMATION_TYPES.ADP) {
+        continue;
+      }
+
+      if (
+        !this.canADPContinueDuringADT(
+          other.definition,
+          definition
+        )
+      ) {
+        other.controller.abort("preempted-by-adt");
+        waiting.push(other.finishedPromise);
+      }
+    }
+
+    // Interrupt incompatible active ADPs.
+    for (const execution of [...this.active.values()]) {
+      if (execution.definition.type !== ANIMATION_TYPES.ADP) {
+        continue;
+      }
+
+      if (
+        this.canADPContinueDuringADT(
+          execution.definition,
+          definition
+        )
+      ) {
+        continue;
+      }
+
+      if (!execution.definition.interruptible) {
+        throw new Error(
+          `[OOC] ADT cannot interrupt non-interruptible animation: ${execution.id}`
+        );
+      }
+
+      this.cancel(execution.id, "preempted-by-adt");
+      waiting.push(execution.finished);
+    }
+
+    await this.waitWithGrace(
+      Promise.allSettled(waiting)
+    );
+
+    if (reservation.controller.signal.aborted) {
+      throw createAbortError(
+        reservation.controller.signal.reason
+      );
+    }
+
+    // Verify that no incompatible active ADP remains.
+    for (const execution of this.active.values()) {
+      if (
+        execution.definition.type === ANIMATION_TYPES.ADP &&
+        !this.canADPContinueDuringADT(
+          execution.definition,
+          definition
+        )
+      ) {
+        throw new Error(
+          `[OOC] Incompatible animation is still active: ${execution.id}`
+        );
+      }
+    }
+  }
+
+// ------------------------------------------------------------
+// HANDLER RESULT
+// ------------------------------------------------------------
+
+  acceptHandlerResult(execution, result) {
+    if (typeof result === "function") {
+      this.registerCleanup(execution, result);
+    } else if (
+      result &&
+      typeof result === "object" &&
+      typeof result.cleanup === "function"
+    ) {
+      this.registerCleanup(execution, result.cleanup);
+    }
+
+    execution.result = result;
+  }
+
+// ------------------------------------------------------------
+// MAIN EXECUTION
+// ------------------------------------------------------------
+
+  async run(id, context = {}) {
+    this.assertAlive();
+
+    const entry = this.registry.get(id);
+
+    if (!entry) {
+      return {
+        started: false,
+        reason: "not-registered"
+      };
+    }
+
+    const { definition, handler } = entry;
+
+    if (this.active.has(id) || this.pending.has(id)) {
+      return {
+        started: false,
+        reason: "already-running"
+      };
+    }
+
+    if (!this.hasAvailableSlot(definition.type)) {
+      return {
+        started: false,
+        reason: "concurrency-limit"
+      };
+    }
+
+    // Reserve synchronously before any asynchronous operation.
+    const reservation = this.reserve(
+      id,
+      definition,
+      context
+    );
+
+    let execution = null;
+    let started = false;
+
+    try {
+      this.assertAlive();
+
+      if (reservation.controller.signal.aborted) {
+        throw createAbortError(
+          reservation.controller.signal.reason
+        );
+      }
+
+      // Check whether another ADT is already active.
+      const activeConflict = this.evaluateConflicts(definition);
+
+      if (!activeConflict.allowed) {
+        return {
+          started: false,
+          reason: activeConflict.reason
+        };
+      }
+
+      // Check pending ADT reservations before doing expensive work.
+      const pendingConflict = this.evaluatePendingConflicts(
+        definition,
+        reservation
+      );
+
+      if (!pendingConflict.allowed) {
+        return {
+          started: false,
+          reason: pendingConflict.reason
+        };
+      }
+
+      const eligibility = await evaluateEligibility({
+        definition,
+        appearance: this.appearance,
+        lastExecution: this.lastExecution.get(id),
+        executionHistory: this.executionHistory.get(id) || [],
+        resources: this.resources,
+        frequencyWindow: this.config.frequencyWindow,
+        respectReducedMotion: this.config.respectReducedMotion,
+
+        context: {
+          ...context,
+          signal: reservation.controller.signal,
+          permissionCheck:
+            context.permissionCheck || this.permissionCheck,
+          conditionCheck:
+            context.conditionCheck || this.conditionCheck,
+          resourceCheck:
+            context.resourceCheck || this.resourceCheck
+        }
+      });
+
+      this.assertAlive();
+
+      if (reservation.controller.signal.aborted) {
+        throw createAbortError(
+          reservation.controller.signal.reason
+        );
+      }
+
+      if (!eligibility.allowed) {
+        return {
+          started: false,
+          reason: eligibility.reason,
+          details: eligibility.details
+        };
+      }
+
+      // ADT takes priority over incompatible active ADPs.
+      if (definition.type === ANIMATION_TYPES.ADT) {
+        await this.prepareADT(definition, reservation);
+      }
+
+      if (reservation.controller.signal.aborted) {
+        throw createAbortError(
+          reservation.controller.signal.reason
+        );
+      }
+
+      // Recheck active and pending conflicts after async checks.
+      const finalConflict = this.evaluateConflicts(definition);
+
+      if (!finalConflict.allowed) {
+        return {
+          started: false,
+          reason: finalConflict.reason
+        };
+      }
+
+      const finalPendingConflict = this.evaluatePendingConflicts(
+        definition,
+        reservation
+      );
+
+      if (!finalPendingConflict.allowed) {
+        return {
+          started: false,
+          reason: finalPendingConflict.reason
+        };
+      }
+
+      const limit = definition.type === ANIMATION_TYPES.ADP
+        ? this.config.maxConcurrentADP
+        : this.config.maxConcurrentADT;
+
+      if (this.getActiveCount(definition.type) >= limit) {
+        return {
+          started: false,
+          reason: "concurrency-limit"
+        };
+      }
+
+      // Create the execution and transfer the reservation.
+      execution = this.createExecution(
+        id,
+        definition,
+        reservation,
+        context
+      );
+
+      execution.elements = eligibility.elements || [];
+      execution.resources = eligibility.resources || this.resources;
+
+      // ADT acquires interaction lock before becoming active.
+      if (definition.type === ANIMATION_TYPES.ADT) {
+        this.acquireLock(execution);
+      }
+
+      this.releaseReservation(id, reservation);
+
+      this.active.set(id, execution);
+
+      execution.status = "running";
+      started = true;
+
+      this.recordExecution(id);
+      this.updateState();
+
+      this.emit("animation:start", {
+        id,
+        executionId: execution.executionId,
+        definition,
+        startedAt: execution.startedAt
+      });
+
+      // ------------------------------------------------------
+      // HANDLER CONTEXT
+      // ------------------------------------------------------
+
+      const handlerContext = {
+        id,
+        executionId: execution.executionId,
+
+        definition,
+        elements: execution.elements,
+
+        signal: execution.signal,
+        engine: this,
+
+        context,
+
+        appearance: this.getAppearance(),
+        resources: execution.resources,
+
+        startedAt: execution.startedAt,
+
+        registerCleanup: cleanup => {
+          this.registerCleanup(execution, cleanup);
+        }
+      };
+
+      // ------------------------------------------------------
+      // START HANDLER
+      // ------------------------------------------------------
+
+      execution.handlerPromise = Promise.resolve()
+        .then(() => handler(handlerContext))
+        .then(result => {
+          this.acceptHandlerResult(execution, result);
+          execution.handlerSettled = true;
+          return result;
+        })
+        .catch(error => {
+          execution.handlerSettled = true;
+          throw error;
+        });
+
+      // ------------------------------------------------------
+      // TIMEOUT
+      // ------------------------------------------------------
+
+      const timeoutPromise = new Promise((_, reject) => {
+        execution.timeoutId = setTimeout(() => {
+          execution.abortReason = "timeout";
+
+          if (!execution.signal.aborted) {
+            execution.controller.abort("timeout");
+          }
+
+          reject(createTimeoutError(id));
+        }, definition.timeout);
+      });
+
+      // ------------------------------------------------------
+      // ABORT
+      // ------------------------------------------------------
+
+      const abortPromise = new Promise((_, reject) => {
+        execution.abortListener = () => {
+          const reason = execution.signal.reason || "aborted";
+
+          if (reason === "timeout") {
+            reject(createTimeoutError(id));
+          } else {
+            reject(createAbortError(reason));
+          }
+        };
+
+        execution.signal.addEventListener(
+          "abort",
+          execution.abortListener,
+          { once: true }
+        );
+
+        if (execution.signal.aborted) {
+          execution.abortListener();
+        }
+      });
+
+      // ------------------------------------------------------
+      // EXECUTION RACE
+      // ------------------------------------------------------
+
+      const result = await Promise.race([
+        execution.handlerPromise,
+        timeoutPromise,
+        abortPromise
+      ]);
+
+      return {
+        started: true,
+        completed: true,
+        id,
+        executionId: execution.executionId,
+        result
+      };
+
+    } catch (error) {
+      if (isAbortError(error)) {
+        return {
+          started,
+          completed: false,
+          cancelled: true,
+          reason: error.reason || "aborted",
+          id
+        };
+      }
+
+      if (error.name === "TimeoutError") {
+        return {
+          started,
+          completed: false,
+          timedOut: true,
+          reason: "timeout",
+          id
+        };
+      }
+
+      this.emit("animation:error", {
+        id,
+        executionId: execution?.executionId || null,
+        error
+      });
+
+      return {
+        started,
+        completed: false,
+        reason: "execution-error",
+        error,
+        id
+      };
+
+    } finally {
+      if (execution) {
+        execution.status = "finishing";
+
+        clearTimeout(execution.timeoutId);
+
+        if (execution.abortListener) {
+          execution.signal.removeEventListener(
+            "abort",
+            execution.abortListener
+          );
+        }
+
+        // Allow the handler to finish its cancellation routine.
+        if (!execution.handlerSettled) {
+          await this.waitWithGrace(
+            execution.handlerPromise.catch(() => undefined)
+          );
+        }
+
+        await this.runCleanup(execution);
+
+        execution.status = "finished";
+
+        if (
+          this.active.get(id)?.executionId === execution.executionId
+        ) {
+          this.active.delete(id);
+        }
+
+        this.releaseLock(execution);
+
+        this.updateState();
+
+        this.emit("animation:stopped", {
+          id,
+          executionId: execution.executionId,
+          reason: execution.abortReason ||
+            (execution.error?.name === "TimeoutError"
+              ? "timeout"
+              : "completed")
+        });
+
+        execution.resolveFinished();
+      }
+
+      this.releaseReservation(id, reservation);
+
+      reservation.resolveFinished();
+
+      if (!execution && !started) {
+        this.emit("animation:rejected", {
+          id,
+          reason: reservation.controller.signal.aborted
+            ? reservation.controller.signal.reason || "aborted"
+            : "not-eligible"
+        });
+      }
+    }
+  }
+
+// ------------------------------------------------------------
+// CANCELLATION
+// ------------------------------------------------------------
+
+  cancel(id, reason = "manual-cancel") {
+    const reservation = this.pending.get(id);
+
+    if (reservation) {
+      reservation.controller.abort(reason);
+      return true;
+    }
+
+    const execution = this.active.get(id);
+
+    if (!execution) return false;
+
+    if (!execution.definition.interruptible) {
+      return false;
+    }
+
+    execution.abortReason = reason;
+
+    if (!execution.signal.aborted) {
+      execution.controller.abort(reason);
+    }
+
+    this.emit("animation:cancel", {
+      id,
+      executionId: execution.executionId,
+      reason
+    });
+
+    return true;
+  }
+
+  async cancelAll(reason = "cancel-all") {
+    const pending = [...this.pending.values()];
+    const active = [...this.active.values()];
+
+    for (const reservation of pending) {
+      reservation.controller.abort(reason);
+    }
+
+    const tasks = [];
+
+    for (const execution of active) {
+      if (!execution.definition.interruptible) continue;
+
+      this.cancel(execution.id, reason);
+      tasks.push(execution.finished);
+    }
+
+    const pendingTasks = pending.map(item =>
+      item.finishedPromise
+    );
+
+    await this.waitWithGrace(
+      Promise.allSettled([...tasks, ...pendingTasks])
+    );
+
+    return {
+      cancelled: tasks.length,
+      pendingCancelled: pending.length
+    };
+  }
+
+  async cancelByType(type, reason = "type-cancel") {
+    if (!Object.values(ANIMATION_TYPES).includes(type)) {
+      throw new Error(`[OOC] Invalid animation type: ${type}`);
+    }
+
+    const pending = [...this.pending.values()].filter(
+      item => item.definition.type === type
+    );
+
+    const active = [...this.active.values()].filter(
+      item => item.definition.type === type
+    );
+
+    for (const reservation of pending) {
+      reservation.controller.abort(reason);
+    }
+
+    const tasks = [];
+
+    for (const execution of active) {
+      if (!execution.definition.interruptible) continue;
+
+      this.cancel(execution.id, reason);
+      tasks.push(execution.finished);
+    }
+
+    await this.waitWithGrace(
+      Promise.allSettled([
+        ...tasks,
+        ...pending.map(item => item.finishedPromise)
+      ])
+    );
+
+    return {
+      cancelled: tasks.length,
+      pendingCancelled: pending.length
+    };
+  }
+
+// ------------------------------------------------------------
+// STATUS
+// ------------------------------------------------------------
+
+  getStatus() {
+    return {
+      state: this.state,
+      destroyed: this.destroyed,
+      destroying: this.destroying,
+
+      locked: this.isLocked(),
+
+      lockOwner: this.lockOwner?.id || null,
+
+      registered: this.registry.size,
+
+      active: this.getActiveAnimations(),
+
+      pending: [...this.pending.values()].map(item => ({
+        id: item.id,
+        type: item.definition.type,
+        status: item.status,
+        createdAt: item.createdAt
+      })),
+
+      resources: { ...this.resources },
+
+      appearance: this.getAppearance()
+    };
+  }
+
+// ------------------------------------------------------------
+// RESOURCE REFRESH
+// ------------------------------------------------------------
+
+  refreshResources() {
+    this.assertAlive();
+
+    this.resources = evaluateResources();
+
+    this.emit("engine:resources-changed", {
+      resources: this.resources
+    });
+
+    return { ...this.resources };
+  }
+
+// ------------------------------------------------------------
+// DESTRUCTION
+// ------------------------------------------------------------
+
+  async destroy() {
+    if (this.destroyed || this.destroying) return;
+
+    // Block new executions immediately.
+    this.destroying = true;
+    this.updateState();
+
+    const pending = [...this.pending.values()];
+
+    for (const reservation of pending) {
+      reservation.controller.abort("engine-destroyed");
+    }
+
+    await this.cancelAll("engine-destroyed");
+
+    if (typeof document !== "undefined") {
+      document.removeEventListener(
+        "visibilitychange",
+        this.visibilityHandler
+      );
+    }
+
+    this.releaseLock();
+
+    this.registry.clear();
+    this.pending.clear();
+
+    this.lastExecution.clear();
+    this.executionHistory.clear();
+
+    this.destroyed = true;
+    this.destroying = false;
+
+    this.state = ENGINE_STATES.DESTROYED;
+
+    this.emit("engine:destroyed", {
+      state: this.state
+    });
+
+    this.listeners.clear();
+  }
+}
