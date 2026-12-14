@@ -1044,3 +1044,155 @@ body.is-entering .visual-stage {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+
+/* ==================================================
+   ANIMATION SWITCHES
+   Controlled by wallpaper/system.js
+================================================== */
+
+/* Default animations can be disabled by an appearance. */
+
+.wallpaper-glow {
+  animation: none;
+}
+
+.game-card.card-front,
+.game-card.card-back {
+  animation: none;
+}
+
+/* Ambient background breathing */
+
+body.animation-ambient-breath .wallpaper-glow {
+  animation: wallpaper-breathe 12s ease-in-out infinite alternate;
+}
+
+/* Background and card orbit movement */
+
+body.animation-orbit-motion .wallpaper-orbit.orbit-one {
+  animation: wallpaper-orbit-one 52s linear infinite;
+}
+
+body.animation-orbit-motion .wallpaper-orbit.orbit-two {
+  animation: wallpaper-orbit-two 67s linear infinite;
+}
+
+body.animation-orbit-motion .wallpaper-orbit.orbit-three {
+  animation: wallpaper-orbit-three 78s linear infinite;
+}
+
+body.animation-orbit-motion .card-orbit.orbit-a {
+  animation: card-orbit-a 34s linear infinite;
+}
+
+body.animation-orbit-motion .card-orbit.orbit-b {
+  animation: card-orbit-b 43s linear infinite;
+}
+
+body.animation-orbit-motion .card-orbit.orbit-c {
+  animation: card-orbit-c 57s linear infinite;
+}
+
+/* Card floating */
+
+body.animation-card-float .card-front {
+  animation: card-float-front 8s ease-in-out infinite;
+}
+
+body.animation-card-float .card-back {
+  animation: card-float-back 7s ease-in-out infinite;
+}
+
+/* Star return path */
+
+.orbit-star {
+  transition:
+    left 1.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    top 1.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 1.2s ease,
+    filter 1.2s ease,
+    color 1.2s ease;
+}
+
+.orbit-star.is-dragging {
+  transition: none;
+}
+
+.orbit-star.is-returning {
+  animation: star-return 1.8s ease-out both;
+}
+
+/* Button keyboard focus feedback */
+
+.menu-button.is-focus-pulse {
+  animation: focus-pulse 700ms ease-out;
+}
+
+/* ==================================================
+   ADDITIONAL KEYFRAMES
+================================================== */
+
+@keyframes wallpaper-orbit-one {
+  from { transform: rotate(-25deg); }
+  to { transform: rotate(335deg); }
+}
+
+@keyframes wallpaper-orbit-two {
+  from { transform: rotate(35deg); }
+  to { transform: rotate(395deg); }
+}
+
+@keyframes wallpaper-orbit-three {
+  from { transform: rotate(72deg); }
+  to { transform: rotate(432deg); }
+}
+
+@keyframes card-orbit-a {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(332deg); }
+}
+
+@keyframes card-orbit-b {
+  from { transform: rotate(34deg); }
+  to { transform: rotate(394deg); }
+}
+
+@keyframes card-orbit-c {
+  from { transform: rotate(73deg); }
+  to { transform: rotate(433deg); }
+}
+
+@keyframes star-return {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    filter: brightness(0.5);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(0.8);
+  }
+}
+
+@keyframes focus-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(190, 160, 255, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 24px rgba(190, 160, 255, 0.22);
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  body.animation-ambient-breath .wallpaper-glow,
+  body.animation-orbit-motion .wallpaper-orbit,
+  body.animation-orbit-motion .card-orbit,
+  body.animation-card-float .game-card {
+    animation: none !important;
+  }
+}
