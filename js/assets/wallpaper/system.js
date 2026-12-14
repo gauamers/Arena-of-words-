@@ -3,6 +3,14 @@
    OUT OF CONTEXT
    CENTRAL ANIMATION ENGINE
    SYSTEM.JS — PART 1/2
+
+   Responsibilities:
+   - Animation registration
+   - Eligibility evaluation
+   - Execution concurrency
+   - ADP / ADT management
+   - Appearance management
+   - Event communication
 ========================================================= */
 
 import {
@@ -23,7 +31,7 @@ import {
 
 
 /* =========================================================
-   01. ANIMATION ENGINE CLASS
+   01. ANIMATION ENGINE
 ========================================================= */
 
 export class AnimationEngine {
@@ -50,15 +58,19 @@ export class AnimationEngine {
     this.active = new Map();
 
 
-    // Last execution timestamps.
+    // Animations currently undergoing eligibility checks.
+    this.pending = new Set();
+
+
+    // Individual cooldown tracking.
     this.lastExecution = new Map();
 
 
-    // Frequency history.
+    // Individual execution history.
     this.executionHistory = new Map();
 
 
-    // Current appearance.
+    // Default visual appearance.
     this.appearance = {
 
       theme: "default",
@@ -78,19 +90,19 @@ export class AnimationEngine {
     };
 
 
-    // Current ADT lock.
+    // Current ADT interaction lock.
     this.lockOwner = null;
 
 
-    // Global execution counter.
+    // Execution counter.
     this.executionCounter = 0;
 
 
-    // Device resources.
+    // Device capabilities.
     this.resources = evaluateResources();
 
 
-    // Global permission callback.
+    // Optional permission callback.
     this.permissionCheck = null;
 
 
@@ -98,11 +110,11 @@ export class AnimationEngine {
     this.listeners = new Map();
 
 
-    // Destruction state.
+    // Lifecycle state.
     this.destroyed = false;
 
 
-    // Visibility handler.
+    // Page visibility management.
     this.visibilityHandler = () => {
 
       if (
@@ -110,9 +122,7 @@ export class AnimationEngine {
         this.config.pauseWhenHidden
       ) {
 
-        this.cancelAll(
-          "page-hidden"
-        );
+        this.cancelAll("page-hidden");
 
       }
 
@@ -120,8 +130,11 @@ export class AnimationEngine {
 
 
     document.addEventListener(
+
       "visibilitychange",
+
       this.visibilityHandler
+
     );
 
 
@@ -144,7 +157,9 @@ export class AnimationEngine {
 
     if (typeof callback !== "function") {
 
-      return () => {};
+      throw new TypeError(
+        "Event callback must be a function."
+      );
 
     }
 
@@ -152,8 +167,11 @@ export class AnimationEngine {
     if (!this.listeners.has(eventName)) {
 
       this.listeners.set(
+
         eventName,
+
         new Set()
+
       );
 
     }
@@ -185,6 +203,7 @@ export class AnimationEngine {
   emit(eventName, detail = {}) {
 
     const callbacks =
+
       this.listeners.get(eventName);
 
 
@@ -201,8 +220,11 @@ export class AnimationEngine {
         catch (error) {
 
           console.error(
+
             `[AnimationEngine] Event error: ${eventName}`,
+
             error
+
           );
 
         }
@@ -212,25 +234,28 @@ export class AnimationEngine {
     }
 
 
-    document.dispatchEvent(
+    // Browser event communication.
+    if (typeof document !== "undefined") {
 
-      new CustomEvent(
-        `ooc:${eventName}`,
-        {
+      document.dispatchEvent(
 
-          detail
+        new CustomEvent(
 
-        }
+          `ooc:${eventName}`,
 
-      )
+          { detail }
 
-    );
+        )
+
+      );
+
+    }
 
   }
 
 
   /* =======================================================
-     03. REGISTER ANIMATION
+     03. ANIMATION REGISTRATION
   ======================================================= */
 
   register(definition, handler) {
@@ -241,7 +266,7 @@ export class AnimationEngine {
     if (!definition?.id) {
 
       throw new Error(
-        "Animation definition requires an ID."
+        "Animation definition requires a valid ID."
       );
 
     }
@@ -250,7 +275,9 @@ export class AnimationEngine {
     if (this.registry.has(definition.id)) {
 
       throw new Error(
+
         `Animation already registered: ${definition.id}`
+
       );
 
     }
@@ -259,19 +286,28 @@ export class AnimationEngine {
     if (typeof handler !== "function") {
 
       throw new Error(
+
         `Animation handler missing: ${definition.id}`
+
       );
 
     }
 
 
     if (
-      definition.type !== ANIMATION_TYPES.ADP &&
-      definition.type !== ANIMATION_TYPES.ADT
+
+      !Object.values(ANIMATION_TYPES).includes(
+
+        definition.type
+
+      )
+
     ) {
 
       throw new Error(
+
         `Invalid animation type: ${definition.type}`
+
       );
 
     }
@@ -330,10 +366,13 @@ export class AnimationEngine {
 
 
   /* =======================================================
-     05. UPDATE APPEARANCE
+     05. APPEARANCE MANAGEMENT
   ======================================================= */
 
   setAppearance(appearance = {}) {
+
+    this.assertAlive();
+
 
     this.appearance = {
 
@@ -346,7 +385,7 @@ export class AnimationEngine {
 
     this.emit("appearance:changed", {
 
-      appearance: this.appearance
+      appearance: this.getAppearance()
 
     });
 
@@ -357,7 +396,19 @@ export class AnimationEngine {
 
     return {
 
-      ...this.appearance
+      ...this.appearance,
+
+      unlockedAnimations: [
+
+        ...this.appearance.unlockedAnimations
+
+      ],
+
+      specialEffects: [
+
+        ...this.appearance.specialEffects
+
+      ]
 
     };
 
@@ -365,10 +416,13 @@ export class AnimationEngine {
 
 
   /* =======================================================
-     06. PERMISSION CONTROL
+     06. PERMISSION MANAGEMENT
   ======================================================= */
 
   setPermissionCheck(callback) {
+
+    this.assertAlive();
+
 
     this.permissionCheck =
 
@@ -387,7 +441,11 @@ export class AnimationEngine {
 
   getDefinition(id) {
 
-    return this.registry.get(id)?.definition || null;
+    return (
+
+      this.registry.get(id)?.definition || null
+
+    );
 
   }
 
@@ -398,15 +456,17 @@ export class AnimationEngine {
 
       this.active.values()
 
-    ).map(entry => ({
+    ).map(execution => ({
 
-      id: entry.id,
+      id: execution.id,
 
-      type: entry.type,
+      type: execution.type,
 
-      startedAt: entry.startedAt,
+      startedAt: execution.startedAt,
 
-      priority: entry.priority
+      priority: execution.priority,
+
+      status: execution.status
 
     }));
 
@@ -440,10 +500,16 @@ export class AnimationEngine {
     ];
 
 
+    // ADP cannot start during an incompatible ADT.
+
     if (
+
       definition.type === ANIMATION_TYPES.ADP &&
+
       this.isLocked() &&
+
       !definition.allowDuringADT
+
     ) {
 
       return {
@@ -457,9 +523,14 @@ export class AnimationEngine {
     }
 
 
+    // Only one ADT can own the interaction lock.
+
     if (
+
       definition.type === ANIMATION_TYPES.ADT &&
+
       this.isLocked()
+
     ) {
 
       return {
@@ -496,17 +567,26 @@ export class AnimationEngine {
       const globalChannel =
 
         definition.channel === "global" ||
+
         other.channel === "global";
 
 
       if (
+
         directConflict ||
+
         reverseConflict ||
+
         globalChannel ||
+
         (
+
           sameChannel &&
+
           definition.channel !== "ambient"
+
         )
+
       ) {
 
         return {
@@ -523,23 +603,24 @@ export class AnimationEngine {
 
 
       if (
+
         definition.type === ANIMATION_TYPES.ADT &&
-        other.type === ANIMATION_TYPES.ADP
+
+        other.type === ANIMATION_TYPES.ADP &&
+
+        definition.priority < other.priority
+
       ) {
 
-        if (
-          definition.priority < other.priority
-        ) {
+        return {
 
-          return {
+          eligible: false,
 
-            eligible: false,
+          reason: "lower-priority",
 
-            reason: "lower-priority"
+          conflictingAnimation: other.id
 
-          };
-
-        }
+        };
 
       }
 
@@ -556,7 +637,72 @@ export class AnimationEngine {
 
 
   /* =======================================================
-     09. CHECK ANIMATION ELIGIBILITY
+     09. ACTIVE EXECUTION COUNT
+  ======================================================= */
+
+  getActiveCount(type = null) {
+
+    let count = 0;
+
+
+    for (const execution of this.active.values()) {
+
+      if (!type || execution.type === type) {
+
+        count++;
+
+      }
+
+    }
+
+
+    return count;
+
+  }
+
+
+  /* =======================================================
+     10. EXECUTION HISTORY
+  ======================================================= */
+
+  recordExecution(id) {
+
+    const now = Date.now();
+
+
+    this.lastExecution.set(id, now);
+
+
+    const history =
+
+      this.executionHistory.get(id) || [];
+
+
+    history.push(now);
+
+
+    const cutoff =
+
+      now - this.config.frequencyWindow;
+
+
+    this.executionHistory.set(
+
+      id,
+
+      history.filter(
+
+        timestamp => timestamp >= cutoff
+
+      )
+
+    );
+
+  }
+
+
+  /* =======================================================
+     11. ELIGIBILITY EVALUATION
   ======================================================= */
 
   async canRun(id, context = {}) {
@@ -580,12 +726,38 @@ export class AnimationEngine {
     }
 
 
-    const { definition } = entry;
+    const definition = entry.definition;
 
 
-    const conflict = this.evaluateConflicts(
-      definition
-    );
+    if (this.active.has(id)) {
+
+      return {
+
+        eligible: false,
+
+        reason: "already-running"
+
+      };
+
+    }
+
+
+    if (this.pending.has(id)) {
+
+      return {
+
+        eligible: false,
+
+        reason: "eligibility-pending"
+
+      };
+
+    }
+
+
+    const conflict =
+
+      this.evaluateConflicts(definition);
 
 
     if (!conflict.eligible) {
@@ -596,9 +768,13 @@ export class AnimationEngine {
 
 
     if (
+
       definition.type === ANIMATION_TYPES.ADP &&
+
       this.getActiveCount(ANIMATION_TYPES.ADP) >=
+
       this.config.maxConcurrentADP
+
     ) {
 
       return {
@@ -613,9 +789,13 @@ export class AnimationEngine {
 
 
     if (
+
       definition.type === ANIMATION_TYPES.ADT &&
+
       this.getActiveCount(ANIMATION_TYPES.ADT) >=
+
       this.config.maxConcurrentADT
+
     ) {
 
       return {
@@ -629,7 +809,7 @@ export class AnimationEngine {
     }
 
 
-    const result = await evaluateEligibility({
+    return evaluateEligibility({
 
       definition,
 
@@ -645,79 +825,13 @@ export class AnimationEngine {
 
         ...context,
 
-        permissionCheck:
-          this.permissionCheck
+        permissionCheck: this.permissionCheck
 
       },
 
-      frequencyWindow:
-        this.config.frequencyWindow
+      frequencyWindow: this.config.frequencyWindow
 
     });
-
-
-    return result;
-
-  }
-
-
-  /* =======================================================
-     10. ACTIVE ANIMATION COUNT
-  ======================================================= */
-
-  getActiveCount(type = null) {
-
-    let count = 0;
-
-
-    for (const entry of this.active.values()) {
-
-      if (!type || entry.type === type) {
-
-        count++;
-
-      }
-
-    }
-
-
-    return count;
-
-  }
-
-
-  /* =======================================================
-     11. INTERNAL EXECUTION HISTORY
-  ======================================================= */
-
-  recordExecution(id) {
-
-    const now = Date.now();
-
-
-    this.lastExecution.set(id, now);
-
-
-    const history =
-      this.executionHistory.get(id) || [];
-
-
-    history.push(now);
-
-
-    const cutoff =
-      now - this.config.frequencyWindow;
-
-
-    this.executionHistory.set(
-
-      id,
-
-      history.filter(
-        timestamp => timestamp >= cutoff
-      )
-
-    );
 
   }
 
@@ -731,7 +845,9 @@ export class AnimationEngine {
     if (this.destroyed) {
 
       throw new Error(
+
         "Animation engine has been destroyed."
+
       );
 
     }
@@ -743,14 +859,22 @@ export class AnimationEngine {
 
 /* =========================================================
    END OF PART 1/2
-   CONTINUE WITH PART 2/2
 ========================================================= */
+
 
 
 /* =========================================================
    OUT OF CONTEXT
    CENTRAL ANIMATION ENGINE
    SYSTEM.JS — PART 2/2
+
+   Responsibilities:
+   - Animation execution
+   - ADT interaction locks
+   - Automatic timeout
+   - Abort handling
+   - Safe resource cleanup
+   - Engine destruction
 ========================================================= */
 
 
@@ -782,7 +906,16 @@ AnimationEngine.prototype.run = async function(
   }
 
 
-  if (this.active.has(id)) {
+  const { definition, handler } = entry;
+
+
+  if (
+
+    this.active.has(id) ||
+
+    this.pending.has(id)
+
+  ) {
 
     return {
 
@@ -795,13 +928,18 @@ AnimationEngine.prototype.run = async function(
   }
 
 
-  const { definition, handler } = entry;
-
+  // Evaluate all eligibility conditions.
 
   const eligibility = await this.canRun(
+
     id,
+
     context
+
   );
+
+
+  this.assertAlive();
 
 
   if (!eligibility.eligible) {
@@ -810,7 +948,9 @@ AnimationEngine.prototype.run = async function(
 
       id,
 
-      reason: eligibility.reason
+      reason: eligibility.reason,
+
+      details: eligibility
 
     });
 
@@ -828,12 +968,15 @@ AnimationEngine.prototype.run = async function(
   }
 
 
-  // Recheck after asynchronous eligibility evaluation.
+  // Recheck after asynchronous permission evaluation.
 
-  this.assertAlive();
+  if (
 
+    this.active.has(id) ||
 
-  if (this.active.has(id)) {
+    this.pending.has(id)
+
+  ) {
 
     return {
 
@@ -847,6 +990,7 @@ AnimationEngine.prototype.run = async function(
 
 
   const finalConflict =
+
     this.evaluateConflicts(definition);
 
 
@@ -864,9 +1008,13 @@ AnimationEngine.prototype.run = async function(
 
 
   if (
+
     definition.type === ANIMATION_TYPES.ADP &&
+
     this.getActiveCount(ANIMATION_TYPES.ADP) >=
+
     this.config.maxConcurrentADP
+
   ) {
 
     return {
@@ -881,9 +1029,13 @@ AnimationEngine.prototype.run = async function(
 
 
   if (
+
     definition.type === ANIMATION_TYPES.ADT &&
+
     this.getActiveCount(ANIMATION_TYPES.ADT) >=
+
     this.config.maxConcurrentADT
+
   ) {
 
     return {
@@ -897,11 +1049,29 @@ AnimationEngine.prototype.run = async function(
   }
 
 
+  // Reserve the animation before execution.
+
+  this.pending.add(id);
+
+
   const executionId =
+
     ++this.executionCounter;
 
 
   const controller = new AbortController();
+
+
+  // Completion promise used by cancelAll and destroy.
+
+  let finishExecution;
+
+
+  const finished = new Promise(resolve => {
+
+    finishExecution = resolve;
+
+  });
 
 
   const execution = {
@@ -928,51 +1098,79 @@ AnimationEngine.prototype.run = async function(
 
     abortHandler: null,
 
-    status: "running"
+    status: "running",
+
+    finished,
+
+    finish: finishExecution
 
   };
 
 
-  // Register execution before starting the handler.
+  try {
 
-  this.active.set(id, execution);
+    // Acquire the lock before the handler starts.
+
+    if (
+
+      definition.type === ANIMATION_TYPES.ADT &&
+
+      definition.lockInteractions
+
+    ) {
+
+      this.acquireLock(execution);
+
+    }
 
 
-  this.recordExecution(id);
+    // Register active execution atomically.
+
+    this.active.set(id, execution);
 
 
-  // ADT takes temporary interaction control.
+    this.recordExecution(id);
 
-  if (
-    definition.type === ANIMATION_TYPES.ADT &&
-    definition.lockInteractions
-  ) {
 
-    this.acquireLock(execution);
+    this.state = this.isLocked()
+
+      ? ENGINE_STATES.LOCKED
+
+      : ENGINE_STATES.RUNNING;
+
+
+    this.emit("animation:start", {
+
+      id,
+
+      executionId,
+
+      type: definition.type,
+
+      priority: definition.priority,
+
+      startedAt: execution.startedAt
+
+    });
+
+  }
+
+  catch (error) {
+
+    this.pending.delete(id);
+
+    this.releaseLock(execution);
+
+    execution.finish();
+
+    throw error;
 
   }
 
 
-  this.state = this.isLocked()
+  // Reservation is now represented by active.
 
-    ? ENGINE_STATES.LOCKED
-
-    : ENGINE_STATES.RUNNING;
-
-
-  this.emit("animation:start", {
-
-    id,
-
-    executionId,
-
-    type: definition.type,
-
-    priority: definition.priority,
-
-    startedAt: execution.startedAt
-
-  });
+  this.pending.delete(id);
 
 
   let timeoutId = null;
@@ -982,12 +1180,15 @@ AnimationEngine.prototype.run = async function(
 
   try {
 
+    // Resolve required DOM elements.
+
     const elements = {};
 
 
     for (
-      const selector
-      of definition.requiredElements
+
+      const selector of definition.requiredElements
+
     ) {
 
       const element =
@@ -1008,7 +1209,12 @@ AnimationEngine.prototype.run = async function(
     }
 
 
-    // Handler receives everything needed for execution.
+    /* ---------------------------------------------------
+       HANDLER EXECUTION
+
+       Late cleanup is also handled if the animation
+       finishes initialization after cancellation.
+    --------------------------------------------------- */
 
     const handlerPromise = Promise.resolve().then(
 
@@ -1032,10 +1238,65 @@ AnimationEngine.prototype.run = async function(
 
       })
 
-    );
+    ).then(result => {
+
+      const cleanup =
+
+        typeof result === "function"
+
+          ? result
+
+          : result &&
+
+            typeof result.cleanup === "function"
+
+              ? result.cleanup
+
+              : null;
 
 
-    // Automatically stop execution after its timeout.
+      if (controller.signal.aborted) {
+
+        // The handler returned after cancellation.
+        // Its resources must still be cleaned.
+
+        if (cleanup) {
+
+          return Promise.resolve()
+
+            .then(() => cleanup())
+
+            .catch(error => {
+
+              console.error(
+
+                "[AnimationEngine] Late cleanup error:",
+
+                error
+
+              );
+
+            });
+
+        }
+
+      }
+
+      else {
+
+        execution.cleanup = cleanup;
+
+      }
+
+
+      return result;
+
+    });
+
+
+    /* ---------------------------------------------------
+       AUTOMATIC TIMEOUT
+    --------------------------------------------------- */
 
     const timeoutPromise = new Promise(
 
@@ -1044,8 +1305,11 @@ AnimationEngine.prototype.run = async function(
         timeoutId = setTimeout(() => {
 
           const error = new Error(
+
             `Animation timeout: ${id}`
+
           );
+
 
           error.name = "AnimationTimeoutError";
 
@@ -1062,7 +1326,9 @@ AnimationEngine.prototype.run = async function(
     );
 
 
-    // Allow immediate cancellation.
+    /* ---------------------------------------------------
+       CANCELLATION PROMISE
+    --------------------------------------------------- */
 
     const abortPromise = new Promise(
 
@@ -1077,8 +1343,11 @@ AnimationEngine.prototype.run = async function(
               ? controller.signal.reason
 
               : new DOMException(
+
                   "Animation cancelled.",
+
                   "AbortError"
+
                 );
 
 
@@ -1112,7 +1381,11 @@ AnimationEngine.prototype.run = async function(
     );
 
 
-    const result = await Promise.race([
+    /* ---------------------------------------------------
+       EXECUTION RACE
+    --------------------------------------------------- */
+
+    await Promise.race([
 
       handlerPromise,
 
@@ -1121,22 +1394,6 @@ AnimationEngine.prototype.run = async function(
       abortPromise
 
     ]);
-
-
-    if (typeof result === "function") {
-
-      execution.cleanup = result;
-
-    }
-
-    else if (
-      result &&
-      typeof result.cleanup === "function"
-    ) {
-
-      execution.cleanup = result.cleanup;
-
-    }
 
 
     execution.status = "completed";
@@ -1151,6 +1408,7 @@ AnimationEngine.prototype.run = async function(
       type: definition.type,
 
       duration:
+
         Date.now() - execution.startedAt
 
     });
@@ -1165,11 +1423,13 @@ AnimationEngine.prototype.run = async function(
       executionId,
 
       duration:
+
         Date.now() - execution.startedAt
 
     };
 
   }
+
 
   catch (error) {
 
@@ -1210,8 +1470,11 @@ AnimationEngine.prototype.run = async function(
     if (!cancelled) {
 
       console.error(
-        `[AnimationEngine] ${id}:`,
+
+        `[AnimationEngine] Execution error: ${id}`,
+
         error
+
       );
 
     }
@@ -1231,10 +1494,19 @@ AnimationEngine.prototype.run = async function(
 
   }
 
+
   finally {
+
+    /* ---------------------------------------------------
+       1. CLEAR TIMEOUT
+    --------------------------------------------------- */
 
     clearTimeout(timeoutId);
 
+
+    /* ---------------------------------------------------
+       2. REMOVE ABORT LISTENER
+    --------------------------------------------------- */
 
     if (abortHandler) {
 
@@ -1249,11 +1521,17 @@ AnimationEngine.prototype.run = async function(
     }
 
 
-    // Always release resources and interaction locks.
+    /* ---------------------------------------------------
+       3. EXECUTE CLEANUP
+    --------------------------------------------------- */
 
     try {
 
-      if (typeof execution.cleanup === "function") {
+      if (
+
+        typeof execution.cleanup === "function"
+
+      ) {
 
         await execution.cleanup();
 
@@ -1264,15 +1542,26 @@ AnimationEngine.prototype.run = async function(
     catch (cleanupError) {
 
       console.error(
+
         `[AnimationEngine] Cleanup error: ${id}`,
+
         cleanupError
+
       );
 
     }
 
 
+    /* ---------------------------------------------------
+       4. REMOVE ONLY THIS EXECUTION
+    --------------------------------------------------- */
+
     if (
-      this.active.get(id)?.executionId === executionId
+
+      this.active.get(id)?.executionId ===
+
+      executionId
+
     ) {
 
       this.active.delete(id);
@@ -1280,12 +1569,26 @@ AnimationEngine.prototype.run = async function(
     }
 
 
-    if (this.lockOwner?.executionId === executionId) {
+    /* ---------------------------------------------------
+       5. RELEASE ADT LOCK
+    --------------------------------------------------- */
+
+    if (
+
+      this.lockOwner?.executionId ===
+
+      executionId
+
+    ) {
 
       this.releaseLock(execution);
 
     }
 
+
+    /* ---------------------------------------------------
+       6. UPDATE ENGINE STATE
+    --------------------------------------------------- */
 
     this.state = this.destroyed
 
@@ -1302,6 +1605,10 @@ AnimationEngine.prototype.run = async function(
           : ENGINE_STATES.IDLE;
 
 
+    /* ---------------------------------------------------
+       7. NOTIFY EXECUTION END
+    --------------------------------------------------- */
+
     this.emit("animation:stopped", {
 
       id,
@@ -1313,6 +1620,15 @@ AnimationEngine.prototype.run = async function(
       state: this.state
 
     });
+
+
+    /* ---------------------------------------------------
+       8. RESOLVE COMPLETION PROMISE
+
+       Always happens, even if cleanup fails.
+    --------------------------------------------------- */
+
+    execution.finish();
 
   }
 
@@ -1330,7 +1646,9 @@ AnimationEngine.prototype.acquireLock = function(
   if (this.lockOwner) {
 
     throw new Error(
+
       "Another ADT already owns the interaction lock."
+
     );
 
   }
@@ -1368,8 +1686,13 @@ AnimationEngine.prototype.releaseLock = function(
 ) {
 
   if (
+
     !this.lockOwner ||
-    this.lockOwner.executionId !== execution.executionId
+
+    this.lockOwner.executionId !==
+
+    execution.executionId
+
   ) {
 
     return false;
@@ -1420,14 +1743,23 @@ AnimationEngine.prototype.cancel = async function(
   }
 
 
-  execution.controller.abort(
+  if (execution.signal.aborted) {
 
-    new DOMException(
-      reason,
-      "AbortError"
-    )
+    return true;
+
+  }
+
+
+  const error = new DOMException(
+
+    reason,
+
+    "AbortError"
 
   );
+
+
+  execution.controller.abort(error);
 
 
   this.emit("animation:cancel", {
@@ -1461,22 +1793,52 @@ AnimationEngine.prototype.cancelAll = async function(
   ];
 
 
-  const cancellations = executions.map(
+  const cancellable = executions.filter(
 
-    execution => this.cancel(
-      execution.id,
-      reason
+    execution =>
+
+      execution.definition.interruptible
+
+  );
+
+
+  // Request cancellation.
+
+  await Promise.all(
+
+    cancellable.map(execution =>
+
+      this.cancel(
+
+        execution.id,
+
+        reason
+
+      )
+
     )
 
   );
 
 
-  await Promise.all(cancellations);
+  // Wait for actual completion and cleanup.
+
+  await Promise.all(
+
+    cancellable.map(execution =>
+
+      execution.finished
+
+    )
+
+  );
 
 
   return {
 
-    cancelled: executions.length
+    cancelled: cancellable.length,
+
+    skipped: executions.length - cancellable.length
 
   };
 
@@ -1503,14 +1865,37 @@ AnimationEngine.prototype.cancelByType = async function(
   );
 
 
+  const cancellable = executions.filter(
+
+    execution =>
+
+      execution.definition.interruptible
+
+  );
+
+
   await Promise.all(
 
-    executions.map(
+    cancellable.map(execution =>
 
-      execution => this.cancel(
+      this.cancel(
+
         execution.id,
+
         reason
+
       )
+
+    )
+
+  );
+
+
+  await Promise.all(
+
+    cancellable.map(execution =>
+
+      execution.finished
 
     )
 
@@ -1519,7 +1904,9 @@ AnimationEngine.prototype.cancelByType = async function(
 
   return {
 
-    cancelled: executions.length
+    cancelled: cancellable.length,
+
+    skipped: executions.length - cancellable.length
 
   };
 
@@ -1536,26 +1923,33 @@ AnimationEngine.prototype.getStatus = function() {
 
     state: this.state,
 
-    registered:
-      this.registry.size,
+    destroyed: this.destroyed,
 
-    active:
-      this.active.size,
+    registered: this.registry.size,
+
+    active: this.active.size,
+
+    pending: this.pending.size,
 
     activeADP:
+
       this.getActiveCount(ANIMATION_TYPES.ADP),
 
     activeADT:
+
       this.getActiveCount(ANIMATION_TYPES.ADT),
 
-    locked:
-      this.isLocked(),
+    locked: this.isLocked(),
 
     lockOwner:
+
       this.lockOwner?.id || null,
 
-    resources:
-      this.resources
+    resources: {
+
+      ...this.resources
+
+    }
 
   };
 
@@ -1575,10 +1969,21 @@ AnimationEngine.prototype.destroy = async function() {
   }
 
 
-  await this.cancelAll(
+  // Stop interruptible animations and wait for cleanup.
+
+  const result = await this.cancelAll(
+
     "engine-destroyed"
+
   );
 
+
+  // Prevent future executions.
+
+  this.destroyed = true;
+
+
+  // Remove page visibility listener.
 
   document.removeEventListener(
 
@@ -1589,25 +1994,67 @@ AnimationEngine.prototype.destroy = async function() {
   );
 
 
-  this.lockOwner = null;
+  // Release any remaining lock.
 
+  if (this.lockOwner) {
+
+    const owner = this.active.get(
+
+      this.lockOwner.id
+
+    );
+
+
+    if (owner) {
+
+      this.releaseLock(owner);
+
+    }
+
+    else {
+
+      this.lockOwner = null;
+
+    }
+
+  }
+
+
+  // Clear registrations and execution history.
 
   this.registry.clear();
 
-  this.active.clear();
-
-  this.listeners.clear();
+  this.pending.clear();
 
   this.lastExecution.clear();
 
   this.executionHistory.clear();
 
 
-  this.destroyed = true;
+  // Active non-interruptible executions are allowed
+  // to finish naturally. Do not erase their records.
+
 
   this.state = ENGINE_STATES.DESTROYED;
 
 
-  this.emit("engine:destroyed");
+  this.emit("engine:destroyed", {
+
+    state: this.state,
+
+    skipped: result.skipped
+
+  });
+
+
+  // Remove event subscribers after notification.
+
+  this.listeners.clear();
 
 };
+
+
+/* =========================================================
+   END OF CENTRAL ANIMATION ENGINE
+========================================================= */
+
