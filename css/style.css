@@ -1307,3 +1307,181 @@ button {
 }
 
 
+/* =========================================================
+   18. LOBBY SIGNATURE
+========================================================= */
+
+.lobby-signature {
+    width: 100%;
+    margin-top: clamp(14px, 2vh, 26px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1.4;
+    text-align: center;
+    text-transform: uppercase;
+
+    opacity: 0.72;
+    user-select: none;
+}
+
+
+/* =========================================================
+   19. FOOTER
+========================================================= */
+
+.footer {
+    width: 100%;
+    min-height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 12px var(--page-padding);
+
+    border-top: 1px solid rgba(210, 184, 255, 0.09);
+
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+
+    position: relative;
+    z-index: 10;
+}
+
+.footer span {
+    display: inline-block;
+}
+
+.footer span:nth-child(2) {
+    text-align: center;
+}
+
+.footer span:last-child {
+    text-align: right;
+}
+
+/* =========================================================
+   20. VISUAL MICROINTERACTIONS
+========================================================= */
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    font: inherit;
+}
+
+.monitor__frame,
+.card,
+.orbital-stars span {
+    will-change: transform;
+}
+
+.card {
+    transition:
+        transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1),
+        filter 450ms ease,
+        opacity 450ms ease;
+}
+
+.orbital-stars span {
+    transition:
+        opacity 350ms ease,
+        filter 350ms ease,
+        transform 350ms ease;
+}
+
+.monitor__frame {
+    transition:
+        border-color 400ms ease,
+        box-shadow 400ms ease;
+}
+
+.monitor__frame:hover {
+    border-color: rgba(190, 150, 235, 0.38);
+}
+
+.environment {
+    pointer-events: none;
+}
+
+.lobby-navigation,
+.lobby-navigation button {
+    pointer-events: auto;
+}
+
+
+/* =========================================================
+   21. FOCUS AND INTERACTION STATES
+========================================================= */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid rgba(210, 180, 255, 0.9);
+    outline-offset: 4px;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.lobby.is-adt-locked .lobby-navigation button {
+    pointer-events: none;
+    cursor: wait;
+    opacity: 0.48;
+}
+
+.lobby.is-adt-locked {
+    cursor: progress;
+}
+
+.lobby.is-adt-locked .orbital-stars span {
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   22. REDUCED MOTION FOUNDATION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .lobby-navigation button:hover {
+        transform: none;
+    }
+
+    .card,
+    .monitor__frame,
+    .orbital-stars span {
+        will-change: auto;
+    }
+}
+
+
+/* =========================================================
+   END OF STYLE SYSTEM
+========================================================= */
