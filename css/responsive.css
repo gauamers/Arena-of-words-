@@ -1,1 +1,345 @@
 
+/* WIDE DESKTOP */
+
+@media (min-width: 1500px) {
+  .app-shell {
+    padding-left: 8vw;
+    padding-right: 8vw;
+  }
+
+  .hero-title {
+    font-size: clamp(100px, 7.5vw, 138px);
+  }
+
+  .visual-stage {
+    height: 78%;
+  }
+}
+
+/* TABLET AND SMALL LAPTOP */
+
+@media (max-width: 1050px) {
+  .app-shell {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .home-screen {
+    gap: 0;
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+
+  .hero-title {
+    font-size: clamp(56px, 8vw, 88px);
+  }
+
+  .menu-button {
+    min-height: 44px;
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 9px;
+  }
+
+  .visual-stage {
+    min-height: 280px;
+  }
+}
+
+/* PORTRAIT PHONES */
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .app-shell {
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(22px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(22px, env(safe-area-inset-left));
+  }
+
+  .topbar {
+    min-height: 30px;
+  }
+
+  .brand-symbol {
+    width: 27px;
+    height: 27px;
+    font-size: 16px;
+  }
+
+  .brand-name {
+    font-size: 9px;
+  }
+
+  .topbar-edition {
+    font-size: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  .home-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 0;
+    align-items: center;
+  }
+
+  .hero {
+    align-items: end;
+  }
+
+  .hero-content {
+    padding: 0 0 2vh;
+  }
+
+  .eyebrow {
+    margin-bottom: 17px;
+    font-size: 8px;
+    letter-spacing: 0.16em;
+  }
+
+  .hero-title {
+    font-size: clamp(54px, 13.2vw, 88px);
+    line-height: 0.94;
+  }
+
+  .hero-description {
+    max-width: 310px;
+    margin-top: 17px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .hero-divider {
+    margin: 20px 0 15px;
+  }
+
+  .main-menu {
+    gap: 7px;
+  }
+
+  .menu-button {
+    min-height: 43px;
+    padding: 0 11px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .menu-primary {
+    min-width: 100px;
+  }
+
+  .menu-small {
+    min-width: 76px;
+  }
+
+  .button-index {
+    font-size: 7px;
+  }
+
+  .hero-note {
+    margin-top: 19px;
+    font-size: 7px;
+  }
+
+  .visual-stage {
+    height: 100%;
+    min-height: 0;
+    max-height: 340px;
+    width: 100%;
+  }
+
+  .card-orbit {
+    width: min(78vw, 310px);
+  }
+
+  .stage-label {
+    top: 2%;
+    font-size: 7px;
+  }
+
+  .stage-caption {
+    bottom: 3%;
+    font-size: 7px;
+  }
+
+  .floating-card {
+    border-radius: 8px;
+  }
+
+  .bottom-bar {
+    font-size: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .bottom-center {
+    display: none;
+  }
+
+  .wallpaper-orbit {
+    width: 90vw;
+    height: 32vw;
+    right: -20%;
+    top: 56%;
+  }
+
+  .wallpaper-glow {
+    width: 100vw;
+    height: 100vw;
+    right: -35%;
+    top: 28%;
+  }
+}
+
+/* SHORT PORTRAIT SCREENS */
+
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 740px) {
+  .app-shell {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .home-screen {
+    grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.75fr);
+  }
+
+  .hero-title {
+    font-size: clamp(46px, 11vw, 68px);
+  }
+
+  .hero-description {
+    margin-top: 11px;
+  }
+
+  .hero-divider {
+    margin: 13px 0 11px;
+  }
+
+  .hero-note {
+    margin-top: 12px;
+  }
+
+  .visual-stage {
+    max-height: 240px;
+  }
+
+  .card-orbit {
+    width: min(65vw, 230px);
+  }
+
+  .bottom-bar {
+    padding-top: 8px;
+  }
+}
+
+/* LANDSCAPE PHONES */
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .app-shell {
+    padding: 12px 5vw 8px;
+  }
+
+  .topbar {
+    min-height: 25px;
+  }
+
+  .home-screen {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2vw;
+  }
+
+  .hero-content {
+    padding: 0;
+  }
+
+  .eyebrow {
+    margin-bottom: 12px;
+    font-size: 7px;
+  }
+
+  .hero-title {
+    font-size: clamp(42px, 8vh, 70px);
+  }
+
+  .hero-description {
+    margin-top: 10px;
+    font-size: 10px;
+  }
+
+  .hero-divider {
+    margin: 13px 0 10px;
+  }
+
+  .menu-button {
+    min-height: 35px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .hero-note {
+    margin-top: 12px;
+    font-size: 6px;
+  }
+
+  .visual-stage {
+    height: 95%;
+    min-height: 0;
+  }
+
+  .card-orbit {
+    width: min(40vw, 270px);
+  }
+
+  .bottom-bar {
+    padding-top: 6px;
+    font-size: 6px;
+  }
+}
+
+/* VERY NARROW DEVICES */
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .app-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-title {
+    font-size: 49px;
+  }
+
+  .menu-button {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .menu-primary {
+    min-width: 86px;
+  }
+
+  .menu-small {
+    min-width: 65px;
+  }
+
+  .topbar-edition {
+    font-size: 5px;
+  }
+}
+
+/* EXTREMELY SHORT VIEWPORTS */
+
+@media (max-height: 500px) {
+  .hero-note,
+  .stage-label,
+  .stage-caption {
+    display: none;
+  }
+
+  .hero-title {
+    font-size: clamp(38px, 9vh, 66px);
+  }
+
+  .visual-stage {
+    min-height: 0;
+  }
+}
+
