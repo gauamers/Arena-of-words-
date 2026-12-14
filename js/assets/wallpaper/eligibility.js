@@ -1,567 +1,338 @@
+// ============================================================
+// OUT OF CONTEXT — ANIMATION ELIGIBILITY
+// File: js/assets/wallpaper/eligibility.js
+// PART 1/2
+// ============================================================
 
-/* =========================================================
-   OUT OF CONTEXT
-   ANIMATION ELIGIBILITY SYSTEM
-========================================================= */
+// ------------------------------------------------------------
+// SAFE ENVIRONMENT CHECKS
+// ------------------------------------------------------------
 
-
-/* =========================================================
-   01. UTILITIES
-========================================================= */
-
-function getElement(selector) {
-
-  if (selector instanceof Element) {
-
-    return selector;
-
-  }
-
-  if (typeof selector !== "string") {
-
-    return null;
-
-  }
-
-  return document.querySelector(selector);
-
+function hasWindow() {
+  return typeof window !== "undefined";
 }
 
+function hasDocument() {
+  return typeof document !== "undefined";
+}
 
-function isElementVisible(element) {
-
-  if (!element || !element.isConnected) {
-
+function isElement(value) {
+  if (!value || typeof value !== "object") {
     return false;
+  }
 
+  if (typeof Element !== "undefined") {
+    return value instanceof Element;
+  }
+
+  return value.nodeType === 1;
+}
+
+// ------------------------------------------------------------
+// ELEMENT RESOLUTION
+// ------------------------------------------------------------
+
+export function getElement(reference) {
+  if (!reference) return null;
+
+  if (isElement(reference)) {
+    return reference;
+  }
+
+  if (typeof reference !== "string" || !hasDocument()) {
+    return null;
+  }
+
+  try {
+    return document.querySelector(reference);
+  } catch {
+    return null;
+  }
+}
+
+// ------------------------------------------------------------
+// ELEMENT VISIBILITY
+// ------------------------------------------------------------
+
+export function isElementVisible(element) {
+  if (!isElement(element)) {
+    return false;
+  }
+
+  if (!element.isConnected) {
+    return false;
+  }
+
+  if (!hasWindow()) {
+    return false;
   }
 
   const rect = element.getBoundingClientRect();
 
-  const style = getComputedStyle(element);
+  if (rect.width <= 0 || rect.height <= 0) {
+    return false;
+  }
 
-  return (
-
-    rect.width > 0 &&
-
-    rect.height > 0 &&
-
-    style.display !== "none" &&
-
-    style.visibility !== "hidden" &&
-
-    Number(style.opacity) > 0
-
-  );
-
-}
-
-
-/* =========================================================
-   02. RESOURCE EVALUATION
-========================================================= */
-
-export function evaluateResources() {
-
-  const hardware = {
-
-    memory:
-      navigator.deviceMemory || 4,
-
-    cores:
-      navigator.hardwareConcurrency || 4,
-
-    reducedMotion:
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-
-  };
-
-
-  let performanceLevel = "high";
-
+  const style = window.getComputedStyle(element);
 
   if (
-    hardware.memory <= 2 ||
-    hardware.cores <= 2
+    style.display === "none" ||
+    style.visibility === "hidden" ||
+    Number(style.opacity) === 0
   ) {
-
-    performanceLevel = "low";
-
+    return false;
   }
 
-  else if (
-    hardware.memory <= 4 ||
-    hardware.cores <= 4
-  ) {
-
-    performanceLevel = "medium";
-
-  }
-
-
-  return {
-
-    ...hardware,
-
-    performanceLevel
-
-  };
-
+  return true;
 }
 
-
-/* =========================================================
-   03. REQUIRED ELEMENTS
-========================================================= */
+// ------------------------------------------------------------
+// REQUIRED ELEMENTS
+// ------------------------------------------------------------
 
 export function evaluateElements(definition) {
+  if (!definition.requiresVisibleElements) {
+    return {
+      allowed: true,
+      reason: null,
+      elements: []
+    };
+  }
 
-  const elements = {};
+  const elements = [];
+  const missing = [];
+  const invisible = [];
 
-  for (const selector of definition.requiredElements) {
-
+  for (const selector of definition.requiredElements || []) {
     const element = getElement(selector);
 
     if (!element) {
-
-      return {
-
-        eligible: false,
-
-        reason: "missing-element",
-
-        selector
-
-      };
-
+      missing.push(selector);
+      continue;
     }
 
-    if (
-      definition.requiresVisibleElements &&
-      !isElementVisible(element)
-    ) {
-
-      return {
-
-        eligible: false,
-
-        reason: "element-not-visible",
-
-        selector
-
-      };
-
+    if (!isElementVisible(element)) {
+      invisible.push(selector);
+      continue;
     }
 
-    elements[selector] = element;
-
+    elements.push(element);
   }
 
+  if (missing.length > 0) {
+    return {
+      allowed: false,
+      reason: "missing-elements",
+      details: missing,
+      elements
+    };
+  }
+
+  if (invisible.length > 0) {
+    return {
+      allowed: false,
+      reason: "invisible-elements",
+      details: invisible,
+      elements
+    };
+  }
 
   return {
-
-    eligible: true,
-
+    allowed: true,
+    reason: null,
     elements
-
   };
-
 }
 
+// ------------------------------------------------------------
+// DEVICE RESOURCE EVALUATION
+// ------------------------------------------------------------
 
-/* =========================================================
-   04. APPEARANCE VALIDATION
-========================================================= */
+export function evaluateResources() {
+  const memory = hasNavigator() &&
+    Number.isFinite(navigator.deviceMemory)
+      ? navigator.deviceMemory
+      : null;
 
-export function evaluateAppearance(
-  definition,
-  appearance
-) {
+  const cores = hasNavigator() &&
+    Number.isFinite(navigator.hardwareConcurrency)
+      ? navigator.hardwareConcurrency
+      : null;
 
-  if (!appearance) {
+  const reducedMotion = hasWindow() &&
+    typeof window.matchMedia === "function"
+      ? window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches
+      : false;
 
-    return {
-
-      eligible: false,
-
-      reason: "appearance-unavailable"
-
-    };
-
-  }
-
-
-  for (
-    const [key, expected]
-    of Object.entries(
-      definition.requiredAppearance
-    )
-  ) {
-
-    if (appearance[key] !== expected) {
-
-      return {
-
-        eligible: false,
-
-        reason: "appearance-requirement-failed",
-
-        property: key
-
-      };
-
-    }
-
-  }
-
+  let performanceLevel = "high";
 
   if (
-    definition.allowedAppearances &&
-    !definition.allowedAppearances.includes(
-      appearance.theme
-    )
+    memory !== null &&
+    memory <= 2
   ) {
-
-    return {
-
-      eligible: false,
-
-      reason: "appearance-not-allowed"
-
-    };
-
+    performanceLevel = "low";
+  } else if (
+    cores !== null &&
+    cores <= 2
+  ) {
+    performanceLevel = "low";
+  } else if (
+    memory !== null &&
+    memory <= 4
+  ) {
+    performanceLevel = "medium";
+  } else if (
+    cores !== null &&
+    cores <= 4
+  ) {
+    performanceLevel = "medium";
   }
 
+  const particleScale = {
+    low: 0.35,
+    medium: 0.65,
+    high: 1
+  }[performanceLevel];
 
   return {
-
-    eligible: true
-
+    memory,
+    cores,
+    reducedMotion,
+    performanceLevel,
+    particleScale
   };
-
 }
 
+function hasNavigator() {
+  return typeof navigator !== "undefined";
+}
 
-/* =========================================================
-   05. REDUCED MOTION VALIDATION
-========================================================= */
+// ------------------------------------------------------------
+// APPEARANCE EVALUATION
+// ------------------------------------------------------------
+
+function getNestedValue(object, path) {
+  if (!object || typeof object !== "object") {
+    return undefined;
+  }
+
+  return path.split(".").reduce((current, key) => {
+    if (
+      current === null ||
+      current === undefined ||
+      typeof current !== "object"
+    ) {
+      return undefined;
+    }
+
+    return current[key];
+  }, object);
+}
+
+export function evaluateAppearance(definition, appearance = {}) {
+  const required = definition.requiredAppearance || {};
+
+  for (const [key, expected] of Object.entries(required)) {
+    const actual = getNestedValue(appearance, key);
+
+    if (!Object.is(actual, expected)) {
+      return {
+        allowed: false,
+        reason: "appearance-requirement",
+        details: {
+          property: key,
+          expected,
+          actual
+        }
+      };
+    }
+  }
+
+  const allowedAppearances = definition.allowedAppearances;
+
+  if (
+    Array.isArray(allowedAppearances) &&
+    allowedAppearances.length > 0 &&
+    !allowedAppearances.includes(appearance.theme)
+  ) {
+    return {
+      allowed: false,
+      reason: "appearance-not-allowed",
+      details: {
+        current: appearance.theme,
+        allowed: allowedAppearances
+      }
+    };
+  }
+
+  return {
+    allowed: true,
+    reason: null
+  };
+}
+
+// ------------------------------------------------------------
+// REDUCED MOTION
+// ------------------------------------------------------------
 
 export function evaluateMotion(
   definition,
-  resources
+  resources,
+  respectReducedMotion = true
 ) {
+  if (!respectReducedMotion) {
+    return {
+      allowed: true,
+      reason: null
+    };
+  }
 
   if (
     resources.reducedMotion &&
     !definition.allowReducedMotion
   ) {
-
     return {
-
-      eligible: false,
-
+      allowed: false,
       reason: "reduced-motion"
-
     };
-
   }
 
-
   return {
-
-    eligible: true
-
+    allowed: true,
+    reason: null
   };
-
 }
 
-
-/* =========================================================
-   06. PAGE VISIBILITY
-========================================================= */
+// ------------------------------------------------------------
+// PAGE VISIBILITY
+// ------------------------------------------------------------
 
 export function evaluatePageVisibility(definition) {
-
-  if (
-    definition.requiresVisiblePage &&
-    document.visibilityState !== "visible"
-  ) {
-
+  if (!definition.requiresVisiblePage) {
     return {
-
-      eligible: false,
-
-      reason: "page-not-visible"
-
+      allowed: true,
+      reason: null
     };
-
   }
 
+  if (!hasDocument()) {
+    return {
+      allowed: false,
+      reason: "document-unavailable"
+    };
+  }
+
+  if (document.visibilityState === "hidden") {
+    return {
+      allowed: false,
+      reason: "page-hidden"
+    };
+  }
 
   return {
-
-    eligible: true
-
-  };
-
-}
-
-
-/* =========================================================
-   07. COOLDOWN VALIDATION
-========================================================= */
-
-export function evaluateCooldown(
-  definition,
-  lastExecution,
-  now = Date.now()
-) {
-
-  const last = lastExecution.get(definition.id);
-
-  if (!last) {
-
-    return {
-
-      eligible: true
-
-    };
-
-  }
-
-
-  const elapsed = now - last;
-
-  if (elapsed < definition.cooldown) {
-
-    return {
-
-      eligible: false,
-
-      reason: "cooldown",
-
-      remaining: definition.cooldown - elapsed
-
-    };
-
-  }
-
-
-  return {
-
-    eligible: true
-
-  };
-
-}
-
-
-/* =========================================================
-   08. FREQUENCY VALIDATION
-========================================================= */
-
-export function evaluateFrequency(
-  definition,
-  executionHistory,
-  now = Date.now(),
-  windowSize = 60000
-) {
-
-  const history =
-    executionHistory.get(definition.id) || [];
-
-
-  const recent = history.filter(
-
-    timestamp => now - timestamp < windowSize
-
-  );
-
-
-  if (
-    recent.length >= definition.maxPerMinute
-  ) {
-
-    return {
-
-      eligible: false,
-
-      reason: "frequency-limit",
-
-      executions: recent.length
-
-    };
-
-  }
-
-
-  return {
-
-    eligible: true
-
-  };
-
-}
-
-
-/* =========================================================
-   09. PERMISSION VALIDATION
-========================================================= */
-
-export async function evaluatePermission(
-  definition,
-  context
-) {
-
-  if (!definition.requiresPermission) {
-
-    return {
-
-      eligible: true
-
-    };
-
-  }
-
-
-  if (
-    typeof context.permissionCheck === "function"
-  ) {
-
-    const allowed = await context.permissionCheck(
-      definition
-    );
-
-    if (!allowed) {
-
-      return {
-
-        eligible: false,
-
-        reason: "permission-denied"
-
-      };
-
-    }
-
-  }
-
-
-  return {
-
-    eligible: true
-
-  };
-
-}
-
-
-/* =========================================================
-   10. COMPLETE ELIGIBILITY EVALUATION
-========================================================= */
-
-export async function evaluateEligibility({
-
-  definition,
-
-  appearance,
-
-  lastExecution,
-
-  executionHistory,
-
-  resources,
-
-  context = {},
-
-  frequencyWindow = 60000
-
-}) {
-
-  if (!definition.enabled) {
-
-    return {
-
-      eligible: false,
-
-      reason: "disabled"
-
-    };
-
-  }
-
-
-  const checks = [
-
-    evaluatePageVisibility(definition),
-
-    evaluateElements(definition),
-
-    evaluateAppearance(definition, appearance),
-
-    evaluateMotion(definition, resources),
-
-    evaluateCooldown(definition, lastExecution),
-
-    evaluateFrequency(
-      definition,
-      executionHistory,
-      Date.now(),
-      frequencyWindow
-    )
-
-  ];
-
-
-  for (const result of checks) {
-
-    if (!result.eligible) {
-
-      return result;
-
-    }
-
-  }
-
-
-  if (
-    definition.requiresResources &&
-    resources.performanceLevel === "low" &&
-    definition.priority < 3
-  ) {
-
-    return {
-
-      eligible: false,
-
-      reason: "insufficient-resources"
-
-    };
-
-  }
-
-
-  const permission = await evaluatePermission(
-    definition,
-    context
-  );
-
-
-  if (!permission.eligible) {
-
-    return permission;
-
-  }
-
-
-  return {
-
-    eligible: true,
-
+    allowed: true,
     reason: null
-
   };
-
 }
