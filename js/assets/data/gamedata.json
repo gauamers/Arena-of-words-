@@ -1,0 +1,15 @@
+{
+  "game": {
+    "name": "Arena of Words",
+    "language": "en-CA",
+    "version": "1.0.0"
+  },
+  "data": {
+    "categories": [],
+    "words": [],
+    "expressions": [],
+    "sentences": [],
+    "idioms": [],
+    "phrasal_verbs": []
+  }
+}
