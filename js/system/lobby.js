@@ -1,339 +1,678 @@
-
-/* =========================================================
-   OUT OF CONTEXT
-   LOBBY CONTROLLER
-========================================================= */
+import { AnimationEngine } from "../assets/wallpaper/system.js";
 
 import {
+  ENGINE_CONFIG,
+  ANIMATION_TYPES,
+  ANIMATION_PRIORITY,
+  ANIMATION_CHANNELS,
+  defineAnimation
+} from "../assets/wallpaper/config.js";
 
-  AnimationEngine
+import {
+  createEffectRenderer
+} from "../assets/wallpaper/effects.js";
 
-} from "../assets/wallpaper/system.js";
+import {
+  createTransitionController
+} from "../assets/wallpaper/transitions.js";
 
+/* =========================================
+   CONFIGURAÇÃO DO LOBBY
+========================================= */
 
-/* =========================================================
-   01. INITIALIZE ENGINE
-========================================================= */
+const LOBBY_CONFIG = Object.freeze({
+  selectors: {
+    app: "#app",
+    lobby: "#lobby",
+    monitor: "#lobby-monitor",
+    display: "#lobby-display",
+    stars: "#orbital-stars",
+    canvas: "#effect-canvas",
+    particles: "#particle-layer",
+    navigation: ".lobby-navigation"
+  },
 
-const animationEngine = new AnimationEngine({
+  animation: {
+    constellationRain: "constellation-rain"
+  },
 
-  maxConcurrentADP: 5,
+  engine: {
+    maxConcurrentADP: 5,
+    maxConcurrentADT: 1,
+    maxParticles: ENGINE_CONFIG.maxParticles,
+    defaultTimeout: 25000,
+    frequencyWindow: 60000,
+    pauseWhenHidden: true,
+    respectReducedMotion: true,
+    allowADPDuringADT: true
+  },
 
-  maxConcurrentADT: 1,
-
-  maxParticles: 180,
-
-  defaultTimeout: 20000,
-
-  frequencyWindow: 60000,
-
-  pauseWhenHidden: true,
-
-  respectReducedMotion: true,
-
-  allowADPDuringADT: true
-
+  effects: {
+    targetFPS: ENGINE_CONFIG.targetFPS,
+    maxParticles: ENGINE_CONFIG.maxParticles,
+    respectReducedMotion: true,
+    autoStart: true
+  }
 });
 
+/* =========================================
+   UTILITÁRIOS
+========================================= */
 
-/* =========================================================
-   02. DOM REFERENCES
-========================================================= */
+function requireElement(selector, description) {
+  const element = document.querySelector(selector);
 
-const lobby = document.getElementById("lobby");
+  if (!element) {
+    throw new Error(
+      `Lobby: elemento obrigatório não encontrado: ${description} (${selector}).`
+    );
+  }
 
-const monitor = document.getElementById("lobby-monitor");
-
-const display = document.getElementById("lobby-display");
-
-
-/* =========================================================
-   03. INITIAL VALIDATION
-========================================================= */
-
-if (!lobby || !monitor || !display) {
-
-  throw new Error(
-    "[OOC] Required lobby elements were not found."
-  );
-
+  return element;
 }
 
+function createEventDetail(event) {
+  return event?.detail ?? event ?? {};
+}
 
-/* =========================================================
-   04. INTERACTION LOCK
-========================================================= */
+/* =========================================
+   INICIALIZAÇÃO
+========================================= */
 
-const navigationButtons = [
+class LobbySystem {
+  constructor() {
+    this.initialized = false;
+    this.destroyed = false;
 
-  ...lobby.querySelectorAll("[data-navigation]")
+    this.elements = {};
+    this.engine = null;
+    this.effects = null;
+    this.transitions = null;
 
-];
+    this.unsubscribers = [];
+    this.navigationStates = new Map();
 
+    this.initialize();
+  }
 
-const previousButtonStates = new Map();
+  initialize() {
+    if (this.initialized) return;
 
+    this.validateDOM();
 
-function lockLobby(detail = {}) {
+    this.createEngine();
+    this.createEffects();
+    this.createTransitions();
 
-  lobby.classList.add("is-adt-locked");
+    this.registerAnimations();
+    this.connectEngineEvents();
+    this.connectNavigation();
 
-  lobby.setAttribute("aria-busy", "true");
+    this.initialized = true;
 
+    this.emit("ooc:lobby-ready", {
+      version: "1.0.0",
+      animationsRegistered: 1
+    });
+  }
 
-  for (const button of navigationButtons) {
+  validateDOM() {
+    const selectors = LOBBY_CONFIG.selectors;
 
-    previousButtonStates.set(
-
-      button,
-
-      button.disabled
-
+    this.elements.app = requireElement(
+      selectors.app,
+      "aplicação"
     );
 
+    this.elements.lobby = requireElement(
+      selectors.lobby,
+      "lobby"
+    );
 
-    button.disabled = true;
+    this.elements.monitor = requireElement(
+      selectors.monitor,
+      "monitor"
+    );
 
+    this.elements.display = requireElement(
+      selectors.display,
+      "área visual do monitor"
+    );
+
+    this.elements.stars = requireElement(
+      selectors.stars,
+      "estrelas orbitais"
+    );
+
+    this.elements.canvas = requireElement(
+      selectors.canvas,
+      "canvas de efeitos"
+    );
+
+    this.elements.particles = requireElement(
+      selectors.particles,
+      "camada de partículas"
+    );
+
+    this.elements.navigation = document.querySelector(
+      selectors.navigation
+    );
   }
 
-
-  lobby.dispatchEvent(
-
-    new CustomEvent("lobby:interaction-locked", {
-
-      detail
-
-    })
-
-  );
-
-}
-
-
-function unlockLobby(detail = {}) {
-
-  lobby.classList.remove("is-adt-locked");
-
-  lobby.removeAttribute("aria-busy");
-
-
-  for (const button of navigationButtons) {
-
-    button.disabled =
-
-      previousButtonStates.get(button) ?? false;
-
+  createEngine() {
+    this.engine = new AnimationEngine({
+      ...LOBBY_CONFIG.engine
+    });
   }
 
+  createEffects() {
+    this.effects = createEffectRenderer({
+      ...LOBBY_CONFIG.effects,
 
-  previousButtonStates.clear();
-
-
-  lobby.dispatchEvent(
-
-    new CustomEvent("lobby:interaction-unlocked", {
-
-      detail
-
-    })
-
-  );
-
-}
-
-
-/* =========================================================
-   05. ENGINE EVENT CONNECTION
-========================================================= */
-
-animationEngine.on("lobby:lock", lockLobby);
-
-animationEngine.on("lobby:unlock", unlockLobby);
-
-
-animationEngine.on("animation:start", detail => {
-
-  monitor.dataset.animation = detail.id;
-
-});
-
-
-animationEngine.on("animation:stopped", () => {
-
-  if (!animationEngine.isLocked()) {
-
-    delete monitor.dataset.animation;
-
+      canvas: this.elements.canvas,
+      particleLayer: this.elements.particles
+    });
   }
 
-});
+  createTransitions() {
+    this.transitions = createTransitionController({
+      renderer: this.effects,
 
+      root: this.elements.display,
+      starContainer: this.elements.stars
+    });
+  }
 
-animationEngine.on("animation:error", detail => {
+  /* =======================================
+     REGISTRO DAS ANIMAÇÕES
+  ======================================= */
 
-  console.error(
-    "[OOC] Animation failure:",
-    detail.id,
-    detail.reason
-  );
+  registerAnimations() {
+    this.registerConstellationRain();
+  }
 
-});
+  registerConstellationRain() {
+    const definition = defineAnimation({
+      id: LOBBY_CONFIG.animation.constellationRain,
 
+      name: "Chuva de Constelações",
 
-/* =========================================================
-   06. PUBLIC APPEARANCE CONTROL
-========================================================= */
+      type: ANIMATION_TYPES.ADT,
 
-function updateAppearance(appearance) {
+      trigger: "manual",
 
-  animationEngine.setAppearance(appearance);
+      duration: 18000,
 
-}
+      priority: ANIMATION_PRIORITY.HIGH,
 
+      cooldown: 30000,
 
-/* =========================================================
-   07. PUBLIC ANIMATION REGISTRATION
-========================================================= */
+      maxPerMinute: 2,
 
-function registerAnimation(definition, handler) {
+      channel: ANIMATION_CHANNELS.CONSTELLATIONS,
 
-  animationEngine.register(
-    definition,
-    handler
-  );
+      channels: [
+        ANIMATION_CHANNELS.CONSTELLATIONS,
+        ANIMATION_CHANNELS.ORBITS,
+        ANIMATION_CHANNELS.PARTICLES,
+        ANIMATION_CHANNELS.LIGHTING
+      ],
 
-}
+      conflictsWith: [
+        ANIMATION_CHANNELS.ORBITS,
+        ANIMATION_CHANNELS.PARTICLES,
+        ANIMATION_CHANNELS.LIGHTING
+      ],
 
+      resourceClaims: [
+        "orbital-stars",
+        "particle-canvas",
+        "constellation-sequence"
+      ],
 
-/* =========================================================
-   08. PUBLIC ANIMATION EXECUTION
-========================================================= */
+      requiredElements: [
+        "#lobby-display",
+        "#orbital-stars",
+        "#effect-canvas"
+      ],
 
-async function runAnimation(id, context = {}) {
+      requiresVisibleElements: true,
 
-  return animationEngine.run(
-    id,
-    context
-  );
+      requiresPermission: false,
 
-}
+      requiresConditions: false,
 
+      allowDuringADT: false,
 
-/* =========================================================
-   09. PUBLIC ANIMATION CANCELLATION
-========================================================= */
+      lockInteractions: true,
 
-async function cancelAnimation(id, reason) {
+      interruptible: true,
 
-  return animationEngine.cancel(
-    id,
-    reason
-  );
+      exclusive: true
+    });
 
-}
+    this.engine.register(
+      definition,
 
+      async ({
+        executionId,
+        signal
+      }) => {
+        return this.transitions.runConstellationRain({
+          id: executionId,
+          signal
+        });
+      }
+    );
+  }
 
-/* =========================================================
-   10. INITIAL APPEARANCE
-========================================================= */
+  /* =======================================
+     EVENTOS DO MOTOR
+  ======================================= */
 
-updateAppearance({
+  connectEngineEvents() {
+    this.subscribe("lobby:lock", (event) => {
+      const detail = createEventDetail(event);
 
-  theme: "default",
+      this.lockNavigation(detail);
+    });
 
-  cardAppearance: "standard",
+    this.subscribe("lobby:unlock", (event) => {
+      const detail = createEventDetail(event);
+
+      this.unlockNavigation(detail);
+    });
 
-  orbitAppearance: "standard",
+    this.subscribe("animation:start", (event) => {
+      const detail = createEventDetail(event);
 
-  lighting: "standard",
+      this.emit("ooc:animation-start", detail);
+    });
 
-  particles: "standard",
+    this.subscribe("animation:complete", (event) => {
+      const detail = createEventDetail(event);
+
+      this.emit("ooc:animation-complete", detail);
+    });
 
-  unlockedAnimations: ["default"],
+    this.subscribe("animation:stopped", (event) => {
+      const detail = createEventDetail(event);
 
-  specialEffects: []
+      this.emit("ooc:animation-stopped", detail);
+    });
+
+    this.subscribe("animation:error", (event) => {
+      const detail = createEventDetail(event);
+
+      this.emit("ooc:animation-error", detail);
 
-});
+      console.error(
+        "Out of context: erro no motor de animações.",
+        detail
+      );
+    });
+
+    this.subscribe("animation:rejected", (event) => {
+      const detail = createEventDetail(event);
 
+      this.emit("ooc:animation-rejected", detail);
+    });
 
-/* =========================================================
-   11. PUBLIC ENGINE API
-========================================================= */
+    this.subscribe("appearance:changed", (event) => {
+      const detail = createEventDetail(event);
 
-window.OOC = Object.freeze({
+      this.emit("ooc:appearance-changed", detail);
+    });
+  }
 
-  animation: Object.freeze({
+  subscribe(eventName, callback) {
+    const unsubscribe = this.engine.on(
+      eventName,
+      callback
+    );
 
-    register: registerAnimation,
-
-    run: runAnimation,
-
-    cancel: cancelAnimation,
-
-    cancelAll: reason =>
-
-      animationEngine.cancelAll(reason),
-
-    cancelByType: (type, reason) =>
-
-      animationEngine.cancelByType(type, reason),
-
-    canRun: (id, context) =>
-
-      animationEngine.canRun(id, context),
-
-    status: () =>
-
-      animationEngine.getStatus(),
-
-    on: (event, callback) =>
-
-      animationEngine.on(event, callback)
-
-  }),
-
-
-  appearance: Object.freeze({
-
-    update: updateAppearance,
-
-    get: () =>
-
-      animationEngine.getAppearance()
-
-  })
-
-});
-
-
-/* =========================================================
-   12. INITIALIZATION COMPLETE
-========================================================= */
-
-console.info(
-
-  "[OOC] Lobby initialized.",
-
-  animationEngine.getStatus()
-
-);
-
-
-document.dispatchEvent(
-
-  new CustomEvent("ooc:lobby-ready", {
-
-    detail: {
-
-      engine: animationEngine
-
+    if (typeof unsubscribe === "function") {
+      this.unsubscribers.push(unsubscribe);
+    }
+  }
+
+  /* =======================================
+     CONTROLE DA NAVEGAÇÃO
+  ======================================= */
+
+  connectNavigation() {
+    if (!this.elements.navigation) return;
+
+    this.elements.navigation.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target.closest(
+          "[data-navigation]"
+        );
+
+        if (!button) return;
+
+        if (
+          this.engine.getStatus().locked ||
+          button.disabled
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true
+    );
+  }
+
+  lockNavigation(detail = {}) {
+    const navigation = this.elements.navigation;
+
+    if (!navigation) return;
+
+    const buttons = navigation.querySelectorAll(
+      "button, a"
+    );
+
+    buttons.forEach((element) => {
+      if (!this.navigationStates.has(element)) {
+        this.navigationStates.set(element, {
+          disabled: "disabled" in element
+            ? element.disabled
+            : false,
+
+          ariaDisabled: element.getAttribute(
+            "aria-disabled"
+          ),
+
+          tabIndex: element.getAttribute("tabindex")
+        });
+      }
+
+      if ("disabled" in element) {
+        element.disabled = true;
+      }
+
+      element.setAttribute(
+        "aria-disabled",
+        "true"
+      );
+
+      element.setAttribute(
+        "tabindex",
+        "-1"
+      );
+
+      element.classList.add("is-adt-locked");
+    });
+
+    navigation.setAttribute(
+      "aria-busy",
+      "true"
+    );
+
+    navigation.dataset.lockOwner =
+      detail.id ?? detail.animationId ?? "adt";
+  }
+
+  unlockNavigation() {
+    const navigation = this.elements.navigation;
+
+    if (!navigation) return;
+
+    for (const [element, state] of this.navigationStates) {
+      if (!element.isConnected) continue;
+
+      if ("disabled" in element) {
+        element.disabled = state.disabled;
+      }
+
+      if (state.ariaDisabled === null) {
+        element.removeAttribute("aria-disabled");
+      } else {
+        element.setAttribute(
+          "aria-disabled",
+          state.ariaDisabled
+        );
+      }
+
+      if (state.tabIndex === null) {
+        element.removeAttribute("tabindex");
+      } else {
+        element.setAttribute(
+          "tabindex",
+          state.tabIndex
+        );
+      }
+
+      element.classList.remove("is-adt-locked");
     }
 
-  })
+    this.navigationStates.clear();
 
-);
+    navigation.removeAttribute("aria-busy");
+    delete navigation.dataset.lockOwner;
+  }
 
+  /* =======================================
+     EVENTOS PÚBLICOS
+  ======================================= */
 
-/* =========================================================
-   END OF LOBBY CONTROLLER
-========================================================= */
+  emit(name, detail = {}) {
+    window.dispatchEvent(
+      new CustomEvent(name, {
+        detail
+      })
+    );
+  }
+
+  /* =======================================
+     INTERFACE PÚBLICA
+  ======================================= */
+
+  createPublicAPI() {
+    const engine = this.engine;
+    const effects = this.effects;
+    const transitions = this.transitions;
+
+    const animationAPI = Object.freeze({
+      register: (definition, handler) => {
+        return engine.register(definition, handler);
+      },
+
+      run: (id, context = {}) => {
+        return engine.run(id, context);
+      },
+
+      cancel: (id, reason) => {
+        return engine.cancel(id, reason);
+      },
+
+      cancelAll: (reason) => {
+        return engine.cancelAll(reason);
+      },
+
+      cancelByType: (type, reason) => {
+        return engine.cancelByType(type, reason);
+      },
+
+      canRun: (id, context = {}) => {
+        return engine.canRun(id, context);
+      },
+
+      status: () => {
+        return engine.getStatus();
+      },
+
+      on: (event, callback) => {
+        return engine.on(event, callback);
+      }
+    });
+
+    const appearanceAPI = Object.freeze({
+      update: (appearance) => {
+        return engine.setAppearance(appearance);
+      },
+
+      get: () => {
+        return engine.getAppearance();
+      }
+    });
+
+    const effectsAPI = Object.freeze({
+      emitParticles: (options = {}) => {
+        return effects.emitParticles(options);
+      },
+
+      startRain: (options = {}) => {
+        return effects.startRain(options);
+      },
+
+      createTrail: (options = {}) => {
+        return effects.createTrail(options);
+      },
+
+      clear: () => {
+        return effects.clear();
+      },
+
+      stats: () => {
+        return effects.getStats();
+      }
+    });
+
+    const transitionsAPI = Object.freeze({
+      runConstellationRain: (context = {}) => {
+        return engine.run(
+          LOBBY_CONFIG.animation.constellationRain,
+          context
+        );
+      },
+
+      cancel: (id, reason) => {
+        return transitions.cancel(id, reason);
+      },
+
+      cancelAll: (reason) => {
+        return transitions.cancelAll(reason);
+      },
+
+      status: () => {
+        return transitions.getStatus();
+      }
+    });
+
+    return Object.freeze({
+      animation: animationAPI,
+      appearance: appearanceAPI,
+      effects: effectsAPI,
+      transitions: transitionsAPI,
+
+      destroy: () => this.destroy()
+    });
+  }
+
+  /* =======================================
+     DESTRUIÇÃO E LIMPEZA
+  ======================================= */
+
+  async destroy() {
+    if (this.destroyed) return;
+
+    this.destroyed = true;
+
+    // Primeiro interrompe o motor central.
+    // Isso permite que as ADTs recebam o sinal
+    // de cancelamento e iniciem sua limpeza.
+    if (this.engine) {
+      await this.engine.destroy();
+    }
+
+    // Depois encerra as transições e o renderizador.
+    this.transitions?.destroy();
+    this.effects?.destroy();
+
+    // Restaura a navegação, caso estivesse bloqueada.
+    this.unlockNavigation();
+
+    // Remove inscrições de eventos.
+    for (const unsubscribe of this.unsubscribers) {
+      try {
+        unsubscribe();
+      } catch (error) {
+        console.error(
+          "Lobby: falha ao remover inscrição de evento.",
+          error
+        );
+      }
+    }
+
+    this.unsubscribers.length = 0;
+
+    if (window.OOC) {
+      delete window.OOC;
+    }
+
+    this.emit("ooc:lobby-destroyed", {
+      destroyed: true
+    });
+  }
+}
+
+/* =========================================
+   INICIALIZAÇÃO GLOBAL
+========================================= */
+
+function initializeLobby() {
+  if (window.OOC) {
+    console.warn(
+      "Out of context: o lobby já foi inicializado."
+    );
+
+    return;
+  }
+
+  try {
+    const lobby = new LobbySystem();
+
+    window.OOC = lobby.createPublicAPI();
+
+    window.dispatchEvent(
+      new CustomEvent("ooc:lobby-ready", {
+        detail: {
+          engine: lobby.engine,
+          effects: lobby.effects,
+          transitions: lobby.transitions
+        }
+      })
+    );
+
+    console.info(
+      "Out of context: lobby e motor de animações inicializados."
+    );
+
+  } catch (error) {
+    console.error(
+      "Out of context: falha ao inicializar o lobby.",
+      error
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("ooc:lobby-error", {
+        detail: {
+          message: error.message,
+          error
+        }
+      })
+    );
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeLobby,
+    { once: true }
+  );
+} else {
+  initializeLobby();
+}
