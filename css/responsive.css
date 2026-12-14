@@ -1,0 +1,906 @@
+/* =========================================================
+   OUT OF CONTEXT
+   SINGLE-SCREEN RESPONSIVE SYSTEM
+========================================================= */
+
+
+/* =========================================================
+   01. LARGE DESKTOP
+   1440px+
+========================================================= */
+
+@media (min-width: 1440px) {
+
+  :root {
+    --page-padding: clamp(65px, 6vw, 115px);
+    --header-height: clamp(70px, 8vh, 105px);
+    --footer-height: clamp(42px, 6vh, 65px);
+  }
+
+  .app {
+    max-width: 1920px;
+  }
+
+  .lobby {
+    gap: clamp(10px, 1.5vh, 18px);
+
+    padding-top: clamp(12px, 2vh, 22px);
+    padding-bottom: clamp(12px, 2vh, 22px);
+  }
+
+  .lobby-title {
+    font-size: clamp(5rem, 6.5vw, 9rem);
+  }
+
+  .lobby-description {
+    font-size: clamp(14px, 1vw, 17px);
+  }
+
+  .game-card {
+    width: clamp(180px, min(16vw, 25vh), 290px);
+  }
+
+  .game-card__inner {
+    padding: 17px 14px;
+  }
+
+  .game-card__word {
+    font-size: clamp(25px, 2vw, 38px);
+  }
+
+  .orbital-star {
+    width: 40px;
+    height: 40px;
+
+    font-size: 29px;
+  }
+
+  .lobby-button {
+    min-height: clamp(44px, 6vh, 58px);
+
+    font-size: 13px;
+  }
+
+}
+
+
+/* =========================================================
+   02. ULTRAWIDE
+   1920px+
+========================================================= */
+
+@media (min-width: 1920px) {
+
+  :root {
+    --page-padding: 120px;
+  }
+
+  .app {
+    max-width: 1920px;
+  }
+
+  .lobby-title {
+    font-size: clamp(7rem, 7vw, 10rem);
+  }
+
+  .lobby-description {
+    max-width: 780px;
+  }
+
+  .game-card {
+    width: clamp(220px, min(15vw, 26vh), 310px);
+  }
+
+}
+
+
+/* =========================================================
+   03. STANDARD LAPTOP
+   1024px – 1439px
+========================================================= */
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+
+  :root {
+    --page-padding: 6vw;
+    --header-height: clamp(55px, 7vh, 82px);
+    --footer-height: clamp(34px, 5vh, 50px);
+  }
+
+  .lobby {
+    gap: clamp(7px, 1.1vh, 13px);
+  }
+
+  .lobby-title {
+    font-size: clamp(4.5rem, 6.5vw, 7rem);
+  }
+
+  .game-card {
+    width: clamp(145px, min(18vw, 25vh), 230px);
+  }
+
+}
+
+
+/* =========================================================
+   04. TABLET LANDSCAPE
+   768px – 1023px
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+
+  :root {
+    --page-padding: 30px;
+    --header-height: 62px;
+    --footer-height: 38px;
+  }
+
+  .lobby {
+    gap: clamp(6px, 1vh, 11px);
+
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .lobby-intro {
+    max-width: 700px;
+  }
+
+  .lobby-title {
+    font-size: clamp(3.8rem, 8vw, 6rem);
+  }
+
+  .lobby-description {
+    font-size: 12px;
+  }
+
+  .game-card {
+    width: clamp(120px, min(20vw, 25vh), 195px);
+  }
+
+  .lobby-navigation {
+    gap: 8px;
+  }
+
+  .lobby-button {
+    min-height: 42px;
+
+    padding: 0 10px;
+
+    font-size: 10px;
+  }
+
+  .footer {
+    font-size: 7px;
+  }
+
+}
+
+
+/* =========================================================
+   05. MOBILE LANDSCAPE
+   MAX 767px — LANDSCAPE
+========================================================= */
+
+@media (max-width: 767px) and (orientation: landscape) {
+
+  :root {
+    --page-padding: clamp(14px, 3vw, 28px);
+
+    --header-height: 38px;
+    --footer-height: 25px;
+  }
+
+  .lobby {
+    grid-template-rows:
+      auto
+      minmax(0, 1fr)
+      auto
+      auto;
+
+    gap: 4px;
+
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .lobby-intro {
+    display: grid;
+
+    grid-template-columns: auto minmax(0, 1fr);
+
+    align-items: center;
+
+    column-gap: 12px;
+  }
+
+  .eyebrow {
+    grid-column: 1 / -1;
+
+    margin-bottom: 3px;
+
+    font-size: 6px;
+  }
+
+  .eyebrow__line {
+    width: 17px;
+
+    flex-basis: 17px;
+  }
+
+  .lobby-title {
+    grid-column: 1;
+
+    flex-direction: row;
+
+    align-items: baseline;
+
+    gap: 8px;
+
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+
+    line-height: 0.9;
+  }
+
+  .lobby-description {
+    grid-column: 2;
+
+    margin-top: 0;
+
+    font-size: clamp(7px, 1.3vw, 10px);
+
+    line-height: 1.35;
+  }
+
+  .monitor__topbar {
+    flex-basis: 24px;
+  }
+
+  .monitor__bottom {
+    flex-basis: 22px;
+  }
+
+  .display__coordinates {
+    top: 7px;
+  }
+
+  .display__footer {
+    bottom: 6px;
+  }
+
+  .game-card {
+    width: clamp(82px, min(15vw, 23vh), 130px);
+  }
+
+  .game-card__inner {
+    padding: 6px 5px;
+  }
+
+  .game-card__word {
+    font-size: clamp(14px, 2vw, 20px);
+  }
+
+  .lobby-navigation {
+    grid-template-columns: 1fr 1.35fr 1fr;
+
+    gap: 5px;
+  }
+
+  .lobby-button {
+    min-height: 30px;
+
+    padding: 0 5px;
+
+    font-size: clamp(7px, 1.1vw, 9px);
+  }
+
+  .lobby-signature {
+    font-size: 5px;
+
+    gap: 6px;
+  }
+
+  .lobby-signature__line {
+    width: 13px;
+
+    flex-basis: 13px;
+  }
+
+  .footer {
+    font-size: 6px;
+  }
+
+}
+
+
+/* =========================================================
+   06. MOBILE PORTRAIT
+   481px – 767px
+========================================================= */
+
+@media (min-width: 481px) and (max-width: 767px) and (orientation: portrait) {
+
+  :root {
+    --page-padding: 24px;
+
+    --header-height: 48px;
+    --footer-height: 29px;
+  }
+
+  .lobby {
+    gap: 6px;
+
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .eyebrow {
+    margin-bottom: 6px;
+
+    font-size: 7px;
+  }
+
+  .lobby-title {
+    font-size: clamp(3rem, 10vw, 4.7rem);
+  }
+
+  .lobby-description {
+    max-width: 450px;
+
+    margin-top: 7px;
+
+    font-size: 10px;
+
+    line-height: 1.4;
+  }
+
+  .monitor__topbar {
+    flex-basis: 29px;
+
+    padding: 0 10px;
+  }
+
+  .monitor__bottom {
+    flex-basis: 25px;
+
+    padding: 0 10px;
+  }
+
+  .monitor__label,
+  .monitor__edition {
+    font-size: 6px;
+  }
+
+  .monitor__display {
+    min-height: 0;
+  }
+
+  .display__coordinates {
+    top: 10px;
+  }
+
+  .display__footer {
+    bottom: 9px;
+  }
+
+  .game-card {
+    width: clamp(105px, min(28vw, 23vh), 165px);
+  }
+
+  .lobby-button {
+    min-height: 37px;
+
+    font-size: 9px;
+  }
+
+  .lobby-signature {
+    font-size: 6px;
+  }
+
+}
+
+
+/* =========================================================
+   07. SMALL MOBILE
+   MAX 480px — PORTRAIT
+========================================================= */
+
+@media (max-width: 480px) and (orientation: portrait) {
+
+  :root {
+    --page-padding: clamp(11px, 4vw, 19px);
+
+    --header-height: 43px;
+    --footer-height: 25px;
+  }
+
+  .header__identity {
+    gap: 8px;
+  }
+
+  .header__brand {
+    font-size: 8px;
+
+    letter-spacing: 0.13em;
+  }
+
+  .header__separator {
+    height: 12px;
+  }
+
+  .header__edition {
+    font-size: 6px;
+
+    letter-spacing: 0.07em;
+  }
+
+  .header__status {
+    gap: 6px;
+
+    font-size: 7px;
+  }
+
+  .status-light {
+    width: 6px;
+    height: 6px;
+
+    flex-basis: 6px;
+  }
+
+
+  /* INTRODUCTION */
+
+  .lobby {
+    gap: 5px;
+
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .lobby-intro {
+    max-width: 100%;
+  }
+
+  .eyebrow {
+    gap: 7px;
+
+    margin-bottom: 5px;
+
+    font-size: 6px;
+
+    letter-spacing: 0.14em;
+  }
+
+  .eyebrow__line {
+    width: 18px;
+
+    flex-basis: 18px;
+  }
+
+  .lobby-title {
+    font-size: clamp(2.45rem, 12vw, 3.8rem);
+
+    line-height: 0.87;
+  }
+
+  .lobby-description {
+    max-width: 100%;
+
+    margin-top: 6px;
+
+    font-size: clamp(8px, 2.5vw, 10px);
+
+    line-height: 1.35;
+  }
+
+
+  /* MONITOR */
+
+  .monitor__frame {
+    border-radius: 8px;
+  }
+
+  .monitor__topbar {
+    flex-basis: 25px;
+
+    padding: 0 8px;
+
+    grid-template-columns: 1fr 1.7fr 1fr;
+
+    gap: 4px;
+  }
+
+  .monitor__label,
+  .monitor__edition {
+    font-size: 5px;
+
+    letter-spacing: 0.07em;
+  }
+
+  .monitor__indicators {
+    gap: 4px;
+  }
+
+  .monitor-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .monitor__display {
+    min-height: 0;
+  }
+
+  .display__coordinates {
+    top: 7px;
+
+    font-size: 5px;
+
+    letter-spacing: 0.09em;
+  }
+
+  .display__coordinates--left {
+    left: 8px;
+  }
+
+  .display__coordinates--right {
+    right: 8px;
+  }
+
+  .display__footer {
+    right: 8px;
+    bottom: 7px;
+    left: 8px;
+
+    gap: 5px;
+
+    font-size: 5px;
+
+    letter-spacing: 0.05em;
+  }
+
+
+  /* CARDS */
+
+  .game-card {
+    width: clamp(88px, min(34vw, 22vh), 145px);
+
+    padding: 5px;
+
+    border-radius: 8px;
+  }
+
+  .game-card__inner {
+    padding: 7px 5px;
+
+    border-radius: 5px;
+  }
+
+  .game-card__top {
+    font-size: 5px;
+  }
+
+  .game-card__bottom {
+    font-size: 5px;
+  }
+
+  .game-card__symbol {
+    font-size: clamp(19px, 6vw, 26px);
+  }
+
+  .game-card__small {
+    font-size: 5px;
+  }
+
+  .game-card__word {
+    font-size: clamp(15px, 5.5vw, 22px);
+  }
+
+
+  /* ORBITS */
+
+  .card-environment__orbit--one {
+    width: 66%;
+    height: 34%;
+  }
+
+  .card-environment__orbit--two {
+    width: 75%;
+    height: 28%;
+  }
+
+  .card-environment__orbit--three {
+    width: 49%;
+    height: 58%;
+  }
+
+  .orbital-star {
+    width: 21px;
+    height: 21px;
+
+    font-size: 15px;
+  }
+
+
+  /* MONITOR BOTTOM */
+
+  .monitor__bottom {
+    flex-basis: 22px;
+
+    padding: 0 8px;
+  }
+
+  .monitor__bottom-label,
+  .monitor__bottom-version {
+    font-size: 5px;
+
+    letter-spacing: 0.08em;
+  }
+
+
+  /* NAVIGATION */
+
+  .lobby-navigation {
+    grid-template-columns: 0.85fr 1.4fr 0.85fr;
+
+    gap: 5px;
+  }
+
+  .lobby-button {
+    min-height: 34px;
+
+    padding: 0 4px;
+
+    border-radius: 4px;
+
+    font-size: clamp(7px, 2.2vw, 9px);
+
+    line-height: 1.15;
+  }
+
+
+  /* SIGNATURE */
+
+  .lobby-signature {
+    gap: 6px;
+
+    font-size: 5px;
+
+    letter-spacing: 0.08em;
+  }
+
+  .lobby-signature__line {
+    width: 12px;
+
+    flex-basis: 12px;
+  }
+
+
+  /* FOOTER */
+
+  .footer {
+    gap: 5px;
+
+    font-size: 5px;
+
+    letter-spacing: 0.04em;
+  }
+
+  .footer span:nth-child(2) {
+    display: none;
+  }
+
+}
+
+
+/* =========================================================
+   08. VERY SMALL SCREENS
+   BELOW 360px
+========================================================= */
+
+@media (max-width: 359px) and (orientation: portrait) {
+
+  :root {
+    --page-padding: 10px;
+
+    --header-height: 39px;
+    --footer-height: 23px;
+  }
+
+  .header__edition {
+    display: none;
+  }
+
+  .lobby-title {
+    font-size: clamp(2.25rem, 11.5vw, 2.9rem);
+  }
+
+  .lobby-description {
+    font-size: 8px;
+  }
+
+  .game-card {
+    width: clamp(82px, min(33vw, 21vh), 115px);
+  }
+
+  .lobby-button {
+    font-size: 7px;
+  }
+
+}
+
+
+/* =========================================================
+   09. SHORT DESKTOP WINDOWS
+   HEIGHT BELOW 760px
+========================================================= */
+
+@media (min-width: 768px) and (max-height: 760px) {
+
+  :root {
+    --header-height: 52px;
+    --footer-height: 32px;
+  }
+
+  .lobby {
+    gap: 5px;
+
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .eyebrow {
+    margin-bottom: 5px;
+  }
+
+  .lobby-title {
+    font-size: clamp(3.5rem, 5.5vw, 5.5rem);
+  }
+
+  .lobby-description {
+    margin-top: 7px;
+
+    font-size: 11px;
+  }
+
+  .lobby-button {
+    min-height: 36px;
+  }
+
+  .lobby-signature {
+    font-size: 6px;
+  }
+
+}
+
+
+/* =========================================================
+   10. VERY SHORT VIEWPORTS
+   HEIGHT BELOW 600px
+========================================================= */
+
+@media (max-height: 600px) {
+
+  :root {
+    --header-height: 35px;
+    --footer-height: 22px;
+  }
+
+  .lobby {
+    gap: 3px;
+
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .eyebrow {
+    margin-bottom: 3px;
+
+    font-size: 6px;
+  }
+
+  .lobby-title {
+    font-size: clamp(1.8rem, 5vw, 3.3rem);
+  }
+
+  .lobby-description {
+    margin-top: 3px;
+
+    font-size: 8px;
+
+    line-height: 1.25;
+  }
+
+  .monitor__topbar {
+    flex-basis: 21px;
+  }
+
+  .monitor__bottom {
+    flex-basis: 19px;
+  }
+
+  .lobby-button {
+    min-height: 29px;
+
+    font-size: 8px;
+  }
+
+  .lobby-signature {
+    font-size: 5px;
+  }
+
+}
+
+
+/* =========================================================
+   11. EXTREMELY SHORT MOBILE LANDSCAPE
+========================================================= */
+
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 430px) {
+
+  :root {
+    --header-height: 30px;
+    --footer-height: 20px;
+  }
+
+  .lobby {
+    gap: 2px;
+
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .lobby-title {
+    font-size: clamp(1.5rem, 4.5vw, 2.5rem);
+  }
+
+  .lobby-description {
+    font-size: 7px;
+  }
+
+  .monitor__topbar {
+    flex-basis: 18px;
+  }
+
+  .monitor__bottom {
+    flex-basis: 17px;
+  }
+
+  .lobby-button {
+    min-height: 25px;
+
+    font-size: 7px;
+  }
+
+  .lobby-signature {
+    font-size: 4px;
+  }
+
+  .footer {
+    font-size: 5px;
+  }
+
+}
+
+
+/* =========================================================
+   12. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+
+}
+
+
+/* =========================================================
+   END OF SINGLE-SCREEN RESPONSIVE SYSTEM
+========================================================= */
