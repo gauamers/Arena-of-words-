@@ -1196,3 +1196,13 @@ body.animation-card-float .card-back {
     animation: none !important;
   }
 }
+
+
+.wallpaper-bridge {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: #080811;
+  opacity: 0;
+  pointer-events: none;
+}
