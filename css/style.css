@@ -1,0 +1,1076 @@
+
+/* =========================================================
+   OUT OF CONTEXT
+   MAIN VISUAL SYSTEM
+   VERSION 01
+========================================================= */
+
+
+/* =========================================================
+   01. DESIGN TOKENS
+========================================================= */
+
+:root {
+
+  color-scheme: dark;
+
+  --color-background: #09080F;
+  --color-background-soft: #0D0B15;
+
+  --color-surface: #14111F;
+  --color-surface-light: #1C172A;
+
+  --color-primary: #B99AFF;
+  --color-primary-soft: #9574CF;
+  --color-primary-dark: #7556AC;
+
+  --color-text: #F0ECF7;
+  --color-text-soft: #AAA3B9;
+  --color-text-muted: #706A7D;
+
+  --color-border: rgba(210, 190, 255, 0.13);
+  --color-border-strong: rgba(210, 190, 255, 0.24);
+
+  --color-gold: #D8C28E;
+
+  --font-display: Georgia, "Times New Roman", serif;
+
+  --font-interface:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --page-width: 1480px;
+
+  --page-padding: clamp(24px, 5.5vw, 100px);
+
+  --transition-fast: 220ms ease;
+  --transition-medium: 450ms ease;
+  --transition-slow: 900ms ease;
+
+  --radius-small: 5px;
+  --radius-medium: 12px;
+
+}
+
+
+/* =========================================================
+   02. RESET
+========================================================= */
+
+*,
+*::before,
+*::after {
+
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: 0;
+
+  -webkit-user-select: none;
+  user-select: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+}
+
+html {
+
+  min-height: 100%;
+
+  scroll-behavior: smooth;
+
+  background: var(--color-background);
+
+}
+
+body {
+
+  min-height: 100vh;
+  min-height: 100svh;
+
+  overflow-x: hidden;
+
+  background: var(--color-background);
+
+  color: var(--color-text);
+
+  font-family: var(--font-interface);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+}
+
+button,
+input,
+textarea,
+select {
+
+  font: inherit;
+
+}
+
+/* Future text-input areas must remain editable and selectable. */
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+
+  -webkit-user-select: text;
+  user-select: text;
+
+}
+
+button {
+
+  color: inherit;
+
+}
+
+
+/* =========================================================
+   03. BACKGROUND
+========================================================= */
+
+.site-background {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      ellipse at 76% 45%,
+      rgba(91, 61, 135, 0.09),
+      transparent 48%
+    ),
+
+    linear-gradient(
+      145deg,
+      #09080F 0%,
+      #0B0912 55%,
+      #09080F 100%
+    );
+
+}
+
+.background-glow {
+
+  position: absolute;
+
+  width: 65vw;
+  height: 65vw;
+
+  max-width: 950px;
+  max-height: 950px;
+
+  top: 15%;
+  right: -25%;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(120, 85, 180, 0.075),
+    transparent 70%
+  );
+
+  filter: blur(35px);
+
+}
+
+.background-orbit {
+
+  position: absolute;
+
+  border: 1px solid rgba(197, 168, 255, 0.055);
+
+  border-radius: 50%;
+
+  transform: rotate(-24deg);
+
+}
+
+.background-orbit--one {
+
+  width: 90vw;
+  height: 35vw;
+
+  top: 42%;
+  left: 18%;
+
+}
+
+.background-orbit--two {
+
+  width: 75vw;
+  height: 42vw;
+
+  top: 54%;
+  left: 38%;
+
+  transform: rotate(28deg);
+
+}
+
+.background-grain {
+
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.025;
+
+  background-image: url(
+    "data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"
+  );
+
+}
+
+
+/* =========================================================
+   04. PAGE STRUCTURE
+========================================================= */
+
+.site-wrapper {
+
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  max-width: 1920px;
+
+  min-height: 100vh;
+  min-height: 100svh;
+
+  margin: 0 auto;
+
+  padding:
+    0
+    var(--page-padding);
+
+  display: flex;
+
+  flex-direction: column;
+
+}
+
+
+/* =========================================================
+   05. HEADER
+========================================================= */
+
+.site-header {
+
+  width: 100%;
+
+  min-height: 100px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 24px;
+
+  border-bottom: 1px solid rgba(210, 190, 255, 0.07);
+
+}
+
+.brand {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  text-decoration: none;
+
+  color: var(--color-text);
+
+}
+
+.brand__name {
+
+  font-size: 12px;
+
+  font-weight: 650;
+
+  letter-spacing: 0.19em;
+
+}
+
+.header-note {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  color: var(--color-text-muted);
+
+  font-size: 9px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.17em;
+
+}
+
+.status-indicator {
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--color-primary);
+
+  box-shadow: 0 0 15px rgba(185, 154, 255, 0.6);
+
+}
+
+
+/* =========================================================
+   06. MAIN CONTENT
+========================================================= */
+
+.main-content {
+
+  flex: 1;
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+}
+
+.hero {
+
+  width: 100%;
+
+  min-height: min(720px, 78vh);
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(0, 0.95fr);
+
+  align-items: center;
+
+  gap: clamp(35px, 5vw, 100px);
+
+  padding: 65px 0 75px;
+
+}
+
+
+/* =========================================================
+   07. HERO CONTENT
+========================================================= */
+
+.hero__content {
+
+  position: relative;
+
+  z-index: 3;
+
+  width: 100%;
+
+  max-width: 760px;
+
+}
+
+.hero__eyebrow {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 17px;
+
+  margin-bottom: clamp(30px, 3.5vw, 54px);
+
+  color: var(--color-primary);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.19em;
+
+}
+
+.eyebrow-line {
+
+  display: block;
+
+  width: 44px;
+
+  height: 1px;
+
+  background: var(--color-primary);
+
+}
+
+
+/* =========================================================
+   08. MAIN TITLE
+========================================================= */
+
+.hero__title {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  font-family: var(--font-display);
+
+  font-size: clamp(4.2rem, 7.1vw, 8.8rem);
+
+  font-weight: 400;
+
+  line-height: 0.91;
+
+  letter-spacing: -0.075em;
+
+}
+
+.title-line {
+
+  display: block;
+
+  white-space: nowrap;
+
+}
+
+.title-line--accent {
+
+  color: var(--color-primary);
+
+  font-style: italic;
+
+  font-weight: 400;
+
+  margin-top: 0.04em;
+
+}
+
+
+/* =========================================================
+   09. DESCRIPTION
+========================================================= */
+
+.hero__description {
+
+  max-width: 550px;
+
+  margin-top: clamp(27px, 3vw, 40px);
+
+  color: var(--color-text-soft);
+
+  font-size: clamp(15px, 1.15vw, 19px);
+
+  font-weight: 400;
+
+  line-height: 1.9;
+
+  letter-spacing: 0.005em;
+
+}
+
+.hero__divider {
+
+  width: 100%;
+
+  max-width: 550px;
+
+  height: 1px;
+
+  margin: clamp(25px, 3vw, 40px) 0;
+
+  background: linear-gradient(
+    90deg,
+    var(--color-border-strong),
+    transparent
+  );
+
+}
+
+
+/* =========================================================
+   10. NAVIGATION
+========================================================= */
+
+.main-navigation {
+
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+}
+
+.nav-button {
+
+  min-height: 56px;
+
+  padding: 0 24px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border: 1px solid var(--color-border);
+
+  border-radius: var(--radius-small);
+
+  background: rgba(255, 255, 255, 0.012);
+
+  color: var(--color-text-soft);
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.01em;
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+
+}
+
+.nav-button:hover {
+
+  background: rgba(185, 154, 255, 0.08);
+
+  border-color: rgba(185, 154, 255, 0.48);
+
+  color: var(--color-text);
+
+  transform: translateY(-2px);
+
+}
+
+.nav-button:focus-visible {
+
+  outline: 2px solid var(--color-primary);
+
+  outline-offset: 4px;
+
+}
+
+.nav-button--primary {
+
+  min-width: 150px;
+
+  border-color: transparent;
+
+  background: linear-gradient(
+    115deg,
+    #B99AFF,
+    #9670D1
+  );
+
+  color: #171020;
+
+  font-weight: 650;
+
+}
+
+.nav-button--primary:hover {
+
+  background: linear-gradient(
+    115deg,
+    #CEB7FF,
+    #A885E7
+  );
+
+  color: #171020;
+
+  box-shadow: 0 8px 35px rgba(157, 115, 218, 0.15);
+
+}
+
+
+/* =========================================================
+   11. SIGNATURE
+========================================================= */
+
+.hero__signature {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 34px;
+
+  color: var(--color-text-muted);
+
+  font-size: 9px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.19em;
+
+}
+
+.signature-line {
+
+  width: 28px;
+
+  height: 1px;
+
+  background: var(--color-gold);
+
+}
+
+
+/* =========================================================
+   12. VISUAL COMPOSITION
+========================================================= */
+
+.hero__visual {
+
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  aspect-ratio: 1 / 1;
+
+  max-width: 720px;
+
+  margin: auto;
+
+  display: grid;
+
+  place-items: center;
+
+  isolation: isolate;
+
+}
+
+.visual-label {
+
+  position: absolute;
+
+  z-index: 2;
+
+  color: rgba(210, 198, 231, 0.52);
+
+  font-family: var(--font-display);
+
+  font-size: 11px;
+
+  font-style: italic;
+
+}
+
+.visual-label--top {
+
+  top: 12%;
+
+  left: 15%;
+
+}
+
+.visual-label--right {
+
+  top: 28%;
+
+  right: 3%;
+
+}
+
+.visual-label--bottom {
+
+  bottom: 12%;
+
+  left: 20%;
+
+}
+
+
+/* =========================================================
+   13. CARD ORBITS
+========================================================= */
+
+.card-orbit {
+
+  position: absolute;
+
+  border: 1px solid rgba(195, 169, 241, 0.14);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+}
+
+.card-orbit--one {
+
+  width: 92%;
+
+  height: 38%;
+
+  transform: rotate(-32deg);
+
+}
+
+.card-orbit--two {
+
+  width: 83%;
+
+  height: 51%;
+
+  transform: rotate(38deg);
+
+}
+
+.card-orbit--three {
+
+  width: 65%;
+
+  height: 75%;
+
+  transform: rotate(74deg);
+
+  opacity: 0.5;
+
+}
+
+
+/* =========================================================
+   14. FLOATING CARDS
+========================================================= */
+
+.floating-card {
+
+  position: absolute;
+
+  width: clamp(165px, 18vw, 260px);
+
+  aspect-ratio: 0.69;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: space-between;
+
+  padding: 27px 22px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(218, 198, 255, 0.24);
+
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #29213C 0%,
+    #191425 55%,
+    #110F19 100%
+  );
+
+  box-shadow:
+    0 25px 75px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  transition: transform var(--transition-medium);
+
+}
+
+.floating-card::before {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(180, 142, 255, 0.13),
+    transparent 58%
+  );
+
+  pointer-events: none;
+
+}
+
+.floating-card--back {
+
+  z-index: 1;
+
+  transform: translate(-17%, 7%) rotate(-12deg);
+
+  opacity: 0.85;
+
+  animation: card-float-back 8s ease-in-out infinite;
+
+}
+
+.floating-card--front {
+
+  z-index: 2;
+
+  transform: translate(14%, -3%) rotate(8deg);
+
+  animation: card-float-front 7s ease-in-out infinite;
+
+}
+
+.card-small-label,
+.card-bottom-label {
+
+  position: relative;
+
+  z-index: 1;
+
+  color: rgba(227, 216, 246, 0.7);
+
+  font-family: var(--font-display);
+
+  font-size: 10px;
+
+  letter-spacing: 0.2em;
+
+  text-align: center;
+
+}
+
+.card-bottom-label {
+
+  font-size: 8px;
+
+  letter-spacing: 0.16em;
+
+}
+
+.card-center {
+
+  position: relative;
+
+  z-index: 1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 17px;
+
+}
+
+.card-star {
+
+  color: var(--color-gold);
+
+  font-size: 32px;
+
+}
+
+.card-word {
+
+  color: #EAE0FA;
+
+  font-family: var(--font-display);
+
+  font-size: clamp(22px, 2.2vw, 34px);
+
+  font-style: italic;
+
+  text-align: center;
+
+  letter-spacing: -0.04em;
+
+}
+
+
+/* =========================================================
+   15. DECORATIVE STARS
+========================================================= */
+
+.visual-star {
+
+  position: absolute;
+
+  z-index: 3;
+
+  color: var(--color-gold);
+
+  pointer-events: none;
+
+}
+
+.visual-star--one {
+
+  top: 25%;
+
+  right: 21%;
+
+  font-size: 29px;
+
+}
+
+.visual-star--two {
+
+  bottom: 24%;
+
+  right: 11%;
+
+  font-size: 32px;
+
+}
+
+.visual-star--three {
+
+  bottom: 34%;
+
+  left: 9%;
+
+  font-size: 22px;
+
+  opacity: 0.7;
+
+}
+
+
+/* =========================================================
+   16. FOOTER
+========================================================= */
+
+.site-footer {
+
+  min-height: 74px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  border-top: 1px solid rgba(210, 190, 255, 0.08);
+
+  color: var(--color-text-muted);
+
+  font-size: 9px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.13em;
+
+}
+
+.footer-center {
+
+  text-align: center;
+
+}
+
+.footer-version {
+
+  text-align: right;
+
+}
+
+
+/* =========================================================
+   17. ANIMATIONS
+========================================================= */
+
+@keyframes card-float-front {
+
+  0%,
+  100% {
+
+    transform: translate(14%, -3%) rotate(8deg);
+
+  }
+
+  50% {
+
+    transform: translate(14%, -6%) rotate(9.5deg);
+
+  }
+
+}
+
+@keyframes card-float-back {
+
+  0%,
+  100% {
+
+    transform: translate(-17%, 7%) rotate(-12deg);
+
+  }
+
+  50% {
+
+    transform: translate(-17%, 4%) rotate(-10deg);
+
+  }
+
+}
+
+
+/* =========================================================
+   18. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+
+    scroll-behavior: auto !important;
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+  }
+
+}
