@@ -1,0 +1,853 @@
+
+/* =========================================================
+   OUT OF CONTEXT
+   RESPONSIVE SYSTEM
+========================================================= */
+
+
+/* =========================================================
+   01. LARGE SCREENS
+   1440px and above
+========================================================= */
+
+@media (min-width: 1440px) {
+
+  :root {
+
+    --page-padding: clamp(85px, 7vw, 130px);
+
+  }
+
+  .site-header {
+
+    min-height: 115px;
+
+  }
+
+  .hero {
+
+    min-height: 780px;
+
+    gap: 65px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(8rem, 7.5vw, 10rem);
+
+  }
+
+  .hero__description {
+
+    max-width: 620px;
+
+    font-size: 20px;
+
+  }
+
+  .hero__visual {
+
+    max-width: 780px;
+
+  }
+
+  .floating-card {
+
+    width: clamp(230px, 17vw, 290px);
+
+  }
+
+  .nav-button {
+
+    min-height: 62px;
+
+    padding: 0 30px;
+
+    font-size: 14px;
+
+  }
+
+}
+
+
+/* =========================================================
+   02. ULTRA WIDE SCREENS
+   1920px and above
+========================================================= */
+
+@media (min-width: 1920px) {
+
+  .site-wrapper {
+
+    padding-left: 130px;
+
+    padding-right: 130px;
+
+  }
+
+  .hero {
+
+    gap: 90px;
+
+  }
+
+  .hero__title {
+
+    font-size: 10rem;
+
+  }
+
+  .hero__visual {
+
+    max-width: 850px;
+
+  }
+
+}
+
+
+/* =========================================================
+   03. LAPTOPS
+   1024px – 1439px
+========================================================= */
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+
+  :root {
+
+    --page-padding: 6vw;
+
+  }
+
+  .hero {
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 0.9fr);
+
+    gap: 35px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(5.5rem, 7.5vw, 7.5rem);
+
+  }
+
+  .hero__visual {
+
+    max-width: 590px;
+
+  }
+
+  .floating-card {
+
+    width: clamp(175px, 19vw, 230px);
+
+  }
+
+  .main-navigation {
+
+    gap: 9px;
+
+  }
+
+  .nav-button {
+
+    padding: 0 18px;
+
+  }
+
+}
+
+
+/* =========================================================
+   04. SMALL LAPTOPS AND LARGE TABLETS
+   768px – 1023px
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+
+  :root {
+
+    --page-padding: 5vw;
+
+  }
+
+  .site-header {
+
+    min-height: 85px;
+
+  }
+
+  .hero {
+
+    min-height: 690px;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 0.85fr);
+
+    gap: 20px;
+
+    padding: 60px 0;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(4.5rem, 8vw, 6.5rem);
+
+  }
+
+  .hero__description {
+
+    font-size: 15px;
+
+  }
+
+  .hero__visual {
+
+    max-width: 460px;
+
+  }
+
+  .floating-card {
+
+    width: clamp(145px, 20vw, 190px);
+
+    padding: 20px 14px;
+
+  }
+
+  .main-navigation {
+
+    align-items: stretch;
+
+    gap: 8px;
+
+  }
+
+  .nav-button {
+
+    min-height: 50px;
+
+    padding: 0 13px;
+
+    font-size: 11px;
+
+  }
+
+  .nav-button--primary {
+
+    min-width: 90px;
+
+  }
+
+  .hero__signature {
+
+    font-size: 8px;
+
+  }
+
+}
+
+
+/* =========================================================
+   05. MOBILE LANDSCAPE
+========================================================= */
+
+@media (max-width: 767px) and (orientation: landscape) {
+
+  .site-wrapper {
+
+    min-height: auto;
+
+  }
+
+  .hero {
+
+    min-height: 580px;
+
+    grid-template-columns: 1fr 0.85fr;
+
+    gap: 15px;
+
+    padding: 45px 0;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(3.5rem, 8vw, 5.5rem);
+
+  }
+
+  .hero__visual {
+
+    max-width: 360px;
+
+  }
+
+  .floating-card {
+
+    width: clamp(115px, 19vw, 155px);
+
+  }
+
+  .hero__description {
+
+    font-size: 13px;
+
+  }
+
+  .main-navigation {
+
+    gap: 7px;
+
+  }
+
+  .nav-button {
+
+    min-height: 44px;
+
+    padding: 0 11px;
+
+    font-size: 10px;
+
+  }
+
+}
+
+
+/* =========================================================
+   06. MOBILE
+   481px – 767px
+========================================================= */
+
+@media (min-width: 481px) and (max-width: 767px) {
+
+  :root {
+
+    --page-padding: 34px;
+
+  }
+
+  .site-header {
+
+    min-height: 82px;
+
+  }
+
+  .brand__name {
+
+    font-size: 11px;
+
+  }
+
+  .header-note {
+
+    font-size: 8px;
+
+    gap: 9px;
+
+  }
+
+  .hero {
+
+    min-height: auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 15px;
+
+    padding: 65px 0 35px;
+
+  }
+
+  .hero__content {
+
+    max-width: 580px;
+
+  }
+
+  .hero__eyebrow {
+
+    margin-bottom: 32px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(5rem, 12vw, 7rem);
+
+  }
+
+  .hero__description {
+
+    max-width: 460px;
+
+    font-size: 16px;
+
+  }
+
+  .hero__visual {
+
+    width: 100%;
+
+    max-width: 450px;
+
+    margin: 0 auto;
+
+  }
+
+  .floating-card {
+
+    width: clamp(165px, 31vw, 205px);
+
+  }
+
+  .main-navigation {
+
+    gap: 9px;
+
+  }
+
+  .nav-button {
+
+    min-height: 52px;
+
+    padding: 0 17px;
+
+    font-size: 12px;
+
+  }
+
+  .site-footer {
+
+    min-height: 65px;
+
+  }
+
+}
+
+
+/* =========================================================
+   07. SMALL MOBILE
+   320px – 480px
+========================================================= */
+
+@media (max-width: 480px) {
+
+  :root {
+
+    --page-padding: 25px;
+
+  }
+
+  .site-wrapper {
+
+    min-height: 100vh;
+
+    min-height: 100svh;
+
+  }
+
+  .site-header {
+
+    min-height: 75px;
+
+  }
+
+  .brand__name {
+
+    font-size: 10px;
+
+    letter-spacing: 0.15em;
+
+  }
+
+  .header-note {
+
+    gap: 8px;
+
+    font-size: 7px;
+
+    letter-spacing: 0.11em;
+
+  }
+
+  .status-indicator {
+
+    width: 6px;
+
+    height: 6px;
+
+  }
+
+
+  /* HERO */
+
+  .hero {
+
+    min-height: auto;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 5px;
+
+    padding: 65px 0 20px;
+
+  }
+
+
+  /* TITLE */
+
+  .hero__eyebrow {
+
+    gap: 12px;
+
+    margin-bottom: 30px;
+
+    font-size: 9px;
+
+    letter-spacing: 0.16em;
+
+  }
+
+  .eyebrow-line {
+
+    width: 30px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(4.2rem, 14vw, 5.5rem);
+
+    line-height: 0.94;
+
+  }
+
+
+  /* DESCRIPTION */
+
+  .hero__description {
+
+    max-width: 390px;
+
+    margin-top: 25px;
+
+    font-size: 14px;
+
+    line-height: 1.85;
+
+  }
+
+  .hero__divider {
+
+    margin: 25px 0;
+
+  }
+
+
+  /* NAVIGATION */
+
+  .main-navigation {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+
+  }
+
+  .nav-button {
+
+    width: 100%;
+
+    min-height: 52px;
+
+    padding: 0 10px;
+
+    font-size: 11px;
+
+    text-align: center;
+
+  }
+
+  .nav-button--primary {
+
+    min-width: 0;
+
+    grid-column: 1 / -1;
+
+  }
+
+
+  /* SIGNATURE */
+
+  .hero__signature {
+
+    margin-top: 25px;
+
+    gap: 10px;
+
+    font-size: 7px;
+
+    letter-spacing: 0.15em;
+
+  }
+
+  .signature-line {
+
+    width: 20px;
+
+  }
+
+
+  /* VISUAL */
+
+  .hero__visual {
+
+    width: 100%;
+
+    max-width: 390px;
+
+    aspect-ratio: 1 / 0.94;
+
+    margin: 5px auto 0;
+
+  }
+
+  .floating-card {
+
+    width: clamp(140px, 43vw, 185px);
+
+    padding: 20px 15px;
+
+    border-radius: 12px;
+
+  }
+
+  .card-word {
+
+    font-size: clamp(21px, 7vw, 29px);
+
+  }
+
+  .card-star {
+
+    font-size: 27px;
+
+  }
+
+  .card-small-label {
+
+    font-size: 8px;
+
+  }
+
+  .card-bottom-label {
+
+    font-size: 7px;
+
+  }
+
+  .visual-label {
+
+    font-size: 9px;
+
+  }
+
+  .visual-star--one {
+
+    font-size: 22px;
+
+  }
+
+  .visual-star--two {
+
+    font-size: 25px;
+
+  }
+
+
+  /* FOOTER */
+
+  .site-footer {
+
+    min-height: 65px;
+
+    gap: 8px;
+
+    font-size: 7px;
+
+    letter-spacing: 0.09em;
+
+  }
+
+  .footer-center {
+
+    display: none;
+
+  }
+
+}
+
+
+/* =========================================================
+   08. VERY SMALL SCREENS
+   Below 360px
+========================================================= */
+
+@media (max-width: 359px) {
+
+  :root {
+
+    --page-padding: 19px;
+
+  }
+
+  .brand__name {
+
+    font-size: 9px;
+
+  }
+
+  .header-note {
+
+    font-size: 6px;
+
+  }
+
+  .hero__title {
+
+    font-size: 3.9rem;
+
+  }
+
+  .hero__description {
+
+    font-size: 13px;
+
+  }
+
+  .nav-button {
+
+    font-size: 10px;
+
+    padding: 0 7px;
+
+  }
+
+  .floating-card {
+
+    width: 137px;
+
+  }
+
+}
+
+
+/* =========================================================
+   09. SHORT DESKTOP SCREENS
+========================================================= */
+
+@media (min-width: 1024px) and (max-height: 800px) {
+
+  .site-header {
+
+    min-height: 80px;
+
+  }
+
+  .hero {
+
+    min-height: 570px;
+
+    padding: 35px 0;
+
+  }
+
+  .hero__eyebrow {
+
+    margin-bottom: 27px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(5rem, 6.5vw, 7rem);
+
+  }
+
+  .hero__description {
+
+    margin-top: 25px;
+
+  }
+
+  .hero__divider {
+
+    margin: 25px 0;
+
+  }
+
+  .hero__visual {
+
+    max-width: 550px;
+
+  }
+
+  .site-footer {
+
+    min-height: 60px;
+
+  }
+
+}
+
+
+/* =========================================================
+   10. VERY LARGE DESKTOP SCREENS
+========================================================= */
+
+@media (min-width: 1600px) and (min-height: 1000px) {
+
+  .hero {
+
+    min-height: 850px;
+
+  }
+
+  .hero__title {
+
+    font-size: clamp(9rem, 8vw, 11rem);
+
+  }
+
+  .hero__description {
+
+    font-size: 21px;
+
+  }
+
+  .hero__visual {
+
+    max-width: 850px;
+
+  }
+
+}
