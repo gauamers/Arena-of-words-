@@ -1,1048 +1,144 @@
 
 <!DOCTYPE html>
 <html lang="en-CA">
-
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080811">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+  <title>Arena of Words</title>
 
-    <meta name="theme-color" content="#080811">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <meta
-        name="description"
-        content="Arena of Words — A world built around language and strategy."
-    >
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
-    <title>Arena of Words</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
 
-    <style>
-
-        /* =========================================
-           1. GLOBAL SETTINGS
-        ========================================= */
-
-        :root {
-            color-scheme: dark;
-
-            --background: #080811;
-            --text: #f3efff;
-            --muted: #aaa2bd;
-
-            --violet: #a88ae8;
-            --violet-bright: #c7adff;
-            --gold: #e8cf9a;
-
-            --line: rgba(192, 173, 240, 0.18);
-
-            --page-padding: clamp(20px, 5vw, 80px);
-
-            --card-width: clamp(
-                115px,
-                min(14vw, 23vh),
-                190px
-            );
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-
-            min-width: 0;
-            min-height: 0;
-
-            margin: 0;
-
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
-
-        html {
-            background: var(--background);
-        }
-
-        body {
-            position: relative;
-
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-
-            overflow: hidden;
-
-            background:
-                radial-gradient(
-                    ellipse at 75% 30%,
-                    rgba(86, 62, 126, 0.20),
-                    transparent 45%
-                ),
-                var(--background);
-
-            color: var(--text);
-
-            font-family:
-                Inter,
-                system-ui,
-                -apple-system,
-                "Segoe UI",
-                sans-serif;
-        }
-
-        button {
-            font: inherit;
-        }
-
-
-        /* =========================================
-           2. MAIN LAYOUT
-        ========================================= */
-
-        .home-screen {
-            position: relative;
-
-            width: 100%;
-            height: 100%;
-
-            min-width: 0;
-            min-height: 0;
-
-            padding:
-                clamp(18px, 3.5vh, 42px)
-                var(--page-padding);
-
-            display: grid;
-
-            grid-template-columns:
-                minmax(0, 0.95fr)
-                minmax(0, 1.05fr);
-
-            align-items: center;
-
-            column-gap: clamp(20px, 4vw, 80px);
-
-            overflow: hidden;
-        }
-
-
-        /* =========================================
-           3. HERO TEXT
-        ========================================= */
-
-        .hero-copy {
-            position: relative;
-            z-index: 2;
-
-            width: 100%;
-            min-width: 0;
-
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .eyebrow {
-            display: flex;
-            align-items: center;
-
-            gap: 11px;
-
-            color: var(--violet-bright);
-
-            font-size: clamp(8px, 0.75vw, 10px);
-            letter-spacing: 0.22em;
-        }
-
-        .eyebrow-line {
-            flex: 0 0 28px;
-
-            height: 1px;
-
-            background: var(--violet);
-        }
-
-        h1 {
-            max-width: 100%;
-
-            margin: clamp(16px, 2.5vh, 25px) 0 16px;
-
-            font-family:
-                Georgia,
-                "Times New Roman",
-                serif;
-
-            font-size: clamp(
-                48px,
-                min(7.2vw, 11vh),
-                100px
-            );
-
-            line-height: 0.98;
-            letter-spacing: -0.065em;
-        }
-
-        h1 em {
-            color: var(--violet-bright);
-            font-weight: normal;
-        }
-
-        .description {
-            width: 100%;
-            max-width: 430px;
-
-            margin: 0;
-
-            color: var(--muted);
-
-            font-size: clamp(11px, 1vw, 14px);
-            line-height: 1.8;
-        }
-
-
-        /* =========================================
-           4. MAIN BUTTONS
-        ========================================= */
-
-        .hero-actions {
-            width: 100%;
-            max-width: 560px;
-
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-
-            gap: clamp(6px, 0.8vw, 11px);
-
-            margin-top: clamp(20px, 3vh, 34px);
-        }
-
-        .button {
-            min-width: 0;
-            min-height: 46px;
-
-            max-width: 100%;
-
-            padding:
-                0 clamp(10px, 1.4vw, 20px);
-
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-
-            gap: 9px;
-
-            border: 1px solid var(--line);
-            border-radius: 7px;
-
-            background: transparent;
-
-            color: var(--text);
-
-            font-size: clamp(8px, 0.75vw, 10px);
-            letter-spacing: 0.06em;
-
-            text-align: center;
-            white-space: normal;
-
-            cursor: default;
-        }
-
-        .button-primary {
-            border-color: transparent;
-
-            background:
-                linear-gradient(
-                    130deg,
-                    #9d7bd8,
-                    #7055a8
-                );
-
-            color: white;
-        }
-
-        .button-outline {
-            background: rgba(255, 255, 255, 0.025);
-        }
-
-        .button-ghost {
-            color: var(--muted);
-        }
-
-
-        /* =========================================
-           5. DECORATIVE ARTWORK
-        ========================================= */
-
-        .hero-art {
-            position: relative;
-
-            width: 100%;
-            max-width: 650px;
-
-            height: min(72vh, 650px);
-
-            min-width: 0;
-            min-height: 0;
-
-            margin: auto;
-
-            display: grid;
-            place-items: center;
-
-            isolation: isolate;
-
-            overflow: clip;
-        }
-
-        .orbit {
-            position: absolute;
-
-            border: 1px solid rgba(174, 144, 240, 0.17);
-
-            border-radius: 50%;
-
-            pointer-events: none;
-        }
-
-        .orbit-one {
-            width: min(85%, 440px);
-            height: min(42%, 190px);
-
-            transform: rotate(-24deg);
-        }
-
-        .orbit-two {
-            width: min(96%, 500px);
-            height: min(62%, 285px);
-
-            transform: rotate(34deg);
-        }
-
-        .orbit-three {
-            width: min(65%, 330px);
-            aspect-ratio: 1;
-
-            border-style: dashed;
-        }
-
-        .hero-card {
-            position: absolute;
-
-            width: var(--card-width);
-            height: calc(var(--card-width) * 1.47);
-
-            max-height: 80%;
-
-            padding: clamp(12px, 1.7vw, 22px);
-
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-
-            border: 1px solid rgba(209, 188, 255, 0.38);
-
-            border-radius: 12px;
-
-            background:
-                linear-gradient(
-                    145deg,
-                    #29213d,
-                    #100e1c 72%
-                );
-
-            box-shadow:
-                0 35px 75px rgba(0, 0, 0, 0.48);
-        }
-
-        .card-back {
-            transform:
-                rotate(-15deg)
-                translate(-35%, 4%);
-
-            opacity: 0.65;
-        }
-
-        .card-front {
-            z-index: 2;
-
-            transform:
-                rotate(8deg)
-                translate(15%, -2%);
-
-            background:
-                linear-gradient(
-                    150deg,
-                    #33294b,
-                    #151020 70%
-                );
-        }
-
-        .hero-card .corner {
-            align-self: flex-start;
-
-            color: var(--gold);
-
-            font: clamp(13px, 1.3vw, 17px) Georgia, serif;
-        }
-
-        .hero-card strong {
-            margin-top: 18%;
-
-            font:
-                clamp(12px, 1.2vw, 16px)
-                Georgia,
-                serif;
-
-            letter-spacing: 0.22em;
-        }
-
-        .hero-word {
-            margin-top: 12%;
-
-            color: var(--violet-bright);
-
-            font:
-                clamp(21px, 2.2vw, 29px)
-                Georgia,
-                serif;
-        }
-
-        .hero-symbol {
-            margin-top: 12%;
-
-            color: var(--gold);
-
-            font-size: clamp(22px, 2.4vw, 31px);
-        }
-
-        .hero-card small {
-            margin-top: auto;
-
-            color: #777087;
-
-            font-size: clamp(6px, 0.6vw, 8px);
-            letter-spacing: 0.2em;
-        }
-
-        .floating-word {
-            position: absolute;
-
-            color: var(--muted);
-
-            font: italic clamp(10px, 1vw, 13px) Georgia, serif;
-
-            opacity: 0.7;
-
-            pointer-events: none;
-        }
-
-        .floating-one {
-            right: 7%;
-            top: 18%;
-        }
-
-        .floating-two {
-            left: 2%;
-            bottom: 20%;
-        }
-
-        .floating-three {
-            left: 10%;
-            top: 17%;
-        }
-
-
-        /* =========================================
-           6. DESKTOP: SHORT SCREENS
-        ========================================= */
-
-        @media (max-height: 720px) and (orientation: landscape) {
-
-            .home-screen {
-                padding-top: 12px;
-                padding-bottom: 12px;
-
-                column-gap: 3vw;
-            }
-
-            h1 {
-                font-size: clamp(
-                    43px,
-                    min(6.5vw, 10vh),
-                    76px
-                );
-
-                margin-top: 12px;
-                margin-bottom: 12px;
-            }
-
-            .description {
-                font-size: 11px;
-                line-height: 1.5;
-            }
-
-            .hero-actions {
-                margin-top: 18px;
-            }
-
-            .button {
-                min-height: 40px;
-            }
-
-            .hero-art {
-                height: 85%;
-            }
-
-            :root {
-                --card-width: clamp(
-                    105px,
-                    min(12vw, 22vh),
-                    155px
-                );
-            }
-        }
-
-
-        /* =========================================
-           7. NARROW LANDSCAPE SCREENS
-        ========================================= */
-
-        @media (max-width: 760px) and (orientation: landscape) {
-
-            .home-screen {
-                padding: 12px 22px;
-
-                grid-template-columns:
-                    minmax(0, 1fr)
-                    minmax(0, 1fr);
-
-                column-gap: 12px;
-            }
-
-            h1 {
-                font-size: clamp(38px, 7vw, 58px);
-            }
-
-            .hero-actions {
-                margin-top: 14px;
-                gap: 5px;
-            }
-
-            .button {
-                min-height: 36px;
-                padding: 0 9px;
-                font-size: 8px;
-            }
-
-            .hero-art {
-                height: 90%;
-            }
-
-            :root {
-                --card-width: clamp(90px, 17vh, 120px);
-            }
-        }
-
-
-        /* =========================================
-           8. TABLETS AND PORTRAIT SCREENS
-        ========================================= */
-
-        @media (max-width: 900px) and (orientation: portrait) {
-
-            .home-screen {
-                padding:
-                    clamp(18px, 3vh, 35px)
-                    clamp(18px, 5vw, 36px)
-                    8px;
-
-                grid-template-columns: minmax(0, 1fr);
-
-                grid-template-rows:
-                    auto
-                    minmax(0, 1fr);
-
-                align-items: center;
-
-                row-gap: 0;
-            }
-
-            .hero-copy {
-                width: 100%;
-            }
-
-            h1 {
-                font-size: clamp(
-                    54px,
-                    10vw,
-                    82px
-                );
-            }
-
-            .description {
-                font-size: 12px;
-            }
-
-            .hero-actions {
-                margin-top: 20px;
-                gap: 8px;
-            }
-
-            .button {
-                min-height: 43px;
-                font-size: 9px;
-            }
-
-            .hero-art {
-                width: 100%;
-                height: 100%;
-
-                max-width: 600px;
-                max-height: 480px;
-            }
-
-            :root {
-                --card-width: clamp(
-                    115px,
-                    min(21vw, 17vh),
-                    165px
-                );
-            }
-
-        }
-
-
-        /* =========================================
-           9. SMALL MOBILE SCREENS
-        ========================================= */
-
-        @media (max-width: 390px) and (orientation: portrait) {
-
-            .home-screen {
-                padding: 16px 14px 5px;
-            }
-
-            .eyebrow {
-                font-size: 8px;
-            }
-
-            h1 {
-                font-size: clamp(49px, 13vw, 62px);
-
-                margin-top: 14px;
-                margin-bottom: 12px;
-            }
-
-            .description {
-                font-size: 11px;
-            }
-
-            .hero-actions {
-                margin-top: 16px;
-                gap: 6px;
-            }
-
-            .button {
-                min-height: 40px;
-                padding: 0 9px;
-                font-size: 8px;
-            }
-
-            .hero-art {
-                max-height: 330px;
-            }
-
-            :root {
-                --card-width: 112px;
-            }
-
-        }
-
-
-        /* =========================================
-           10. AUTOMATIC COMPACT MODE
-        ========================================= */
-
-        .layout-compact .home-screen {
-            padding: 12px clamp(14px, 2.5vw, 28px);
-
-            column-gap: 18px;
-        }
-
-        .layout-compact h1 {
-            font-size: clamp(
-                42px,
-                min(6vw, 9vh),
-                72px
-            );
-
-            margin-top: 12px;
-            margin-bottom: 10px;
-        }
-
-        .layout-compact .hero-actions {
-            margin-top: 15px;
-            gap: 6px;
-        }
-
-        .layout-compact .button {
-            min-height: 37px;
-            padding: 0 10px;
-        }
-
-        .layout-compact .hero-art {
-            height: 85%;
-        }
-
-        .layout-compact {
-            --card-width: clamp(
-                95px,
-                min(11vw, 20vh),
-                145px
-            );
-        }
-
-
-        /* =========================================
-           11. EMERGENCY FIT MODE
-        ========================================= */
-
-        .layout-ultra-compact .home-screen {
-            padding: 8px 12px;
-
-            column-gap: 10px;
-        }
-
-        .layout-ultra-compact h1 {
-            font-size: clamp(35px, 5vw, 52px);
-
-            margin: 8px 0;
-        }
-
-        .layout-ultra-compact .eyebrow {
-            font-size: 7px;
-        }
-
-        .layout-ultra-compact .description {
-            font-size: 10px;
-            line-height: 1.4;
-        }
-
-        .layout-ultra-compact .hero-actions {
-            margin-top: 10px;
-            gap: 4px;
-        }
-
-        .layout-ultra-compact .button {
-            min-height: 32px;
-            padding: 0 7px;
-
-            font-size: 7px;
-        }
-
-        .layout-ultra-compact .hero-art {
-            height: 70%;
-        }
-
-        .layout-ultra-compact .floating-word {
-            display: none;
-        }
-
-        .layout-ultra-compact {
-            --card-width: 90px;
-        }
-
-
-        /* Hide decoration if the viewport is extremely limited */
-
-        .layout-ultra-compact .hero-art {
-            opacity: 0.45;
-        }
-
-        @media (max-height: 430px) {
-
-            .hero-art {
-                height: 65%;
-            }
-
-            .floating-word {
-                display: none;
-            }
-
-        }
-
-    </style>
+  <script type="module" src="./js/assets/wallpaper/system.js"></script>
 </head>
 
 <body>
+  <div class="wallpaper" id="wallpaper">
+    <div class="wallpaper-glow"></div>
+    <div class="wallpaper-grid"></div>
+    <div class="wallpaper-orbit orbit-one"></div>
+    <div class="wallpaper-orbit orbit-two"></div>
+    <div class="wallpaper-orbit orbit-three"></div>
+    <div class="wallpaper-particles" id="wallpaper-particles"></div>
+    <div class="wallpaper-bridge" id="wallpaper-bridge"></div>
+  </div>
+
+  <div class="app-shell">
+
+    <header class="topbar">
+      <a class="brand-mark" href="./index.html" aria-label="Arena of Words home">
+        <span class="brand-symbol">A</span>
+        <span class="brand-name">ARENA <span>OF WORDS</span></span>
+      </a>
+
+      <div class="topbar-edition">
+        <span class="edition-dot"></span>
+        A WORLD BUILT AROUND WORDS
+      </div>
+    </header>
 
     <main class="home-screen">
 
-        <!-- Main text -->
+      <section class="hero">
+        <div class="hero-content">
 
-        <section class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            ENGLISH LANGUAGE STRATEGY
+            <span class="eyebrow-number">NO. 001</span>
+          </div>
 
-            <div class="eyebrow">
+          <h1 class="hero-title">
+            Arena of
+            <span>Words<span class="title-period">.</span></span>
+          </h1>
 
-                <span class="eyebrow-line"></span>
+          <p class="hero-description">
+            A world built around language, strategy,
+            and the power of words.
+          </p>
 
-                ENGLISH LANGUAGE STRATEGY
+          <div class="hero-divider"></div>
 
-            </div>
+          <nav class="main-menu" aria-label="Main menu">
+            <button class="menu-button menu-primary" type="button">
+              <span class="button-index">01</span>
+              <span>Play</span>
+              <span class="button-arrow">↗</span>
+            </button>
 
+            <button class="menu-button" type="button">
+              <span class="button-index">02</span>
+              <span>Challenges & Achievements</span>
+              <span class="button-arrow">↗</span>
+            </button>
 
-            <h1>
-                Arena of<br>
-                <em>Words.</em>
-            </h1>
+            <button class="menu-button menu-small" type="button">
+              <span class="button-index">03</span>
+              <span>Data</span>
+              <span class="button-arrow">↗</span>
+            </button>
+          </nav>
 
+          <div class="hero-note">
+            <span class="note-line"></span>
+            THINK. LEARN. MASTER THE WORDS.
+          </div>
 
-            <p class="description">
-                A world built around language, strategy,
-                and the power of words.
-            </p>
+        </div>
+      </section>
 
+      <section class="visual-stage" aria-label="Arena visual">
+        <div class="stage-label stage-label-top">
+          <span>THE ART OF LANGUAGE</span>
+          <span>01 / 03</span>
+        </div>
 
-            <!-- Inactive buttons for now -->
+        <div class="card-orbit">
+          <div class="orbit-ring ring-a"></div>
+          <div class="orbit-ring ring-b"></div>
+          <div class="orbit-ring ring-c"></div>
 
-            <div class="hero-actions">
+          <div class="floating-card card-back">
+            <span class="card-top">THE</span>
+            <span class="card-word">WORD</span>
+            <span class="card-bottom">COLLECTION</span>
+          </div>
 
-                <button
-                    class="button button-primary"
-                    type="button"
-                >
-                    ▶ <span>Play</span>
-                </button>
+          <div class="floating-card card-front">
+            <span class="card-top">A</span>
+            <span class="card-emblem">✦</span>
+            <span class="card-arena">ARENA</span>
+            <span class="card-word">WORDS</span>
+            <span class="card-bottom">EST. 001</span>
+          </div>
 
+          <div class="stage-star star-one">✦</div>
+          <div class="stage-star star-two">·</div>
+          <div class="stage-star star-three">✧</div>
+        </div>
 
-                <button
-                    class="button button-outline"
-                    type="button"
-                >
-                    Challenges &amp; Achievements
-                </button>
-
-
-                <button
-                    class="button button-ghost"
-                    type="button"
-                >
-                    Dados
-                </button>
-
-            </div>
-
-        </section>
-
-
-        <!-- Decorative artwork -->
-
-        <section
-            class="hero-art"
-            aria-label="Decorative Arena of Words artwork"
-        >
-
-            <div class="orbit orbit-one"></div>
-
-            <div class="orbit orbit-two"></div>
-
-            <div class="orbit orbit-three"></div>
-
-
-            <div class="hero-card card-back">
-
-                <span class="corner">WORD</span>
-
-                <strong>✦</strong>
-
-                <small>ARENA</small>
-
-            </div>
-
-
-            <div class="hero-card card-front">
-
-                <span class="corner">A</span>
-
-                <strong>ARENA</strong>
-
-                <span class="hero-word">WORDS</span>
-
-                <span class="hero-symbol">✦</span>
-
-                <small>ENGLISH EDITION</small>
-
-            </div>
-
-
-            <span class="floating-word floating-one">
-                syntax
-            </span>
-
-            <span class="floating-word floating-two">
-                meaning
-            </span>
-
-            <span class="floating-word floating-three">
-                strategy
-            </span>
-
-        </section>
+        <div class="stage-caption">
+          <span class="caption-line"></span>
+          <span>EVERY WORD HAS A STORY.</span>
+        </div>
+      </section>
 
     </main>
 
+    <footer class="bottom-bar">
+      <span>ARENA OF WORDS</span>
+      <span class="bottom-center">A DIFFERENT WAY TO MASTER ENGLISH</span>
+      <span class="bottom-version">VERSION 1.0</span>
+    </footer>
 
-    <!-- =========================================
-         12. INTERFACE FIT EVALUATION SYSTEM
-    ========================================= -->
-
-    <script>
-
-        function evaluateLayout() {
-
-            const body = document.body;
-
-            const main = document.querySelector(".home-screen");
-
-            const importantElements = [
-                document.querySelector(".hero-copy"),
-                document.querySelector(".hero-actions"),
-                document.querySelector(".hero-art"),
-                ...document.querySelectorAll(".hero-actions .button")
-            ];
-
-            const viewportWidth = document.documentElement.clientWidth;
-            const viewportHeight = document.documentElement.clientHeight;
-
-            const tolerance = 2;
-
-            function hasOverflow() {
-
-                const mainRect = main.getBoundingClientRect();
-
-                if (
-                    mainRect.left < -tolerance ||
-                    mainRect.top < -tolerance ||
-                    mainRect.right > viewportWidth + tolerance ||
-                    mainRect.bottom > viewportHeight + tolerance
-                ) {
-                    return true;
-                }
-
-                for (const element of importantElements) {
-
-                    if (!element) {
-                        continue;
-                    }
-
-                    const rect = element.getBoundingClientRect();
-
-                    if (
-                        rect.left < -tolerance ||
-                        rect.top < -tolerance ||
-                        rect.right > viewportWidth + tolerance ||
-                        rect.bottom > viewportHeight + tolerance
-                    ) {
-                        return true;
-                    }
-
-                }
-
-                return false;
-            }
-
-
-            /* Start by testing the normal layout */
-
-            body.classList.remove(
-                "layout-compact",
-                "layout-ultra-compact"
-            );
-
-
-            requestAnimationFrame(() => {
-
-                /* First adaptation */
-
-                if (hasOverflow()) {
-
-                    body.classList.add("layout-compact");
-
-                }
-
-
-                requestAnimationFrame(() => {
-
-                    /* Second adaptation */
-
-                    if (hasOverflow()) {
-
-                        body.classList.add("layout-ultra-compact");
-
-                    }
-
-                });
-
-            });
-
-        }
-
-
-        /* Evaluate after the page loads */
-
-        window.addEventListener(
-            "load",
-            evaluateLayout
-        );
-
-
-        /* Evaluate after viewport changes */
-
-        window.addEventListener(
-            "resize",
-            evaluateLayout
-        );
-
-
-        /* Evaluate browser zoom and visual viewport changes */
-
-        if (window.visualViewport) {
-
-            window.visualViewport.addEventListener(
-                "resize",
-                evaluateLayout
-            );
-
-        }
-
-
-        /* Evaluate after orientation changes */
-
-        window.addEventListener(
-            "orientationchange",
-            evaluateLayout
-        );
-
-
-        /* Evaluate after fonts finish loading */
-
-        if (document.fonts && document.fonts.ready) {
-
-            document.fonts.ready.then(
-                evaluateLayout
-            );
-
-        }
-
-    </script>
-
+  </div>
 </body>
-
 </html>
