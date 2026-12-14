@@ -566,3 +566,670 @@ export class EffectRenderer {
       count
     };
   }
+
+  createEffectHandle(id) {
+    const effect = this.effects.get(id);
+
+    if (!effect) {
+      return {
+        id,
+        stop: () => {},
+        finished: Promise.resolve()
+      };
+    }
+
+    return {
+      id,
+
+      stop: () => {
+        this.stopEffect(id);
+      },
+
+      finished: effect.finished
+    };
+  }
+
+  stopEffect(id) {
+    const effect = this.effects.get(id);
+
+    if (!effect) return false;
+
+    effect.stopped = true;
+
+    this.particles = this.particles.filter(
+      (particle) => particle.effectId !== id
+    );
+
+    this.effects.delete(id);
+    effect.resolve?.();
+
+    this.updateStats();
+
+    if (
+      this.particles.length === 0 &&
+      this.effects.size === 0 &&
+      this.trails.size === 0
+    ) {
+      this.stop();
+    }
+
+    return true;
+  }
+
+  startRain(options = {}) {
+    this.assertAlive();
+
+    if (this.reducedMotion) {
+      return {
+        id: null,
+        count: 0,
+        stop: () => {},
+        finished: Promise.resolve()
+      };
+    }
+
+    const id = options.id ?? createId("rain");
+
+    if (this.effects.has(id)) {
+      throw new Error(
+        `EffectRenderer: já existe um efeito com o ID "${id}".`
+      );
+    }
+
+    const requestedCount = Math.max(
+      0,
+      Math.floor(options.count ?? 40)
+    );
+
+    const count = Math.min(
+      requestedCount,
+      Math.floor(
+        this.options.maxParticles *
+          this.particleScale
+      )
+    );
+
+    const duration = Math.max(
+      100,
+      options.duration ?? 5000
+    );
+
+    const effect = {
+      id,
+      type: "rain",
+      createdAt: performance.now(),
+      duration,
+      total: count,
+      spawned: 0,
+      completed: false,
+      stopped: false,
+      resolve: null,
+      finished: null,
+      options
+    };
+
+    effect.finished = new Promise((resolve) => {
+      effect.resolve = resolve;
+    });
+
+    this.effects.set(id, effect);
+
+    const handle = this.createEffectHandle(id);
+
+    if (options.signal) {
+      if (options.signal.aborted) {
+        handle.stop();
+      } else {
+        options.signal.addEventListener(
+          "abort",
+          handle.stop,
+          { once: true }
+        );
+      }
+    }
+
+    if (count === 0) {
+      effect.completed = true;
+      effect.resolve();
+      this.effects.delete(id);
+    } else if (!this.running && !this.paused) {
+      this.start();
+    }
+
+    return {
+      ...handle,
+      count
+    };
+  }
+
+  updateEffects() {
+    const now = performance.now();
+
+    for (const effect of this.effects.values()) {
+      if (
+        effect.type !== "rain" ||
+        effect.completed ||
+        effect.stopped
+      ) {
+        continue;
+      }
+
+      const progress = clamp(
+        (now - effect.createdAt) / effect.duration,
+        0,
+        1
+      );
+
+      const targetSpawn = Math.floor(
+        effect.total * progress
+      );
+
+      const amount = targetSpawn - effect.spawned;
+
+      if (amount > 0) {
+        for (let index = 0; index < amount; index += 1) {
+          this.spawnRainParticle(effect);
+        }
+
+        effect.spawned = targetSpawn;
+      }
+
+      if (progress >= 1) {
+        effect.completed = true;
+      }
+    }
+  }
+
+  spawnRainParticle(effect) {
+    const options = effect.options;
+
+    const x = randomBetween(
+      options.minX ?? 0,
+      options.maxX ?? this.width
+    );
+
+    const y = options.startY ?? -20;
+
+    const speed = randomBetween(
+      options.minSpeed ?? 2,
+      options.maxSpeed ?? 5
+    );
+
+    this.addParticle({
+      x,
+      y,
+
+      angle: randomBetween(
+        Math.PI / 2 - 0.12,
+        Math.PI / 2 + 0.12
+      ),
+
+      speed,
+
+      gravity: options.gravity ?? 0.025,
+
+      friction: 1,
+
+      size: randomBetween(
+        options.minSize ?? 1.5,
+        options.maxSize ?? 3.5
+      ),
+
+      life: randomBetween(
+        options.minLife ?? 1800,
+        options.maxLife ?? 3500
+      ),
+
+      color: normalizeColor(
+        options.color,
+        "#d9d5ff"
+      ),
+
+      alpha: options.alpha ?? 0.9,
+
+      glow: options.glow ?? 12,
+
+      glowColor: normalizeColor(
+        options.glowColor,
+        options.color ?? "#d9d5ff"
+      ),
+
+      trail: options.trail !== false,
+
+      trailLength: options.trailLength ?? 7,
+
+      trailColor: normalizeColor(
+        options.trailColor,
+        options.glowColor ?? "#d9d5ff"
+      ),
+
+      effectId: effect.id,
+
+      shrink: false,
+      fade: true
+    });
+  }
+
+  createTrail(options = {}) {
+    this.assertAlive();
+
+    const id = options.id ?? createId("trail");
+
+    if (this.trails.has(id)) {
+      throw new Error(
+        `EffectRenderer: já existe um rastro com o ID "${id}".`
+      );
+    }
+
+    const trail = {
+      id,
+      points: [],
+      color: normalizeColor(options.color),
+      width: Math.max(0.5, options.width ?? 2),
+      life: Math.max(50, options.life ?? 450),
+      glow: Math.max(0, options.glow ?? 10),
+      glowColor: normalizeColor(
+        options.glowColor,
+        options.color ?? "#ffffff"
+      ),
+      stopped: false
+    };
+
+    this.trails.set(id, trail);
+
+    const addPoint = (x, y) => {
+      if (
+        trail.stopped ||
+        this.destroyed ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y)
+      ) {
+        return false;
+      }
+
+      trail.points.push({
+        x,
+        y,
+        createdAt: performance.now()
+      });
+
+      const maxPoints = options.maxPoints ?? 80;
+
+      if (trail.points.length > maxPoints) {
+        trail.points.splice(
+          0,
+          trail.points.length - maxPoints
+        );
+      }
+
+      if (!this.running && !this.paused) {
+        this.start();
+      }
+
+      return true;
+    };
+
+    const stop = () => {
+      trail.stopped = true;
+      this.trails.delete(id);
+
+      if (
+        this.particles.length === 0 &&
+        this.effects.size === 0 &&
+        this.trails.size === 0
+      ) {
+        this.stop();
+      }
+    };
+
+    if (options.signal) {
+      if (options.signal.aborted) {
+        stop();
+      } else {
+        options.signal.addEventListener(
+          "abort",
+          stop,
+          { once: true }
+        );
+      }
+    }
+
+    return {
+      id,
+      addPoint,
+      stop
+    };
+  }
+
+  updateParticles(deltaTime) {
+    for (
+      let index = this.particles.length - 1;
+      index >= 0;
+      index -= 1
+    ) {
+      const particle = this.particles[index];
+
+      particle.history.push({
+        x: particle.x,
+        y: particle.y
+      });
+
+      if (
+        particle.history.length >
+        particle.trailLength
+      ) {
+        particle.history.shift();
+      }
+
+      particle.vx *= Math.pow(
+        particle.friction,
+        deltaTime
+      );
+
+      particle.vy *= Math.pow(
+        particle.friction,
+        deltaTime
+      );
+
+      particle.vy += particle.gravity * deltaTime;
+
+      particle.x += particle.vx * deltaTime;
+      particle.y += particle.vy * deltaTime;
+
+      particle.rotation +=
+        particle.rotationSpeed * deltaTime;
+
+      particle.life -= 16.667 * deltaTime;
+
+      const progress = clamp(
+        particle.life / particle.maxLife,
+        0,
+        1
+      );
+
+      if (particle.fade) {
+        particle.alpha = progress;
+      }
+
+      if (particle.shrink) {
+        particle.size =
+          particle.initialSize * progress;
+      }
+
+      if (
+        particle.life <= 0 ||
+        particle.size <= 0.05 ||
+        particle.alpha <= 0.01
+      ) {
+        this.particles.splice(index, 1);
+      }
+    }
+  }
+
+  updateTrails() {
+    const now = performance.now();
+
+    for (const [id, trail] of this.trails) {
+      trail.points = trail.points.filter(
+        (point) => now - point.createdAt < trail.life
+      );
+
+      if (
+        trail.stopped ||
+        trail.points.length === 0
+      ) {
+        this.trails.delete(id);
+      }
+    }
+  }
+
+  resolveFinishedEffects() {
+    for (const [id, effect] of this.effects) {
+      const hasParticles = this.particles.some(
+        (particle) => particle.effectId === id
+      );
+
+      const canFinish =
+        effect.type === "burst" ||
+        effect.completed;
+
+      if (canFinish && !hasParticles) {
+        this.effects.delete(id);
+        effect.resolve?.();
+      }
+    }
+  }
+
+  draw() {
+    const context = this.context;
+
+    context.clearRect(
+      0,
+      0,
+      this.width,
+      this.height
+    );
+
+    this.drawTrails();
+
+    for (const particle of this.particles) {
+      this.drawParticle(particle);
+    }
+  }
+
+  drawParticle(particle) {
+    const context = this.context;
+
+    context.save();
+
+    context.globalAlpha = clamp(
+      particle.alpha,
+      0,
+      1
+    );
+
+    if (particle.glow > 0) {
+      context.shadowBlur = particle.glow;
+      context.shadowColor = particle.glowColor;
+    }
+
+    if (particle.trail && particle.history.length > 1) {
+      this.drawParticleTrail(particle);
+    }
+
+    context.translate(
+      particle.x,
+      particle.y
+    );
+
+    context.rotate(particle.rotation);
+
+    context.fillStyle = particle.color;
+
+    if (particle.shape === "square") {
+      context.fillRect(
+        -particle.size / 2,
+        -particle.size / 2,
+        particle.size,
+        particle.size
+      );
+    } else if (particle.shape === "diamond") {
+      context.beginPath();
+      context.moveTo(0, -particle.size);
+      context.lineTo(particle.size, 0);
+      context.lineTo(0, particle.size);
+      context.lineTo(-particle.size, 0);
+      context.closePath();
+      context.fill();
+    } else {
+      context.beginPath();
+
+      context.arc(
+        0,
+        0,
+        particle.size,
+        0,
+        Math.PI * 2
+      );
+
+      context.fill();
+    }
+
+    context.restore();
+  }
+
+  drawParticleTrail(particle) {
+    const context = this.context;
+    const history = particle.history;
+
+    context.save();
+
+    context.beginPath();
+
+    context.moveTo(
+      history[0].x - particle.x,
+      history[0].y - particle.y
+    );
+
+    for (let index = 1; index < history.length; index += 1) {
+      context.lineTo(
+        history[index].x - particle.x,
+        history[index].y - particle.y
+      );
+    }
+
+    context.lineTo(0, 0);
+
+    context.strokeStyle = particle.trailColor;
+    context.lineWidth = Math.max(
+      0.5,
+      particle.size * 0.75
+    );
+
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+
+    context.restore();
+  }
+
+  drawTrails() {
+    const context = this.context;
+    const now = performance.now();
+
+    for (const trail of this.trails.values()) {
+      const points = trail.points;
+
+      if (points.length < 2) continue;
+
+      context.save();
+
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = trail.width;
+
+      context.strokeStyle = trail.color;
+      context.shadowBlur = trail.glow;
+      context.shadowColor = trail.glowColor;
+
+      for (let index = 1; index < points.length; index += 1) {
+        const previous = points[index - 1];
+        const current = points[index];
+
+        const age = now - current.createdAt;
+
+        const alpha = clamp(
+          1 - age / trail.life,
+          0,
+          1
+        );
+
+        context.globalAlpha = alpha;
+
+        context.beginPath();
+
+        context.moveTo(
+          previous.x,
+          previous.y
+        );
+
+        context.lineTo(
+          current.x,
+          current.y
+        );
+
+        context.stroke();
+      }
+
+      context.restore();
+    }
+  }
+
+  getStats() {
+    return {
+      ...this.stats,
+      activeParticles: this.particles.length,
+      activeEffects: this.effects.size,
+      activeTrails: this.trails.size,
+      performanceLevel: this.performanceLevel,
+      particleScale: this.particleScale,
+      reducedMotion: this.reducedMotion,
+      running: this.running,
+      paused: this.paused
+    };
+  }
+
+  clear() {
+    if (this.destroyed) return;
+
+    this.particles.length = 0;
+
+    for (const effect of this.effects.values()) {
+      effect.stopped = true;
+      effect.resolve?.();
+    }
+
+    this.effects.clear();
+    this.trails.clear();
+
+    this.context.clearRect(
+      0,
+      0,
+      this.width,
+      this.height
+    );
+
+    this.updateStats();
+    this.stop();
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+
+    this.clear();
+
+    this.destroyed = true;
+
+    this.abortController.abort();
+
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    if (this.motionQuery && this.motionChangeHandler) {
+      this.motionQuery.removeEventListener?.(
+        "change",
+        this.motionChangeHandler
+      );
+    }
+
+    this.stop();
+
+    this.canvas = null;
+    this.context = null;
+    this.particleLayer = null;
+  }
+}
+
+export function createEffectRenderer(options = {}) {
+  return new EffectRenderer(options);
+}
