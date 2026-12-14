@@ -336,3 +336,495 @@ export function evaluatePageVisibility(definition) {
     reason: null
   };
 }
+
+// ------------------------------------------------------------
+// COOLDOWN EVALUATION
+// ------------------------------------------------------------
+
+export function evaluateCooldown(
+  definition,
+  lastExecution,
+  now = Date.now()
+) {
+  if (!Number.isFinite(lastExecution)) {
+    return {
+      allowed: true,
+      reason: null,
+      remaining: 0
+    };
+  }
+
+  const elapsed = Math.max(0, now - lastExecution);
+  const remaining = Math.max(
+    0,
+    definition.cooldown - elapsed
+  );
+
+  return {
+    allowed: remaining <= 0,
+    reason: remaining > 0 ? "cooldown" : null,
+    remaining
+  };
+}
+
+// ------------------------------------------------------------
+// FREQUENCY EVALUATION
+// ------------------------------------------------------------
+
+export function evaluateFrequency(
+  definition,
+  executionHistory = [],
+  now = Date.now(),
+  windowSize = 60000
+) {
+  const history = Array.isArray(executionHistory)
+    ? executionHistory
+    : [];
+
+  const validHistory = history.filter(entry => {
+    const timestamp = typeof entry === "number"
+      ? entry
+      : entry?.timestamp;
+
+    return (
+      Number.isFinite(timestamp) &&
+      timestamp > now - windowSize &&
+      timestamp <= now
+    );
+  });
+
+  const count = validHistory.length;
+  const maximum = definition.maxPerMinute;
+
+  return {
+    allowed: count < maximum,
+    reason: count >= maximum ? "frequency-limit" : null,
+    count,
+    maximum
+  };
+}
+
+// ------------------------------------------------------------
+// RESOURCE AVAILABILITY
+// ------------------------------------------------------------
+
+export async function evaluateResourceAvailability(
+  definition,
+  resources,
+  context = {}
+) {
+  if (!definition.requiresResources) {
+    return {
+      allowed: true,
+      reason: null
+    };
+  }
+
+  if (typeof context.resourceCheck === "function") {
+    try {
+      const result = await context.resourceCheck({
+        animation: definition,
+        claims: definition.resourceClaims || [],
+        resources,
+        signal: context.signal
+      });
+
+      if (context.signal?.aborted) {
+        return {
+          allowed: false,
+          reason: "aborted"
+        };
+      }
+
+      if (result === false) {
+        return {
+          allowed: false,
+          reason: "resources-unavailable"
+        };
+      }
+
+      if (
+        result &&
+        typeof result === "object" &&
+        result.allowed === false
+      ) {
+        return {
+          allowed: false,
+          reason: result.reason || "resources-unavailable",
+          details: result.details
+        };
+      }
+    } catch (error) {
+      return {
+        allowed: false,
+        reason: "resource-check-error",
+        error
+      };
+    }
+  }
+
+  return {
+    allowed: true,
+    reason: null,
+    performanceLevel: resources.performanceLevel,
+    particleScale: resources.particleScale
+  };
+}
+
+// ------------------------------------------------------------
+// PERMISSION EVALUATION
+// ------------------------------------------------------------
+
+export async function evaluatePermission(
+  definition,
+  context = {}
+) {
+  if (!definition.requiresPermission) {
+    return {
+      allowed: true,
+      reason: null
+    };
+  }
+
+  if (typeof context.permissionCheck !== "function") {
+    return {
+      allowed: false,
+      reason: "permission-check-unavailable"
+    };
+  }
+
+  if (context.signal?.aborted) {
+    return {
+      allowed: false,
+      reason: "aborted"
+    };
+  }
+
+  try {
+    const result = await context.permissionCheck({
+      animation: definition,
+      context,
+      signal: context.signal
+    });
+
+    if (context.signal?.aborted) {
+      return {
+        allowed: false,
+        reason: "aborted"
+      };
+    }
+
+    if (result === false) {
+      return {
+        allowed: false,
+        reason: "permission-denied"
+      };
+    }
+
+    if (
+      result &&
+      typeof result === "object" &&
+      result.allowed === false
+    ) {
+      return {
+        allowed: false,
+        reason: result.reason || "permission-denied",
+        details: result.details
+      };
+    }
+
+    return {
+      allowed: true,
+      reason: null
+    };
+  } catch (error) {
+    return {
+      allowed: false,
+      reason: "permission-check-error",
+      error
+    };
+  }
+}
+
+// ------------------------------------------------------------
+// CUSTOM CONDITION EVALUATION
+// ------------------------------------------------------------
+
+export async function evaluateConditions(
+  definition,
+  context = {}
+) {
+  if (typeof context.conditionCheck !== "function") {
+    return {
+      allowed: true,
+      reason: null
+    };
+  }
+
+  if (context.signal?.aborted) {
+    return {
+      allowed: false,
+      reason: "aborted"
+    };
+  }
+
+  try {
+    const result = await context.conditionCheck({
+      animation: definition,
+      lobbyState: context.lobbyState,
+      appearance: context.appearance,
+      signal: context.signal
+    });
+
+    if (context.signal?.aborted) {
+      return {
+        allowed: false,
+        reason: "aborted"
+      };
+    }
+
+    if (result === false) {
+      return {
+        allowed: false,
+        reason: "condition-not-met"
+      };
+    }
+
+    if (
+      result &&
+      typeof result === "object" &&
+      result.allowed === false
+    ) {
+      return {
+        allowed: false,
+        reason: result.reason || "condition-not-met",
+        details: result.details
+      };
+    }
+
+    return {
+      allowed: true,
+      reason: null
+    };
+  } catch (error) {
+    return {
+      allowed: false,
+      reason: "condition-check-error",
+      error
+    };
+  }
+}
+
+// ------------------------------------------------------------
+// UNIFIED ELIGIBILITY EVALUATION
+// ------------------------------------------------------------
+
+export async function evaluateEligibility({
+  definition,
+  appearance = {},
+  lastExecution,
+  executionHistory = [],
+  resources = null,
+  context = {},
+  frequencyWindow = 60000,
+  respectReducedMotion = true
+}) {
+  if (!definition) {
+    return {
+      allowed: false,
+      reason: "missing-definition"
+    };
+  }
+
+  const now = Date.now();
+
+  function reject(result) {
+    return {
+      allowed: false,
+      reason: result.reason,
+      details: result.details,
+      error: result.error
+    };
+  }
+
+  function wasAborted() {
+    return Boolean(context.signal?.aborted);
+  }
+
+  if (wasAborted()) {
+    return {
+      allowed: false,
+      reason: "aborted"
+    };
+  }
+
+  // ----------------------------------------------------------
+  // 1. ENABLED
+  // ----------------------------------------------------------
+
+  if (!definition.enabled) {
+    return {
+      allowed: false,
+      reason: "disabled"
+    };
+  }
+
+  // ----------------------------------------------------------
+  // 2. PAGE VISIBILITY
+  // ----------------------------------------------------------
+
+  const pageResult = evaluatePageVisibility(definition);
+
+  if (!pageResult.allowed) {
+    return reject(pageResult);
+  }
+
+  // ----------------------------------------------------------
+  // 3. REQUIRED ELEMENTS
+  // ----------------------------------------------------------
+
+  const elementResult = evaluateElements(definition);
+
+  if (!elementResult.allowed) {
+    return reject(elementResult);
+  }
+
+  // ----------------------------------------------------------
+  // 4. APPEARANCE
+  // ----------------------------------------------------------
+
+  const appearanceResult = evaluateAppearance(
+    definition,
+    appearance
+  );
+
+  if (!appearanceResult.allowed) {
+    return reject(appearanceResult);
+  }
+
+  // ----------------------------------------------------------
+  // 5. DEVICE RESOURCES
+  // ----------------------------------------------------------
+
+  const currentResources = resources || evaluateResources();
+
+  // ----------------------------------------------------------
+  // 6. REDUCED MOTION
+  // ----------------------------------------------------------
+
+  const motionResult = evaluateMotion(
+    definition,
+    currentResources,
+    respectReducedMotion
+  );
+
+  if (!motionResult.allowed) {
+    return reject(motionResult);
+  }
+
+  // ----------------------------------------------------------
+  // 7. COOLDOWN
+  // ----------------------------------------------------------
+
+  const cooldownResult = evaluateCooldown(
+    definition,
+    lastExecution,
+    now
+  );
+
+  if (!cooldownResult.allowed) {
+    return reject(cooldownResult);
+  }
+
+  // ----------------------------------------------------------
+  // 8. FREQUENCY
+  // ----------------------------------------------------------
+
+  const frequencyResult = evaluateFrequency(
+    definition,
+    executionHistory,
+    now,
+    frequencyWindow
+  );
+
+  if (!frequencyResult.allowed) {
+    return reject(frequencyResult);
+  }
+
+  // ----------------------------------------------------------
+  // 9. RESOURCE AVAILABILITY
+  // ----------------------------------------------------------
+
+  const resourceResult = await evaluateResourceAvailability(
+    definition,
+    currentResources,
+    context
+  );
+
+  if (!resourceResult.allowed) {
+    return reject(resourceResult);
+  }
+
+  if (wasAborted()) {
+    return {
+      allowed: false,
+      reason: "aborted"
+    };
+  }
+
+  // ----------------------------------------------------------
+  // 10. CUSTOM CONDITIONS
+  // ----------------------------------------------------------
+
+  const conditionResult = await evaluateConditions(
+    definition,
+    {
+      ...context,
+      appearance
+    }
+  );
+
+  if (!conditionResult.allowed) {
+    return reject(conditionResult);
+  }
+
+  if (wasAborted()) {
+    return {
+      allowed: false,
+      reason: "aborted"
+    };
+  }
+
+  // ----------------------------------------------------------
+  // 11. PERMISSIONS
+  // ----------------------------------------------------------
+
+  const permissionResult = await evaluatePermission(
+    definition,
+    context
+  );
+
+  if (!permissionResult.allowed) {
+    return reject(permissionResult);
+  }
+
+  // ----------------------------------------------------------
+  // ELIGIBLE
+  // ----------------------------------------------------------
+
+  return {
+    allowed: true,
+    reason: null,
+
+    elements: elementResult.elements,
+
+    resources: {
+      ...currentResources,
+      particleScale: resourceResult.particleScale ??
+        currentResources.particleScale
+    },
+
+    cooldown: cooldownResult,
+    frequency: frequencyResult
+  };
+}
