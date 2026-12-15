@@ -48,7 +48,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .window__close.is-close-activating{animation:close-button-compress 110ms cubic-bezier(.18,.78,.22,1) forwards;transform-origin:center;pointer-events:none}
 .section-window.is-opening .window__frame{animation:window-rise-from-bottom 560ms cubic-bezier(.18,.78,.2,1) both;will-change:transform,opacity}
 .section-window.is-disintegrating .window__frame{animation:window-dust-disintegration 500ms cubic-bezier(.22,.62,.25,1) both;transform-origin:center;will-change:transform,opacity,filter}
-.window-dust{position:absolute;z-index:5;top:var(--dust-y);left:var(--dust-x);width:var(--dust-size);height:var(--dust-size);border-radius:1px;background:linear-gradient(135deg,rgba(248,251,255,.96),rgba(143,166,201,.55));box-shadow:0 0 7px rgba(225,236,255,.32);pointer-events:none;will-change:transform,opacity;animation:window-dust-particle 480ms cubic-bezier(.18,.62,.28,1) var(--dust-delay) both}
+.window-dust{position:absolute;z-index:5;top:var(--dust-y);left:var(--dust-x);width:var(--dust-size);height:var(--dust-size);border-radius:1px;background:linear-gradient(135deg,rgba(248,251,255,.96),rgba(143,166,201,.55));box-shadow:0 0 7px rgba(225,236,255,.32);pointer-events:none;will-change:transform,opacity;animation:window-dust-particle 460ms cubic-bezier(.18,.62,.28,1) var(--dust-delay) both}
 @keyframes button-contained-ripple{0%{opacity:.82;transform:translate(-50%,-50%) scale(.08)}72%{opacity:.5;transform:translate(-50%,-50%) scale(var(--wave-scale))}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--wave-scale))}}
 @keyframes close-button-compress{0%{opacity:1;transform:scale(1)}100%{opacity:.82;transform:scale(.48)}}
 @keyframes lobby-button-release{0%{transform:scale(.975)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
@@ -61,4 +61,5 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
  .button-wave{animation-duration:180ms!important}
  .window__close.is-close-activating,.section-window.is-opening .window__frame,.section-window.is-disintegrating .window__frame,.window-dust{animation-duration:160ms!important}
  .lobby-button.is-long-pressing{animation:none!important}
+ .window-dust{animation-delay:0ms!important}
 }
