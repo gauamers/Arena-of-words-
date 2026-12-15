@@ -58,9 +58,6 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 @keyframes window-backdrop-exit{from{opacity:1}to{opacity:0}}
 @keyframes lobby-button-release{0%{transform:scale(.975)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes lobby-long-hold-shiver{0%,100%{transform:translateX(0) scale(.975)}25%{transform:translateX(-1px) scale(.975)}75%{transform:translateX(1px) scale(.975)}}
-@keyframes window-rise-from-bottom{0%{opacity:0;transform:translate3d(0,42px,0) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
-@keyframes window-dust-disintegration{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);clip-path:inset(0)}22%{opacity:1;filter:blur(.5px)}100%{opacity:0;transform:translate3d(0,-12px,0) scale(.94);filter:blur(5px);clip-path:inset(12% 8% 18% 10%)}}
-@keyframes window-dust-particle{0%{opacity:0;transform:translate3d(0,0,0) rotate(0) scale(.8)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dust-dx),var(--dust-dy),0) rotate(var(--dust-rotation)) scale(.08)}}
 @media(prefers-reduced-motion:reduce){
  .environment__light,.environment__ring{animation:none!important}
  .button-wave{animation-duration:180ms!important}
