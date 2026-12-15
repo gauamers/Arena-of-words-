@@ -91,7 +91,7 @@ async function inspect(label,width,height,mobile,expected,touch=false){
   }else if(expected==="touch-landscape"){
     assert.equal(snap.pointer,"coarse",label+": touch input was not detected");
     assert.equal(snap.navDisplay,"grid",label+": touch landscape should use a paired action rail");
-    assert.equal(snap.navColumns.trim().split(/\\s+/).length,2,label+": touch landscape should have two action columns");
+    assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": touch landscape should have two action columns");
   }else if(expected==="wide-layout"){
     assert.ok(snap.hero.right<=snap.nav.left+2,label+": wide layout should use separate hero and action columns");
   }
