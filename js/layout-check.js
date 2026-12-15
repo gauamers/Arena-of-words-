@@ -48,7 +48,11 @@ check("CSS braces remain balanced",balanced(css)&&balanced(responsive));
 check("constellation renderer draws colored stars and connecting lines",effects.includes("palette=")&&effects.includes("ctx.lineTo(b.x,b.y)")&&effects.includes("shadowBlur"));
 check("opening and closing synchronize background visibility",lobby.includes('document.body.classList.add("panel-active")')&&lobby.includes('document.body.classList.remove("panel-active")')&&css.includes("body.panel-active .app")&&css.includes("body.panel-active .ambient-field"));
 check("panel transition animates the complete dialog including its outline",css.includes("@keyframes window-constellation-enter")&&css.includes("@keyframes window-constellation-exit"));
-check("primary button uses a textured accent palette",css.includes("lobby-button--primary::before")&&css.includes("#e94f69")&&css.includes("repeating-linear-gradient"));
+check("primary button uses a cool textured white surface",responsive.includes(".lobby-button--primary::before")&&responsive.includes("#ffffff")&&responsive.includes("repeating-linear-gradient"));
+check("navigation is vertically stacked and centred",responsive.includes("flex-direction:column")&&responsive.includes("align-items:center")&&responsive.includes("lobby-navigation{width:min(82vw,380px)"));
+check("subtitle is larger and closer to title on phones",responsive.includes("font-size:clamp(1rem,3.7vw,1.25rem)")&&responsive.includes("margin-top:12px"));
+check("buttons are white with dark text at every viewport",responsive.includes("color:#101722")&&responsive.includes("background:linear-gradient(145deg,#fff"));
+check("responsive sizing covers compact phones, tablet, laptop and large desktop",responsive.includes("@media(max-width:380px)")&&responsive.includes("@media(max-width:900px)")&&responsive.includes("@media(min-width:1200px)")&&responsive.includes("@media(min-width:1900px)"));
 
 process.stdout.write("\n"+passed+" project integrity checks passed.\n");
 }
