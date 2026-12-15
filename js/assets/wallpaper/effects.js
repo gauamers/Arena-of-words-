@@ -238,8 +238,9 @@
         c.fillRect(star.x,star.y,star.radius,star.radius);
       }
       c.globalAlpha=1;
-      for(let i=this.groups.length-1;i>=0;i--){
+      for(let i=0;i<this.groups.length;){
         if(this.drawConstellation(this.groups[i],now))this.groups.splice(i,1);
+        else i++;
       }
 
       const frameCost=performance.now()-frameStart;
