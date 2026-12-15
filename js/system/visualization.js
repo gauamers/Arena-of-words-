@@ -54,7 +54,7 @@
     const ratio = width / Math.max(1, height);
     const portrait = portraitQuery.matches || height > width;
     const landscape = !portrait;
-    const touch = pointerQuery.matches || (navigator.maxTouchPoints || 0) > 0;
+    const touch = pointerQuery.matches;
     const hover = hoverQuery.matches && !pointerQuery.matches;
     const lowHeight = height < 620;
     const veryCompact = width < 320 || height < 420;
