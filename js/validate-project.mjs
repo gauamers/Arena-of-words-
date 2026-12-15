@@ -39,7 +39,7 @@ check("profile panel exposes session and local time", /data-session-time/.test(h
 check("local activity ledger is implemented", /ooc\.profile\.v1/.test(profile) && /data-activity-list/.test(profile));
 check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\(error\)/.test(profile));
 check("canvas effect layer is present", /id="effect-canvas"/.test(html));
-check("card orbital environment is preserved", /class="art__orbit/.test(html) && /class="orbital-stars"/.test(html));
+check("lower card dock has its own orbital environment", /class="console__card-orbit"/.test(html) && /class="console__card-dock"/.test(html));
 check("title and subtitle remain in the hero copy", /id="lobby-title"/.test(html) && /data-rotating-word/.test(html));
 check("dialog has accessible title and description", /aria-labelledby="window-title"/.test(html) && /aria-describedby="window-copy"/.test(html));
 check("safe-area insets are applied independently", /safe-area-inset-left/.test(style) && /safe-area-inset-right/.test(style));
@@ -50,7 +50,7 @@ check("canvas rendering has a frame-rate cap", /targetFps:\s*40/.test(config));
 check("renderer caps device pixel ratio", /maxDpr:\s*1\.5/.test(config));
 check("renderer uses a bounded starfield", /desktopStars:\s*76/.test(config) && /mobileStars:\s*38/.test(config));
 check("three constellations are sequenced", /maxConstellations:\s*3/.test(config) && /groupStagger/.test(config));
-check("constellation path has a multi-node structure", /nodes=\[/.test(effects) && /lineTo\(nodes\[1\]/.test(effects));
+check("constellation path has a multi-node structure", /nodes=\[/.test(effects) && /quadraticCurveTo\([^;]*nodes\[1\]/.test(effects) && /lineTo\(nodes\[2\]/.test(effects));
 check("constellation has a shaped luminous trail", /createLinearGradient/.test(effects) && /quadraticCurveTo/.test(effects));
 check("comet tail flexes with animated curves and moving sparks", /swayFine/.test(effects) && /bezierCurveTo/.test(effects) && /for\(let i=0;i<9;i\+\+\)/.test(effects));
 check("card reflections are clipped to card surfaces", /\.game-card\{overflow:hidden;isolation:isolate\}/.test(style) && /clip-path:inset\(0 round 4px\)/.test(style));
