@@ -643,6 +643,13 @@ a:focus-visible {
   font-family: var(--font-display);
   font-size: 17px;
   text-shadow: 0 0 14px rgba(230, 232, 237, .65);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.orbital-star:active {
+  cursor: grabbing;
 }
 
 .orbital-star:nth-child(1) { top: 12%; left: 46%; }
