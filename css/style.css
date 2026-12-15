@@ -532,10 +532,10 @@
     pointer-events: none;
   }
   .button-wave::after { inset: -10px; border-color: rgb(230 240 255 / 14%); box-shadow: none; }
-  .section-window.is-opening { animation: window-constellation-enter 520ms cubic-bezier(.16, .78, .22, 1) both; will-change: transform, opacity; }
-  .section-window.is-closing { animation: window-constellation-exit 440ms cubic-bezier(.45, 0, .85, .35) both; pointer-events: none; will-change: transform, opacity; }
-  .section-window.is-opening::backdrop { animation: window-backdrop-enter 520ms ease-out both; }
-  .section-window.is-closing::backdrop { animation: window-backdrop-exit 440ms ease-in both; }
+  .section-window.is-opening { animation: window-constellation-enter 440ms cubic-bezier(.16, .78, .22, 1) both; will-change: transform, opacity; }
+  .section-window.is-closing { animation: window-constellation-exit 360ms cubic-bezier(.45, 0, .85, .35) both; pointer-events: none; will-change: transform, opacity; }
+  .section-window.is-opening::backdrop { animation: window-backdrop-enter 440ms ease-out both; }
+  .section-window.is-closing::backdrop { animation: window-backdrop-exit 360ms ease-in both; }
   body .app, body .environment, body .ambient-field {
     transition: opacity 480ms cubic-bezier(.2, .7, .2, 1), filter 480ms cubic-bezier(.2, .7, .2, 1), transform 480ms cubic-bezier(.2, .7, .2, 1);
   }
