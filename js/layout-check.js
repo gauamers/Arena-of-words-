@@ -9,7 +9,7 @@ test("two descriptive navigation buttons exist",buttons.length===2&&buttons.some
 test("navigation buttons have fluid widths",Boolean(nav)&&buttons.every(b=>getComputedStyle(b).minWidth==="0px"));
 test("button labels can wrap to fit their width",buttons.every(b=>getComputedStyle(b.querySelector(".lobby-button__label")).whiteSpace==="normal"));
 test("dialog remains accessible",Boolean(dialog?.getAttribute("aria-labelledby")&&dialog?.getAttribute("aria-describedby")));
-test("ambient canvas exists",Boolean(document.querySelector("#effect-canvas")));
+test("ambient canvas exists",Boolean(document.querySelector("#ambient-canvas")));
 test("star field settings load",window.OOCWallpaper?.config?.desktopStars>=100&&window.OOCWallpaper?.config?.mobileStars>=60);
 test("pinch zoom remains enabled",!document.querySelector('meta[name="viewport"]')?.content.includes("user-scalable=no")&&!document.querySelector('meta[name="viewport"]')?.content.includes("maximum-scale=1"));
 test("vertical scrolling is not locked",getComputedStyle(document.body).overflowY!=="hidden"&&getComputedStyle(root).overflowY!=="hidden");
@@ -24,7 +24,7 @@ if(typeof require==="function"&&typeof process!=="undefined"){
 "use strict";
 const {readFileSync,existsSync}=require("node:fs"),assert=require("node:assert/strict");
 const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),behavior=read("js/system/behavior.js"),lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js");
-let passed=0;function check(name,condition){assert.ok(condition,name);passed++;process.stdout.write("PASS "+name+"\\n");}
+let passed=0;function check(name,condition){assert.ok(condition,name);passed++;process.stdout.write("PASS "+name+"\n");}
 function balanced(source){let depth=0;for(const char of source){if(char==="{")depth++;if(char==="}")depth--;if(depth<0)return false;}return depth===0;}
 check("renamed language module exists and old typo is absent",existsSync("js/system/languageengine.js")&&!existsSync("js/system/languagengine.js"));
 check("removed helper files remain absent",!existsSync("js/system/adt.js")&&!existsSync("js/system/resilience.js")&&!existsSync("js/validate-project.mjs"));
@@ -44,5 +44,5 @@ check("navigation buttons use quarter-viewport sizing",css.includes("flex:0 1 25
 check("small-screen layout rules are present",responsive.includes("@media(max-width:560px)")&&responsive.includes("@media(max-height:560px)"));
 check("zoom and touch scrolling remain available",html.includes("user-scalable=yes")&&!html.includes("maximum-scale=1")&&!css.includes("touch-action:none")&&!responsive.includes("touch-action:none"));
 check("CSS braces remain balanced",balanced(css)&&balanced(responsive));
-process.stdout.write("\\n"+passed+" project integrity checks passed.\\n");
+process.stdout.write("\n"+passed+" project integrity checks passed.\n");
 }
