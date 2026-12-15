@@ -79,25 +79,40 @@
 
     addConstellation(delay=0,index=0,total=1){
       if(this.disposed||this.groups.length>=cfg.maxComets)return false;
-      const width=this.width,height=this.height,lane=(index+.5)/Math.max(1,total);
-      const fromX=width*random(1.02,1.2),toX=width*random(-.16,.08);
-      const fromY=height*Math.max(.015,Math.min(.6,.015+lane*.48+random(-.055,.055)));
-      let toY=height*Math.max(.42,Math.min(1.08,.52+lane*.44+random(-.07,.07)));
-      if(toY<fromY+height*.22)toY=Math.min(height*1.08,fromY+height*.3);
+      const width=this.width,height=this.height,aspect=width/Math.max(1,height);
+      const angleRange=aspect<.85
+        ?[cfg.portraitAngleMin,cfg.portraitAngleMax]
+        :aspect>1.2
+          ?[cfg.landscapeAngleMin,cfg.landscapeAngleMax]
+          :[cfg.squareAngleMin,cfg.squareAngleMax];
+      const angle=random(...angleRange)*Math.PI/180;
+      const ux=Math.cos(angle),uy=-Math.sin(angle);
+      const nx=Math.sin(angle),ny=Math.cos(angle);
+      const coverage=Math.max(.25,Math.min(1,cfg.cometLaneCoverage));
+      const laneSpan=(Math.abs(nx)*width+Math.abs(ny)*height)*coverage;
+      const lane=total<=1?0:((index/(total-1))-.5)*laneSpan;
+      const jitter=laneSpan*cfg.cometLaneJitter*(Math.random()-.5);
+      const offset=lane+jitter;
+      const centerX=width*.5+nx*offset,centerY=height*.5+ny*offset;
+      const margin=Math.min(width,height)*.16+24;
+      const extent=(Math.abs(ux)*width+Math.abs(uy)*height)*.5+margin;
+      const fromX=centerX-ux*extent,fromY=centerY-uy*extent;
+      const toX=centerX+ux*extent,toY=centerY+uy*extent;
       const dx=toX-fromX,dy=toY-fromY,distance=Math.hypot(dx,dy)||1;
-      const nx=-dy/distance,ny=dx/distance,curve=random(-.2,.2)*Math.min(width,height);
+      const curve=random(-.055,.055)*Math.min(width,height);
       const control1X=fromX+dx*.32+nx*curve,control1Y=fromY+dy*.32+ny*curve;
       const control2X=fromX+dx*.68-nx*curve*.72,control2Y=fromY+dy*.68-ny*curve*.72;
-      const depth=random(.12,.98),speed=random(260,540);
-      const duration=Math.max(cfg.minCometDuration,Math.min(cfg.maxCometDuration,distance*this.pixelRatio/speed*1000));
-      const trailLength=Math.max(110,Math.min(430,Math.min(width,height)*random(.16,.3)));
-      const launchDelay=Math.max(0,Math.min(cfg.cometBurstDuration,delay));
+      const depth=random(.12,.98),speed=random(cfg.cometSpeedMin,cfg.cometSpeedMax);
+      const duration=Math.max(cfg.minCometDuration,Math.min(cfg.maxCometDuration,distance/speed*1000));
+      const trailLength=Math.max(90,Math.min(330,Math.min(width,height)*random(.13,.23)));
+      const launchDelay=Math.max(0,delay);
       this.groups.push({
         start:performance.now()+launchDelay,duration,fromX,toX,fromY,toY,
         control1X,control1Y,control2X,control2Y,
         depth,scale:.54+depth*.8,opacity:.36+depth*.62,seed:random(0,TAU),
         trailLength,flameFlex:.72+depth*.72,flameStrength:random(.7,1.4),
-        particleCount:Math.floor(random(2,6)),fps:Math.floor(random(40,61))
+        particleCount:Math.floor(random(2,6)),fps:Math.floor(random(40,61)),
+        launchAngle:angle
       });
       this.groups.sort((a,b)=>a.depth-b.depth);
       return{delay:launchDelay,duration};
