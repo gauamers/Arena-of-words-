@@ -58,7 +58,9 @@ check("constellations travel from upper-right toward lower-left", /fromX=this\.w
 check("constellation trajectories vary in diagonal steepness", /dropRatio=profile<\.2\?random\(\.12,\.23\):profile<\.78\?random\(\.24,\.43\):random\(\.44,\.6\)/.test(effects));
 check("comet tails follow the inverse travel direction", /trailX=-unitX/.test(effects) && /trailY=-unitY/.test(effects));
 check("constellation has a shaped luminous trail", /createLinearGradient/.test(effects) && /quadraticCurveTo/.test(effects));
-check("comet tail flexes with animated curves and moving sparks", /swayFine/.test(effects) && /bezierCurveTo/.test(effects) && /for\(let i=0;i<12;i\+\+\)/.test(effects));
+check("comet flame uses moving tapered ribbons and embers", /flameFlex/.test(effects) && /paintFlameRibbon/.test(effects) && /for\(let i=0;i<14;i\+\+\)/.test(effects));
+check("constellation depth changes scale, brightness, blur and draw order", /depth,scale/.test(effects) && /opacity:\.24\+depth\*\.76/.test(effects) && /blur:\(1-depth\)/.test(effects) && /groups\.sort\(\(a,b\)=>a\.depth-b\.depth\)/.test(effects));
+check("flame plume uses multiple independently moving layers", /paintFlameRibbon\(10\.8/.test(effects) && /paintFlameRibbon\(4\.1/.test(effects) && /strand<3/.test(effects));
 check("card reflections are clipped to card surfaces", /\.game-card\{overflow:hidden;isolation:isolate\}/.test(style) && /clip-path:inset\(0 round 4px\)/.test(style));
 check("animation loop uses requestAnimationFrame", /requestAnimationFrame/.test(effects));
 check("animation can be stopped and disposed", /cancelAnimationFrame/.test(effects) && /dispose\(\)/.test(effects));

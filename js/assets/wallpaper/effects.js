@@ -55,14 +55,21 @@
       const fromX=this.width*1.16+random(0,this.width*.12);
       const toX=-this.width*.18-random(0,this.width*.1);
       const bend=random(-this.height*.12,this.height*.12);
-      const duration=cfg.constellationDuration*random(.88,1.16);
+      const depth=random(.18,.98);
+      const scale=.56+depth*.76;
+      const duration=cfg.constellationDuration*(1.18-depth*.32)*random(.92,1.08);
       this.groups.push({
         start:performance.now()+delay,duration,
         fromX,toX,fromY,toY,
         control1X:this.width*random(.62,.88),
         control2X:this.width*random(.02,.3),
-        bend,scale:random(.78,1.08),seed:random(0,TAU),
-        trailLength:random(205,275)
+        bend,depth,scale,
+        opacity:.24+depth*.76,
+        blur:(1-depth)*.82,
+        flameWidth:.82+depth*.48,
+        flameFlex:.72+depth*.72,
+        seed:random(0,TAU),
+        trailLength:random(185,255)*(.76+depth*.42)
       });
       return true;
     }
@@ -96,6 +103,7 @@
       const fade=Math.min(1,t*7,(1-t)*7);
       const s=group.scale;
       const phase=now*.0032+group.seed;
+      const depthOpacity=group.opacity;
       const sway=Math.sin(phase)*17*s;
       const swayFine=Math.sin(phase*1.73+1.2)*7*s;
       const drift=Math.cos(phase*.72)*10*s;
@@ -104,90 +112,158 @@
       const directionLength=Math.hypot(directionX,directionY)||1;
       const unitX=directionX/directionLength;
       const unitY=directionY/directionLength;
-      const trailPulse=.92+.08*Math.sin(phase*1.35);
+      const trailPulse=.9+.1*Math.sin(phase*1.35);
       const trailX=-unitX*group.trailLength*s*trailPulse;
       const trailY=-unitY*group.trailLength*s*trailPulse;
       const tailStart={x:x+trailX+drift*.35,y:y+trailY+sway*.42};
       const controlA={x:x+trailX*.72+drift,y:y+trailY*.72-sway};
       const controlB={x:x+trailX*.32-drift*.45,y:y+trailY*.32+swayFine};
       const tailEnd={x:x,y:y};
-      const point=(u)=>{
+
+      const basePoint=(u)=>{
         const v=1-u;
         return {
           x:v*v*v*tailStart.x+3*v*v*u*controlA.x+3*v*u*u*controlB.x+u*u*u*tailEnd.x,
           y:v*v*v*tailStart.y+3*v*v*u*controlA.y+3*v*u*u*controlB.y+u*u*u*tailEnd.y
         };
       };
+      const point=(u,offset=0)=>{
+        const p=basePoint(u);
+        const before=basePoint(Math.max(0,u-.012));
+        const after=basePoint(Math.min(1,u+.012));
+        const dx=after.x-before.x,dy=after.y-before.y;
+        const length=Math.hypot(dx,dy)||1;
+        const normalX=-dy/length,normalY=dx/length;
+        const ripple=(
+          Math.sin(phase*1.85-u*17+offset)*1.8+
+          Math.sin(phase*3.1-u*29+offset*.63)*1.05
+        )*group.flameFlex*s;
+        return {x:p.x+normalX*ripple,y:p.y+normalY*ripple};
+      };
+
       c.save();
-      c.globalAlpha=fade;
+      c.globalAlpha=fade*depthOpacity;
       c.globalCompositeOperation="lighter";
-      const ribbon=c.createLinearGradient(tailStart.x,tailStart.y,x,y);
-      ribbon.addColorStop(0,"rgba(155,180,218,0)");
-      ribbon.addColorStop(.24,"rgba(157,185,229,.035)");
-      ribbon.addColorStop(.58,"rgba(177,202,239,.18)");
-      ribbon.addColorStop(.86,"rgba(222,235,255,.62)");
-      ribbon.addColorStop(1,"rgba(255,255,255,.98)");
-      c.beginPath();c.moveTo(tailStart.x,tailStart.y);
-      c.bezierCurveTo(controlA.x,controlA.y,controlB.x,controlB.y,tailEnd.x,tailEnd.y);
-      c.strokeStyle=ribbon;c.lineWidth=(11+Math.sin(phase*1.8)*1.7)*s;c.lineCap="round";c.lineJoin="round";
-      c.shadowBlur=31*s;c.shadowColor="rgba(174,205,250,.72)";c.stroke();
-      const inner=c.createLinearGradient(tailStart.x,tailStart.y,x,y);
-      inner.addColorStop(0,"rgba(255,255,255,0)");
-      inner.addColorStop(.52,"rgba(207,224,252,.14)");
-      inner.addColorStop(1,"rgba(255,255,255,.96)");
-      c.beginPath();c.moveTo(tailStart.x+unitY*3*s,tailStart.y-unitX*3*s);
-      c.bezierCurveTo(
-        controlA.x+unitY*5*s,controlA.y-unitX*5*s,
-        controlB.x+unitY*3*s,controlB.y-unitX*3*s,
-        x,y
-      );
-      c.strokeStyle=inner;c.lineWidth=2.15*s;c.shadowBlur=13*s;c.stroke();
-      const filamentStart={x:x+trailX*.66,y:y+trailY*.66+swayFine};
-      const filament=c.createLinearGradient(filamentStart.x,filamentStart.y,x,y);
-      filament.addColorStop(0,"rgba(255,255,255,0)");
-      filament.addColorStop(.68,"rgba(220,234,255,.2)");
-      filament.addColorStop(1,"rgba(255,255,255,.96)");
-      c.beginPath();c.moveTo(filamentStart.x,filamentStart.y);
-      c.quadraticCurveTo(
-        x+trailX*.34+drift,
-        y+trailY*.34-swayFine,
-        x-unitX*3*s,y-unitY*3*s
-      );
-      c.strokeStyle=filament;c.lineWidth=.95*s;c.shadowBlur=9*s;c.stroke();
-      for(let i=0;i<12;i++){
-        const u=(i/12+((now*.00006+i*.119+group.seed)%1))%1;
-        const p=point(u);
-        const pulse=.38+.62*Math.sin(now*.008+i*1.53+group.seed);
-        const radius=(.5+(i%4)*.28)*s;
-        c.globalAlpha=fade*pulse*(.28+u*.68);
-        c.fillStyle=i%4===0?"#ffffff":"#c9dcfa";
-        c.shadowBlur=(7+u*5)*s;c.shadowColor="rgba(206,226,255,.96)";
-        c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fill();
+      if ("filter" in c && group.blur>0) c.filter=`blur(${group.blur.toFixed(2)}px)`;
+
+      const paintFlameRibbon=(baseWidth,phaseOffset,alpha,inner=false)=>{
+        const left=[],right=[];
+        const steps=36;
+        for(let i=0;i<=steps;i++){
+          const u=i/steps;
+          const p=point(u,phaseOffset);
+          const before=point(Math.max(0,u-.014),phaseOffset);
+          const after=point(Math.min(1,u+.014),phaseOffset);
+          const dx=after.x-before.x,dy=after.y-before.y;
+          const length=Math.hypot(dx,dy)||1;
+          const normalX=-dy/length,normalY=dx/length;
+          const envelope=Math.pow(Math.max(0,Math.sin(Math.PI*u)),inner?.58:.72);
+          const flicker=.72+.28*Math.sin(phase*2.2+u*13+phaseOffset);
+          const waviness=Math.sin(phase*1.55-u*22+phaseOffset)*group.flameFlex*s*(.35+u*.65);
+          const width=(.35+baseWidth*envelope*flicker)*group.flameWidth*s;
+          const centre=waviness+(inner?-1.3:0)*s;
+          left.push({x:p.x+normalX*(centre+width),y:p.y+normalY*(centre+width)});
+          right.push({x:p.x+normalX*(centre-width),y:p.y+normalY*(centre-width)});
+        }
+        c.beginPath();
+        c.moveTo(left[0].x,left[0].y);
+        for(let i=1;i<left.length;i++)c.lineTo(left[i].x,left[i].y);
+        for(let i=right.length-1;i>=0;i--)c.lineTo(right[i].x,right[i].y);
+        c.closePath();
+        const gradient=c.createLinearGradient(tailStart.x,tailStart.y,x,y);
+        if(inner){
+          gradient.addColorStop(0,"rgba(255,255,255,0)");
+          gradient.addColorStop(.38,"rgba(206,224,252,.025)");
+          gradient.addColorStop(.76,"rgba(226,238,255,.26)");
+          gradient.addColorStop(1,"rgba(255,255,255,.88)");
+          c.shadowBlur=12*s;
+          c.shadowColor="rgba(221,237,255,.86)";
+        }else{
+          gradient.addColorStop(0,"rgba(119,159,216,0)");
+          gradient.addColorStop(.2,"rgba(128,166,221,.025)");
+          gradient.addColorStop(.53,"rgba(150,187,237,.13)");
+          gradient.addColorStop(.82,"rgba(190,214,247,.34)");
+          gradient.addColorStop(1,"rgba(246,250,255,.76)");
+          c.shadowBlur=(19+group.depth*17)*s;
+          c.shadowColor="rgba(154,192,248,.68)";
+        }
+        c.globalAlpha=fade*depthOpacity*alpha;
+        c.fillStyle=gradient;
+        c.fill();
+      };
+
+      paintFlameRibbon(10.8,0,1,false);
+      paintFlameRibbon(4.1,2.25,.78,true);
+      paintFlameRibbon(2.2,-2.6,.38,true);
+
+      for(let strand=0;strand<3;strand++){
+        const phaseOffset=strand*2.1+group.seed;
+        const start=point(.16+strand*.12,phaseOffset);
+        const middle=point(.55+strand*.08,phaseOffset);
+        const end=point(.91,phaseOffset);
+        const strandGradient=c.createLinearGradient(start.x,start.y,end.x,end.y);
+        strandGradient.addColorStop(0,"rgba(255,255,255,0)");
+        strandGradient.addColorStop(.65,"rgba(196,218,250,.12)");
+        strandGradient.addColorStop(1,"rgba(255,255,255,.74)");
+        c.globalAlpha=fade*depthOpacity*(.22+group.depth*.2);
+        c.beginPath();
+        c.moveTo(start.x,start.y);
+        c.quadraticCurveTo(middle.x+swayFine*.14,middle.y-drift*.12,end.x,end.y);
+        c.strokeStyle=strandGradient;
+        c.lineWidth=(.8+strand*.34)*s;
+        c.lineCap="round";
+        c.shadowBlur=7*s;
+        c.stroke();
       }
-      c.globalAlpha=fade;
+
+      for(let i=0;i<14;i++){
+        const u=(i/14+((now*.000065+i*.113+group.seed)%1))%1;
+        const p=point(u,group.seed+i*.31);
+        const pulse=.32+.68*Math.sin(now*.009+i*1.47+group.seed);
+        const radius=(.48+(i%4)*.3)*s;
+        c.globalAlpha=fade*depthOpacity*pulse*(.18+u*.76);
+        c.fillStyle=i%4===0?"#ffffff":"#d4e5ff";
+        c.shadowBlur=(6+u*8)*s;
+        c.shadowColor="rgba(219,235,255,.98)";
+        c.beginPath();
+        c.arc(p.x,p.y,radius,0,TAU);
+        c.fill();
+      }
+
+      c.globalAlpha=fade*depthOpacity;
       const nodes=[
-        {x:x+trailX*.82+drift*.35,y:y+trailY*.82+sway*.25,r:1.55*s},
-        {x:x+trailX*.43-drift*.2,y:y+trailY*.43-swayFine*.35,r:1.8*s},
-        {x:x+trailX*.06,y:y+trailY*.06,r:2.45*s}
+        {x:x+trailX*.82+drift*.35,y:y+trailY*.82+sway*.25,r:1.45*s},
+        {x:x+trailX*.43-drift*.2,y:y+trailY*.43-swayFine*.35,r:1.7*s},
+        {x:x+trailX*.06,y:y+trailY*.06,r:2.35*s}
       ];
-      c.strokeStyle="rgba(218,231,250,.62)";c.lineWidth=.85*s;c.beginPath();
+      c.strokeStyle="rgba(218,231,250,.62)";
+      c.lineWidth=.8*s;
+      c.beginPath();
       c.moveTo(nodes[0].x,nodes[0].y);
       c.quadraticCurveTo(
         (nodes[0].x+nodes[1].x)/2+drift,
         (nodes[0].y+nodes[1].y)/2-swayFine,
         nodes[1].x,nodes[1].y
       );
-      c.lineTo(nodes[2].x,nodes[2].y);c.stroke();
-      nodes.forEach((node,i)=>this.drawStar(node.x,node.y,node.r,fade*(i===2?1:.72),phase*.22+i));
-      c.save();c.translate(x-5*s,y+1*s);
+      c.lineTo(nodes[2].x,nodes[2].y);
+      c.stroke();
+      nodes.forEach((node,i)=>this.drawStar(
+        node.x,node.y,node.r,fade*depthOpacity*(i===2?1:.68),phase*.22+i
+      ));
+
+      c.save();
+      c.translate(x-5*s,y+1*s);
       const flame=c.createRadialGradient(0,0,0,0,0,27*s);
       flame.addColorStop(0,"rgba(255,255,255,1)");
-      flame.addColorStop(.16,"rgba(228,239,255,.86)");
+      flame.addColorStop(.16,"rgba(228,239,255,.88)");
       flame.addColorStop(.42,"rgba(164,198,246,.34)");
       flame.addColorStop(1,"rgba(151,188,240,0)");
-      c.fillStyle=flame;c.beginPath();
-      c.ellipse(-4*s,0,25*s,8.5*s,Math.atan2(directionY,directionX),0,TAU);c.fill();
-      c.restore();c.restore();
+      c.fillStyle=flame;
+      c.beginPath();
+      c.ellipse(-4*s,0,25*s,8.5*s,Math.atan2(directionY,directionX),0,TAU);
+      c.fill();
+      c.restore();
+      c.restore();
       return t>=1;
     }
     frame(now) {
@@ -208,6 +284,7 @@
         c.beginPath();c.arc(star.x,star.y,star.radius,0,TAU);c.fill();
       }
       c.globalAlpha=1;c.shadowBlur=0;
+      this.groups.sort((a,b)=>a.depth-b.depth);
       this.groups=this.groups.filter(group=>!this.drawConstellation(group,now));
     }
     start() {

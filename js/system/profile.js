@@ -97,9 +97,7 @@
     events = events.slice(0, MAX_EVENTS);
 
     activityNode.prepend(createEntry(item, true));
-    while (activityNode.children.length > MAX_EVENTS) {
-      removeOldestWithMotion(activityNode.lastElementChild);
-    }
+    [...activityNode.children].slice(MAX_EVENTS).forEach(removeOldestWithMotion);
 
     updateCount();
     persist();
@@ -124,11 +122,8 @@
     if (typeof label === "string") record(label);
   }
 
-  if (events.length === 0) {
-    events = [{ label: "Session started", at: Date.now() }];
-    persist();
-  }
   renderSavedEvents();
+  record("Session started");
   updateClock();
   timer = window.setInterval(updateClock, 1000);
 

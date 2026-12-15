@@ -505,3 +505,5 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
   .session-spinner,.console__spark,.console__card-clasp .game-card{animation:none!important}
   .activity-item,.activity-item.is-leaving{animation:none!important}
 }
+
+.lobby-console::before{display:none}
