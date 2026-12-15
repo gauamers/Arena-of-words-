@@ -174,18 +174,14 @@ async function inspect(label,width,height,mobile,expected,touch=false){
     await wait(470);
     let interaction=await evaluate("(() => { const d=document.querySelector('#section-window'); const b=document.querySelector('[data-navigation=play]'); return {open:d.open,active:document.body.classList.contains('panel-active'),title:document.querySelector('#window-title').textContent,classes:[...d.classList],buttonDisabled:b.disabled,buttonAriaDisabled:b.getAttribute('aria-disabled'),central:!!window.OutOfContextAnimations,animationState:window.OutOfContextAnimations?.getState()}; })()");
     assert.ok(interaction.open&&interaction.active&&interaction.title==="The arena is waiting.", "Start a Session did not open its dialog: "+JSON.stringify(interaction));
-    await evaluate("document.querySelector('[data-window-close]').click()");
-    await wait(390);
-    interaction=await evaluate("({open:document.querySelector('#section-window').open,active:document.body.classList.contains('panel-active')})");
-    assert.ok(!interaction.open&&!interaction.active,"Start a Session dialog did not close cleanly");
+    interaction=await evaluate("new Promise(resolve=>{const d=document.querySelector('#section-window');let finished=false;const report=()=>{if(finished)return;finished=true;requestAnimationFrame(()=>resolve({open:d.open,active:document.body.classList.contains('panel-active'),classes:[...d.classList],animationState:window.OutOfContextAnimations?.getState()}));};d.addEventListener('close',report,{once:true});document.querySelector('[data-window-close]').click();setTimeout(report,1200);})");
+    assert.ok(!interaction.open&&!interaction.active,"Start a Session dialog did not close cleanly: "+JSON.stringify(interaction));
     await evaluate("document.querySelector('[data-navigation=achievements]').click()");
     await wait(470);
     interaction=await evaluate("({open:document.querySelector('#section-window').open,active:document.body.classList.contains('panel-active'),title:document.querySelector('#window-title').textContent})");
     assert.ok(interaction.open&&interaction.active&&interaction.title==="Every insight leaves a trace.", "Achievements did not open after a previous close");
-    await evaluate("document.querySelector('[data-window-close]').click()");
-    await wait(390);
-    interaction=await evaluate("({open:document.querySelector('#section-window').open,active:document.body.classList.contains('panel-active')})");
-    assert.ok(!interaction.open&&!interaction.active,"Achievements dialog did not close cleanly");
+    interaction=await evaluate("new Promise(resolve=>{const d=document.querySelector('#section-window');let finished=false;const report=()=>{if(finished)return;finished=true;requestAnimationFrame(()=>resolve({open:d.open,active:document.body.classList.contains('panel-active'),classes:[...d.classList],animationState:window.OutOfContextAnimations?.getState()}));};d.addEventListener('close',report,{once:true});document.querySelector('[data-window-close]').click();setTimeout(report,1200);})");
+    assert.ok(!interaction.open&&!interaction.active,"Achievements dialog did not close cleanly: "+JSON.stringify(interaction));
     process.stdout.write("PASS repeated user-path open/close interactions\n");
 
     for(const zoom of [80,90,100,110,125,150,175,200]){
