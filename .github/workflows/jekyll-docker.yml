@@ -23,6 +23,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/system/system.js
+          node --check js/system/behavior.js
           node --check js/system/lobby.js
           node --check js/layout-check.js
           node --check js/system/languageengine.js
