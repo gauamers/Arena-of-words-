@@ -15,6 +15,7 @@
   <script src="./js/assets/wallpaper/effects.js" defer></script>
   <script src="./js/assets/wallpaper/transitions.js" defer></script>
   <script src="./js/assets/wallpaper/system.js" defer></script>
+  <script src="./js/system/profile.js" defer></script>
   <script src="./js/system/lobby.js" defer></script>
 </head>
 <body>
@@ -50,35 +51,6 @@
             <span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span>
           </div>
         </div>
-        <div class="hero__art" aria-label="Two illustrated Out of context cards">
-          <div class="art__halo" aria-hidden="true"></div>
-          <div class="art__orbit art__orbit--one" aria-hidden="true"></div>
-          <div class="art__orbit art__orbit--two" aria-hidden="true"></div>
-          <div class="art__orbit art__orbit--three" aria-hidden="true"></div>
-          <div class="card-environment" id="card-environment">
-            <div class="orbital-stars" aria-hidden="true">
-              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
-              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
-              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
-            </div>
-            <article class="game-card game-card--back" aria-label="A different point of view">
-              <div class="game-card__inner">
-                <div class="game-card__top"><span>PERSPECTIVE</span></div>
-                <div class="game-card__symbol" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">↗</span><span class="symbol__spark">✧</span></div>
-                <div class="game-card__wording"><span class="game-card__caption">A DIFFERENT POINT OF VIEW</span><strong>CONTEXT</strong></div>
-                <div class="game-card__bottom"><span>LOOK AGAIN</span></div>
-              </div>
-            </article>
-            <article class="game-card game-card--front" aria-label="Nothing is just a word">
-              <div class="game-card__inner">
-                <div class="game-card__top"><span>LANGUAGE</span></div>
-                <div class="game-card__symbol game-card__symbol--front" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">✳</span><span class="symbol__spark">✦</span></div>
-                <div class="game-card__wording"><span class="game-card__caption">NOTHING IS JUST A WORD</span><strong>CONTEXT.</strong></div>
-                <div class="game-card__bottom"><span>MEANING IN MOTION</span></div>
-              </div>
-            </article>
-          </div>
-        </div>
       </section>
       <nav class="lobby-navigation" aria-label="Main navigation">
         <button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog">
@@ -89,6 +61,50 @@
         </button>
       </nav>
       <div class="lobby__microcopy" aria-hidden="true"><span>THINK DIFFERENTLY</span><span class="microcopy__dot"></span><span>UNDERSTAND DEEPLY</span></div>
+      <section class="lobby-console" aria-label="Local player profile and recent activity">
+        <div class="console__topline">
+          <span class="console__eyebrow">YOUR SPACE</span>
+          <span class="console__status"><i aria-hidden="true"></i> LOCAL PROFILE</span>
+        </div>
+        <div class="console__content">
+          <div class="console__profile">
+            <span class="console__overline">PLAYER PROFILE</span>
+            <h2 class="console__name">Guest player</h2>
+            <p class="console__description">Your journey begins with a new perspective.</p>
+            <div class="console__metrics">
+              <div class="console__metric"><span>THIS SESSION</span><strong data-session-time>00:00:00</strong></div>
+              <div class="console__metric"><span>TIME IN LOBBY</span><strong data-total-time>00:00:00</strong></div>
+            </div>
+          </div>
+          <div class="console__activity" aria-live="polite">
+            <div class="console__activity-heading"><span class="console__overline">RECENT ACTIVITY</span><span class="console__activity-live">LIVE</span></div>
+            <ol class="activity-list" data-activity-list>
+              <li class="activity-item"><span class="activity-item__marker"></span><span class="activity-item__label">Lobby opened</span><time>NOW</time></li>
+            </ol>
+            <p class="console__footnote">Activity is stored on this device.</p>
+          </div>
+        </div>
+        <div class="console__card-dock" aria-label="Out of context cards">
+          <div class="console__card-orbit" aria-hidden="true"></div>
+          <div class="game-card game-card--back" aria-label="Perspective card">
+            <div class="game-card__inner">
+              <div class="game-card__top"><span>PERSPECTIVE</span></div>
+              <div class="game-card__symbol" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">↗</span><span class="symbol__spark">✧</span></div>
+              <div class="game-card__wording"><span class="game-card__caption">A DIFFERENT POINT OF VIEW</span><strong>CONTEXT</strong></div>
+              <div class="game-card__bottom"><span>LOOK AGAIN</span></div>
+            </div>
+          </div>
+          <div class="game-card game-card--front" aria-label="Language card">
+            <div class="game-card__inner">
+              <div class="game-card__top"><span>LANGUAGE</span></div>
+              <div class="game-card__symbol game-card__symbol--front" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">✳</span><span class="symbol__spark">✦</span></div>
+              <div class="game-card__wording"><span class="game-card__caption">NOTHING IS JUST A WORD</span><strong>CONTEXT.</strong></div>
+              <div class="game-card__bottom"><span>MEANING IN MOTION</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="console__bottomline"><span>THINK. DISCOVER. RETURN.</span><span>YOUR PROGRESS STAYS ON THIS DEVICE</span></div>
+      </section>
     </main>
     <footer class="footer"><span>OUT OF CONTEXT</span><span class="footer__centre">LANGUAGE · STRATEGY · DISCOVERY</span><span>THINK BEYOND</span></footer>
   </div>

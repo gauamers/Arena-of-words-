@@ -82,32 +82,75 @@
       const y=this.cubic(group.fromY,group.fromY+group.bend,group.toY-group.bend,group.toY,eased);
       const fade=Math.min(1,t*7,(1-t)*7);
       const s=group.scale;
+      const phase=now*.0032+group.seed;
+      const sway=Math.sin(phase)*17*s;
+      const swayFine=Math.sin(phase*1.73+1.2)*7*s;
+      const drift=Math.cos(phase*.72)*10*s;
+      const tailStart={x:x-242*s,y:y+31*s+sway*.48};
+      const controlA={x:x-168*s,y:y-39*s+sway+drift};
+      const controlB={x:x-72*s,y:y+47*s-swayFine};
+      const tailEnd={x:x+8*s,y:y};
+      const point=(u)=>{
+        const v=1-u;
+        return {
+          x:v*v*v*tailStart.x+3*v*v*u*controlA.x+3*v*u*u*controlB.x+u*u*u*tailEnd.x,
+          y:v*v*v*tailStart.y+3*v*v*u*controlA.y+3*v*u*u*controlB.y+u*u*u*tailEnd.y
+        };
+      };
+      c.save();
+      c.globalAlpha=fade;
+      c.globalCompositeOperation="lighter";
+      const ribbon=c.createLinearGradient(tailStart.x,tailStart.y,x+10*s,y);
+      ribbon.addColorStop(0,"rgba(155,180,218,0)");
+      ribbon.addColorStop(.28,"rgba(157,185,229,.035)");
+      ribbon.addColorStop(.62,"rgba(177,202,239,.17)");
+      ribbon.addColorStop(.88,"rgba(222,235,255,.58)");
+      ribbon.addColorStop(1,"rgba(255,255,255,.96)");
+      c.beginPath();c.moveTo(tailStart.x,tailStart.y);
+      c.bezierCurveTo(controlA.x,controlA.y,controlB.x,controlB.y,tailEnd.x,tailEnd.y);
+      c.strokeStyle=ribbon;c.lineWidth=13*s;c.lineCap="round";c.lineJoin="round";
+      c.shadowBlur=30*s;c.shadowColor="rgba(174,205,250,.68)";c.stroke();
+      const inner=c.createLinearGradient(tailStart.x,tailStart.y,x,y);
+      inner.addColorStop(0,"rgba(255,255,255,0)");
+      inner.addColorStop(.55,"rgba(207,224,252,.12)");
+      inner.addColorStop(1,"rgba(255,255,255,.9)");
+      c.beginPath();c.moveTo(tailStart.x+4*s,tailStart.y-3*s);
+      c.bezierCurveTo(controlA.x,controlA.y-7*s,controlB.x,controlB.y+5*s,tailEnd.x+4*s,tailEnd.y);
+      c.strokeStyle=inner;c.lineWidth=2.1*s;c.shadowBlur=12*s;c.stroke();
+      const filament=c.createLinearGradient(x-150*s,y+sway,x,y);
+      filament.addColorStop(0,"rgba(255,255,255,0)");
+      filament.addColorStop(.7,"rgba(220,234,255,.16)");
+      filament.addColorStop(1,"rgba(255,255,255,.92)");
+      c.beginPath();c.moveTo(x-150*s,y+sway);
+      c.quadraticCurveTo(x-73*s,y-24*s-swayFine,x+3*s,y);
+      c.strokeStyle=filament;c.lineWidth=.85*s;c.shadowBlur=8*s;c.stroke();
+      for(let i=0;i<9;i++){
+        const u=(i/9+((now*.000055+i*.137)%1))%1;
+        const p=point(u);
+        const pulse=.45+.55*Math.sin(now*.009+i*1.7);
+        const radius=(.55+(i%3)*.35)*s;
+        c.globalAlpha=fade*pulse*(.35+u*.58);
+        c.fillStyle=i%3===0?"#ffffff":"#c9dcfa";
+        c.shadowBlur=9*s;c.shadowColor="rgba(206,226,255,.9)";
+        c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fill();
+      }
+      c.globalAlpha=fade;
       const nodes=[
-        {x:x,y:y,r:2.2*s},
-        {x:x+25*s,y:y-17*s,r:1.65*s},
-        {x:x+49*s,y:y+7*s,r:2*s}
+        {x:x-37*s,y:y+8*s+sway*.18,r:1.55*s},
+        {x:x-18*s,y:y-10*s+sway*.12,r:1.8*s},
+        {x:x+1*s,y:y,r:2.45*s}
       ];
-      c.save();c.globalAlpha=fade;
-      const tail=c.createLinearGradient(x-190*s,y+35*s,x+15*s,y);
-      tail.addColorStop(0,"rgba(170,191,222,0)");
-      tail.addColorStop(.52,"rgba(177,199,231,.055)");
-      tail.addColorStop(.88,"rgba(215,228,249,.36)");
-      tail.addColorStop(1,"rgba(255,255,255,.85)");
-      c.strokeStyle=tail;c.lineWidth=9*s;c.lineCap="round";
-      c.shadowBlur=24*s;c.shadowColor="rgba(185,211,248,.55)";
-      c.beginPath();c.moveTo(x-190*s,y+35*s);c.quadraticCurveTo(x-85*s,y-28*s,x+8*s,y);c.stroke();
-      const fine=c.createLinearGradient(x-130*s,y+19*s,x+15*s,y);
-      fine.addColorStop(0,"rgba(255,255,255,0)");fine.addColorStop(1,"rgba(255,255,255,.9)");
-      c.strokeStyle=fine;c.lineWidth=1.2*s;c.beginPath();c.moveTo(x-130*s,y+19*s);c.quadraticCurveTo(x-55*s,y-12*s,x+12*s,y);c.stroke();
-      c.strokeStyle="rgba(218,231,250,.58)";c.lineWidth=.8*s;c.beginPath();
-      c.moveTo(nodes[0].x,nodes[0].y);c.lineTo(nodes[1].x,nodes[1].y);c.lineTo(nodes[2].x,nodes[2].y);c.stroke();
-      nodes.forEach((node,i)=>this.drawStar(node.x,node.y,node.r,fade*(i===1?.95:.78),now*.0005+i));
-      c.save();c.globalAlpha=fade*.55;c.translate(x-5*s,y+1*s);
-      const flame=c.createRadialGradient(0,0,0,0,0,19*s);
-      flame.addColorStop(0,"rgba(255,255,255,.95)");flame.addColorStop(.18,"rgba(222,235,255,.68)");
-      flame.addColorStop(.5,"rgba(151,188,240,.22)");flame.addColorStop(1,"rgba(151,188,240,0)");
-      c.fillStyle=flame;c.beginPath();c.ellipse(-3*s,0,19*s,7*s,-.24,0,TAU);c.fill();c.restore();
-      c.restore();
+      c.strokeStyle="rgba(218,231,250,.58)";c.lineWidth:.85*s;c.beginPath();
+      c.moveTo(nodes[0].x,nodes[0].y);c.quadraticCurveTo(x-18*s,y+2*s+sway*.2,nodes[1].x,nodes[1].y);c.lineTo(nodes[2].x,nodes[2].y);c.stroke();
+      nodes.forEach((node,i)=>this.drawStar(node.x,node.y,node.r,fade*(i===2?1:.72),now*.0007+i));
+      c.save();c.translate(x-5*s,y+1*s);
+      const flame=c.createRadialGradient(0,0,0,0,0,25*s);
+      flame.addColorStop(0,"rgba(255,255,255,1)");
+      flame.addColorStop(.16,"rgba(228,239,255,.82)");
+      flame.addColorStop(.42,"rgba(164,198,246,.3)");
+      flame.addColorStop(1,"rgba(151,188,240,0)");
+      c.fillStyle=flame;c.beginPath();c.ellipse(-4*s,0,24*s,8*s,-.2+sway*.002,0,TAU);c.fill();
+      c.restore();c.restore();
       return t>=1;
     }
     frame(now) {

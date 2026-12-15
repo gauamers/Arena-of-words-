@@ -6,6 +6,7 @@ const html = read("index.html");
 const style = read("css/style.css");
 const responsive = read("css/responsive.css");
 const lobby = read("js/system/lobby.js");
+const profile = read("js/system/profile.js");
 const resilience = read("js/system/resilience.js");
 const config = read("js/assets/wallpaper/config.js");
 const eligibility = read("js/assets/wallpaper/eligibility.js");
@@ -32,6 +33,11 @@ check("only two actions occupy the primary navigation", (html.match(/<button cla
 check("three total navigation entry points exist", (html.match(/data-navigation=/g)||[]).length===3);
 check("navigation actions expose dialog semantics", (html.match(/aria-haspopup="dialog"/g)||[]).length===3);
 check("two visual cards remain present", (html.match(/class="game-card game-card--/g)||[]).length===2);
+check("cards are docked in the lower profile console", /class="console__card-dock"/.test(html) && /class="lobby-console"/.test(html));
+check("primary actions precede the lower profile console", html.indexOf("class=\"lobby-navigation\"") < html.indexOf("class=\"lobby-console\""));
+check("profile panel exposes session and local time", /data-session-time/.test(html) && /data-total-time/.test(html));
+check("local activity ledger is implemented", /ooc\.profile\.v1/.test(profile) && /data-activity-list/.test(profile));
+check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\(error\)/.test(profile));
 check("canvas effect layer is present", /id="effect-canvas"/.test(html));
 check("card orbital environment is preserved", /class="art__orbit/.test(html) && /class="orbital-stars"/.test(html));
 check("title and subtitle remain in the hero copy", /id="lobby-title"/.test(html) && /data-rotating-word/.test(html));
@@ -46,6 +52,8 @@ check("renderer uses a bounded starfield", /desktopStars:\s*76/.test(config) && 
 check("three constellations are sequenced", /maxConstellations:\s*3/.test(config) && /groupStagger/.test(config));
 check("constellation path has a multi-node structure", /nodes=\[/.test(effects) && /lineTo\(nodes\[1\]/.test(effects));
 check("constellation has a shaped luminous trail", /createLinearGradient/.test(effects) && /quadraticCurveTo/.test(effects));
+check("comet tail flexes with animated curves and moving sparks", /swayFine/.test(effects) && /bezierCurveTo/.test(effects) && /for\(let i=0;i<9;i\+\+\)/.test(effects));
+check("card reflections are clipped to card surfaces", /\.game-card\{overflow:hidden;isolation:isolate\}/.test(style) && /clip-path:inset\(0 round 4px\)/.test(style));
 check("animation loop uses requestAnimationFrame", /requestAnimationFrame/.test(effects));
 check("animation can be stopped and disposed", /cancelAnimationFrame/.test(effects) && /dispose\(\)/.test(effects));
 check("animation eligibility respects visibility and motion", /document.hidden/.test(eligibility) && /prefers-reduced-motion/.test(eligibility));

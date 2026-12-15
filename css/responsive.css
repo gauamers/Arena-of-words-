@@ -8,3 +8,104 @@
 @media(max-height:500px) and (orientation:landscape){.header{min-height:40px}.lobby{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}.hero{grid-template-columns:.9fr 1.1fr;margin-top:-1vh}.hero__eyebrow{margin-bottom:8px;font-size:.4rem}.hero__title{font-size:clamp(2.7rem,9.5vh,4rem)}.hero__subline{min-height:24px;margin-top:11px;font-size:.45rem}.word-switch{min-height:24px}.hero__art{height:62vh;min-height:155px;margin-top:-2vh}.game-card{width:clamp(94px,19vh,132px)}.lobby-navigation{gap:9px;margin-top:-4px}.lobby-button{min-height:40px}.lobby__microcopy{margin-top:5px;font-size:.28rem}.footer{min-height:20px}}
 @media(max-height:430px) and (min-width:561px){.hero__art{height:53vh;min-height:140px}.hero__title{font-size:clamp(2.5rem,8vh,3.8rem)}.lobby__microcopy{display:none}}
 @media(max-height:560px){.lobby{min-height:0}.hero,.hero__art{min-height:0}.lobby-navigation,.footer{flex-shrink:0}}
+
+
+/* Profile console and compact card dock */
+@media(max-width:760px){
+  .lobby{grid-template-rows:auto auto auto minmax(220px,1fr);gap:clamp(9px,1.4vh,16px);padding-top:clamp(15px,2.6vh,26px);padding-bottom:clamp(12px,2vh,20px)}
+  .hero__title{font-size:clamp(3.5rem,11vw,5.4rem)}
+  .hero__copy{padding:0}
+  .hero__eyebrow{margin-bottom:clamp(11px,1.8vh,18px)}
+  .hero__subline{margin-top:clamp(13px,2vh,20px)}
+  .lobby-navigation{margin:0 auto}
+  .lobby-console{min-height:220px;margin-top:4px;padding:16px 17px 13px}
+  .console__content{grid-template-columns:minmax(0,1fr) minmax(145px,.9fr);gap:14px;height:calc(100% - 39px);padding:18px 26% 20px 0}
+  .console__name{font-size:1.5rem}
+  .console__description{max-width:210px;font-size:.58rem}
+  .console__metrics{gap:14px;margin-top:17px}
+  .console__metric span{font-size:.36rem}
+  .console__metric strong{font-size:.95rem}
+  .console__activity{padding-left:14px}
+  .activity-list{gap:10px;margin-top:13px}
+  .activity-item{gap:6px;font-size:.52rem}
+  .activity-item time{font-size:.34rem}
+  .console__footnote{font-size:.4rem}
+  .console__card-dock{top:16%;right:4%;width:25%;height:73%}
+  .console__card-dock .game-card{width:47%;padding:3px}
+  .console__card-dock .game-card__inner{padding:4px}
+  .console__card-dock .game-card__top,.console__card-dock .game-card__bottom{font-size:.2rem}
+  .console__card-dock .game-card__caption{font-size:.18rem}
+  .console__card-dock .game-card__wording strong{font-size:.65rem}
+  .console__card-dock .symbol__core{font-size:1.4rem}
+  .console__bottomline{font-size:.31rem}
+}
+@media(max-width:560px) and (orientation:portrait){
+  .lobby{justify-content:initial;grid-template-rows:auto auto auto minmax(215px,1fr);gap:clamp(8px,1.3vh,14px);padding-top:clamp(13px,2.2vh,22px);padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .hero{display:flex;flex-direction:column;align-items:center;margin:0}
+  .hero__copy{width:100%;padding:0 0 0 2px;text-align:center}
+  .hero__eyebrow{justify-content:center;gap:8px;margin-bottom:11px;font-size:.43rem;letter-spacing:.15em}
+  .hero__eyebrow span{width:17px}
+  .hero__title{font-size:clamp(3.35rem,13.4vw,4.65rem);line-height:.8}
+  .hero__subline{justify-content:center;gap:8px;min-height:27px;margin-top:13px;font-size:.48rem;letter-spacing:.11em}
+  .word-switch{min-width:142px;min-height:27px}
+  .lobby-navigation{width:min(100%,440px);gap:9px}
+  .lobby-button{min-height:49px;gap:7px;padding:0 10px;font-size:.49rem;letter-spacing:.07em}
+  .lobby__microcopy{gap:7px;font-size:.3rem;letter-spacing:.09em}
+  .lobby-console{width:100%;min-height:215px;max-height:none;padding:14px 13px 12px;border-radius:4px}
+  .console__eyebrow{font-size:.43rem}
+  .console__status{font-size:.36rem}
+  .console__content{grid-template-columns:minmax(0,1fr) minmax(112px,.82fr);gap:9px;height:calc(100% - 35px);padding:18px 25% 22px 0}
+  .console__overline{font-size:.39rem;letter-spacing:.13em}
+  .console__name{margin:7px 0 3px;font-size:1.28rem}
+  .console__description{max-width:160px;font-size:.5rem;line-height:1.4}
+  .console__metrics{gap:11px;margin-top:15px}
+  .console__metric{gap:5px}
+  .console__metric span{font-size:.3rem;letter-spacing:.1em}
+  .console__metric strong{font-size:.78rem}
+  .console__activity{padding-left:10px}
+  .console__activity-live{font-size:.31rem}
+  .activity-list{gap:9px;margin-top:11px}
+  .activity-item{grid-template-columns:5px minmax(0,1fr) auto;gap:5px;font-size:.43rem}
+  .activity-item time{font-size:.28rem}
+  .console__footnote{margin-top:10px;font-size:.34rem;line-height:1.35}
+  .console__card-dock{top:17%;right:3%;width:24%;height:70%}
+  .console__card-dock .game-card{width:49%;padding:2px}
+  .console__card-dock .game-card__inner{padding:3px}
+  .console__card-dock .game-card__top,.console__card-dock .game-card__bottom{font-size:.16rem;letter-spacing:.04em}
+  .console__card-dock .game-card__caption{font-size:.15rem;letter-spacing:0}
+  .console__card-dock .game-card__wording{gap:2px;padding-bottom:3px}
+  .console__card-dock .game-card__wording strong{font-size:.52rem}
+  .console__card-dock .symbol__core{font-size:1.05rem}
+  .console__card-dock .symbol__spark{font-size:.48rem}
+  .console__bottomline{right:13px;bottom:10px;left:13px;font-size:.25rem;letter-spacing:.08em}
+  .footer{min-height:24px}
+}
+@media(max-width:380px) and (orientation:portrait){
+  .lobby{grid-template-rows:auto auto auto minmax(205px,1fr);gap:8px}
+  .hero__title{font-size:3.2rem}
+  .lobby-console{min-height:205px;padding-right:10px;padding-left:10px}
+  .console__content{grid-template-columns:minmax(0,1fr) minmax(100px,.78fr);padding-right:24%}
+  .console__name{font-size:1.15rem}
+  .console__card-dock{right:2%;width:23%}
+  .console__card-dock .game-card__wording strong{font-size:.45rem}
+}
+@media(max-height:720px) and (orientation:portrait){
+  .lobby{grid-template-rows:auto auto auto minmax(190px,1fr);gap:8px;padding-top:10px;padding-bottom:8px}
+  .hero__eyebrow{margin-bottom:8px}
+  .hero__title{font-size:clamp(3rem,10.5vw,4rem)}
+  .hero__subline{margin-top:9px}
+  .lobby-button{min-height:44px}
+  .lobby__microcopy{font-size:.27rem}
+  .lobby-console{min-height:190px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(150px,1fr);align-content:stretch;gap:8px;padding-top:7px;padding-bottom:7px}
+  .hero{grid-column:1;grid-row:1 / span 2}
+  .lobby-navigation{grid-column:2;grid-row:1;align-self:end;width:100%}
+  .lobby__microcopy{grid-column:2;grid-row:2}
+  .lobby-console{grid-column:1 / -1;grid-row:3;min-height:150px;margin:0;padding:10px 18px}
+  .console__content{padding:9px 23% 15px 0}
+  .console__metrics{margin-top:9px}
+  .console__card-dock{top:8%;height:80%}
+  .console__bottomline{bottom:7px}
+}
