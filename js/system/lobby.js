@@ -19,13 +19,13 @@ function createDust(source=null){
   const x=Math.random()*rect.width,y=Math.random()*rect.height;
   const angle=Math.atan2(y-rect.height*.48,x-rect.width*.5)+randomDust(-.55,.55);
   const distance=28+Math.random()*Math.min(190,Math.max(rect.width,rect.height)*.34);
-  addParticle(x,y,Math.cos(angle)*distance,Math.sin(angle)*distance-12,Math.random()*95,1.5+Math.random()*3.5,randomDust(-100,100));
+  addParticle(x,y,Math.cos(angle)*distance,Math.sin(angle)*distance-12,Math.random()*24,1.5+Math.random()*3.5,randomDust(-100,100));
  }
  if(source?.isConnected){
   const b=source.getBoundingClientRect(),x=b.left-rect.left,y=b.top-rect.top;
   for(let i=0;i<18;i++){
    const angle=Math.random()*Math.PI*2,distance=18+Math.random()*70;
-   addParticle(x+Math.random()*b.width,y+Math.random()*b.height,Math.cos(angle)*distance,Math.sin(angle)*distance,Math.random()*45,2+Math.random()*3,randomDust(-150,150));
+   addParticle(x+Math.random()*b.width,y+Math.random()*b.height,Math.cos(angle)*distance,Math.sin(angle)*distance,Math.random()*20,2+Math.random()*3,randomDust(-150,150));
   }
  }
 }
