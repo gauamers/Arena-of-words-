@@ -169,7 +169,7 @@
     padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
   }
   .adaptive-shell {
-    width: min(100% - 2 * var(--gutter), var(--content-max));
+    width: min(calc(100% - var(--gutter) - var(--gutter)), var(--content-max));
     margin-inline: auto;
   }
   .adaptive-grid {
