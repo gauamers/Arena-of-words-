@@ -108,8 +108,7 @@
       padding-block: clamp(2.5rem, 7svh, 5.5rem);
     }
     .hero__copy { width: min(100%, 62rem); }
-    .hero__title { font-size: clamp(5.1rem, 10.5vw, 8.1rem); }
-    .hero__title { flex-wrap: nowrap; }
+    .hero__title { flex-wrap: wrap; font-size: clamp(4.8rem, 10.2vw, 8rem); }
     .hero__subline { font-size: clamp(1.15rem, 2.2vw, 1.45rem); margin-block-start: 1.2rem; }
     .lobby-navigation {
       display: grid;
@@ -141,7 +140,7 @@
     .hero__eyebrow { justify-content: flex-start; font-size: clamp(.78rem, .85vw, .98rem); }
     .hero__title {
       justify-content: flex-start;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       font-size: clamp(4.4rem, 6.65vw, 8.6rem);
       letter-spacing: -.072em;
     }
@@ -172,7 +171,7 @@
       column-gap: clamp(4rem, 7vw, 9rem);
       padding-block: clamp(4.5rem, 9svh, 8rem);
     }
-    .hero__title { font-size: clamp(7rem, 7.3vw, 10rem); }
+    .hero__title { font-size: clamp(6rem, 6.4vw, 8.5rem); }
     .hero__subline { font-size: clamp(1.22rem, 1.3vw, 1.5rem); }
     .lobby-navigation { width: min(100%, 32rem); gap: 1rem; }
     .lobby-button { min-height: 4.8rem; font-size: clamp(1.04rem, .95vw, 1.2rem); }
@@ -186,7 +185,7 @@
       column-gap: clamp(7rem, 9vw, 13rem);
       padding-inline: clamp(8rem, 10vw, 14rem);
     }
-    .hero__title { font-size: clamp(9.8rem, 7vw, 12rem); }
+    .hero__title { font-size: clamp(7.8rem, 6vw, 10rem); }
     .hero__eyebrow { font-size: 1rem; }
     .hero__subline { font-size: 1.55rem; }
     .lobby-navigation { width: min(100%, 36rem); }
