@@ -137,7 +137,15 @@ async function inspect(label,width,height,mobile,expected){
     try{socket?.close();}catch{}
     for(const item of pending.values()){clearTimeout(item.timeout);item.reject(new Error("Browser session closed"));}
     child.kill("SIGTERM");
-    await new Promise(resolve=>server.close(resolve));
-    fs.rmSync(profile,{recursive:true,force:true});
+    if (child.exitCode === null) {
+      await Promise.race([
+        new Promise(resolve => child.once("exit", resolve)),
+        wait(2500)
+      ]);
+    }
+    if (child.exitCode === null) child.kill("SIGKILL");
+    await wait(250);
+    await new Promise(resolve => server.close(resolve));
+    fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:150});
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});
