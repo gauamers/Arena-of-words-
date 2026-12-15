@@ -13,7 +13,6 @@
     color-scheme: dark;
     --page: #080b13;
     --surface: #111827;
-    --surface-raised: #171f30;
     --text: #f3f6fc;
     --text-soft: #b9c5d7;
     --text-muted: #8b98ad;
@@ -354,6 +353,10 @@
       0 1px 0 rgb(255 255 255 / 98%) inset,
       0 -12px 24px rgb(105 151 207 / 8%) inset;
   }
+  .lobby-button--secondary {
+    background: linear-gradient(145deg, #f5f8fc 0%, #e6edf7 58%, #d7e2f0 100%);
+    box-shadow: inset 0 1px rgb(255 255 255 / 96%), 0 8px 22px rgb(0 0 0 / 18%);
+  }
   .lobby-button::before {
     position: absolute;
     z-index: 1;
@@ -377,7 +380,7 @@
     border-radius: inherit;
     box-shadow: inset 0 0 22px rgb(145 192 238 / 10%);
   }
-  .lobby-button:hover {
+  .lobby-button:not(:disabled):not([aria-disabled="true"]):hover {
     border-color: #fff;
     background:
       radial-gradient(ellipse at 18% 0%, #fff, transparent 60%),
@@ -583,7 +586,7 @@
     75% { transform: translateX(1px) scale(.975); }
   }
   @media (hover: none) {
-    .lobby-button:hover { box-shadow: inset 0 1px rgb(255 255 255 / 96%), 0 8px 24px rgb(0 0 0 / 20%); transform: none; }
+    .lobby-button:not(:disabled):not([aria-disabled="true"]):hover { box-shadow: inset 0 1px rgb(255 255 255 / 96%), 0 8px 24px rgb(0 0 0 / 20%); transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
