@@ -39,6 +39,9 @@ check("compact monitor exposes a live session clock", /data-session-time/.test(h
 check("ten-entry local activity ledger is implemented", /MAX_EVENTS\s*=\s*10/.test(profile) && /ooc\.profile\.v1/.test(profile) && /data-activity-list/.test(profile));
 check("activity log removes old entries with an exit animation", /is-leaving/.test(profile) && /log-leave/.test(style));
 check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\(error\)/.test(profile));
+check("activity API accepts future diagnostic events", profile.includes("window.OutOfContextActivity = Object.freeze") && profile.includes("function record(label)"));
+check("browser smoke checks cover the monitor and external card clasp", browserChecks.includes("session monitor is compact") && browserChecks.includes("card clasp sits outside"));
+check("monitor screen and decorative cards are separate regions", html.indexOf('class="console__screen"') < html.indexOf('class="console__card-clasp"') && !html.slice(html.indexOf('class="console__screen"'), html.indexOf('class="console__card-clasp"')).includes('class="game-card'));
 check("session monitor never fabricates diagnostic results", !/ALL SYSTEMS NORMAL|ALL ANIMATIONS OK|CHECK PASSED/.test(html));
 check("navigation opens are recorded as real activity events", /ooc:activity/.test(lobby) && /activityLabels/.test(lobby));
 check("canvas effect layer is present", /id="effect-canvas"/.test(html));

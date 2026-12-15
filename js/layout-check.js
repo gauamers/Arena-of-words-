@@ -11,6 +11,12 @@
   const cards=[...document.querySelectorAll(".game-card")];
   const canvas=document.querySelector("#effect-canvas");
   const dialog=document.querySelector("#section-window");
+  const monitor=document.querySelector(".console__screen");
+  const cardClasp=document.querySelector(".console__card-clasp");
+  const sessionClock=document.querySelector("[data-session-time]");
+  const sessionSpinner=document.querySelector(".session-spinner");
+  const activityLog=document.querySelector("[data-activity-list]");
+  const activityApi=window.OutOfContextActivity;
   const results=[];
   const test=(name,condition,detail="")=>results.push({test:name,passed:Boolean(condition),detail});
   test("application root exists",Boolean(app));
@@ -23,6 +29,12 @@
   test("achievements action exists",Boolean(nav?.querySelector("[data-navigation='achievements']")));
   test("data action is outside primary navigation",Boolean(data&&!nav?.contains(data)));
   test("both display cards exist",cards.length===2,String(cards.length));
+  test("session monitor is compact and has a screen",Boolean(monitor));
+  test("card clasp sits outside the monitor screen",Boolean(cardClasp&&monitor&&!monitor.contains(cardClasp)));
+  test("session clock is visible",Boolean(sessionClock?.getBoundingClientRect().width&&sessionClock?.getBoundingClientRect().height));
+  test("session activity indicator exists",Boolean(sessionSpinner));
+  test("rolling activity log is present",Boolean(activityLog));
+  test("activity logging API is available",typeof activityApi?.record==="function");
   test("visual effects canvas exists",Boolean(canvas));
   test("dialog has an accessible title",Boolean(dialog?.getAttribute("aria-labelledby")));
   test("dialog has an accessible description",Boolean(dialog?.getAttribute("aria-describedby")));
