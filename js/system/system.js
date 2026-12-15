@@ -1,7 +1,7 @@
 /* Central animation director: registry, compatibility, priority, locks and lifecycle. */
 (() => {
 "use strict";
-const TYPES=Object.freeze({ADP:"ADP",ADT:"ADT",ADS:"ADS"}),registry=new Map(),active=new Map(),locks=new Map(),owners=new Map(),queue=[];
+const TYPES=Object.freeze({ADP:"ADP",ADT:"ADT",ADS:"ADS"}),registry=new Map(),active=new Map(),locks=new Map(),tokenOwners=new Map(),queue=[];
 let serial=0,flushing=false,stopping=false;
 const unique=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
 function safe(fn,...args){if(typeof fn!=="function")return true;try{fn(...args);return true;}catch(e){console.error("Animation lifecycle error:",e);return false;}}
@@ -12,8 +12,8 @@ get:id=>registry.get(id)||null,list:()=>[...registry.values()]
 });
 function normalize(d={}){const id=String(d.id||"").trim(),saved=registry.get(id),type=TYPES[d.type]?d.type:saved?.type;if(!id||!type)return null;const mode=d.conflictMode??saved?.conflictMode??(type==="ADT"?"interrupt":type==="ADS"?"selective":"deny");return{id,type,resources:unique(d.resources??saved?.resources),conflictsWith:unique(d.conflictsWith??saved?.conflictsWith),compatibleWith:unique(d.compatibleWith??saved?.compatibleWith),priority:Number.isFinite(d.priority)?d.priority:(saved?.priority??(type==="ADT"?100:type==="ADS"?60:10)),conflictMode:["deny","interrupt","selective","suspend"].includes(mode)?mode:"deny",queue:d.queue===true,onStop:d.onStop??saved?.onStop,onSuspend:d.onSuspend??saved?.onSuspend,onResume:d.onResume??saved?.onResume,metadata:d.metadata??saved?.metadata??null};}
 const LockManager=Object.freeze({
-acquire(r){for(const key of r.resources){if(!locks.has(key))locks.set(key,new Set());locks.get(key).add(r.token);}owners.set(r.token,r);},
-release(r){for(const key of r.resources){const set=locks.get(key);set?.delete(r.token);if(set?.size===0)locks.delete(key);}owners.delete(r.token);},
+acquire(r){for(const key of r.resources){if(!locks.has(key))locks.set(key,new Set());locks.get(key).add(r.token);}tokenOwners.set(r.token,r);},
+release(r){for(const key of r.resources){const set=locks.get(key);set?.delete(r.token);if(set?.size===0)locks.delete(key);}tokenOwners.delete(r.token);},
 owns:(key,t)=>locks.get(key)?.has(t)===true,
 snapshot:()=>[...locks].map(([resource,set])=>({resource,owners:set.size}))
 });
@@ -30,7 +30,7 @@ function stopRecord(r,reason="completed",opts={}){if(!r||!active.has(r.id))retur
 function suspendRecord(r,by,reason){if(!r||r.state!=="running"||typeof r.onSuspend!=="function"||typeof r.onResume!=="function"||!safe(r.onSuspend,reason))return false;r.state="suspended";if(by)r.suspendedBy.add(by);else r.manualSuspend=true;LockManager.release(r);emit("ooc:animationsuspend",r,reason);return true;}
 const LifecycleManager=Object.freeze({
 stop:(id,reason="stopped")=>stopRecord(active.get(id),reason),
-stopAll(reason="disposed"){stopping=true;while(queue.length)queue.shift().resolve(null);for(const r of [...active.values()])stopRecord(r,reason,{resume:false,flush:false});active.clear();locks.clear();owners.clear();stopping=false;},
+stopAll(reason="disposed"){stopping=true;while(queue.length)queue.shift().resolve(null);for(const r of [...active.values()])stopRecord(r,reason,{resume:false,flush:false});active.clear();locks.clear();tokenOwners.clear();stopping=false;},
 suspend:(id,reason="manual-suspension")=>suspendRecord(active.get(id),null,reason),
 resume(id){const r=active.get(id);if(!r||r.state!=="suspended")return false;r.manualSuspend=false;return tryResume(r);},
 get:id=>active.get(id)||null,
