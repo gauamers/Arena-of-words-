@@ -60,10 +60,11 @@ const snapshotExpression=[
 ].join("\n");
 const modalExpression=[
 "(() => {",
-" const d=document.querySelector('#section-window'); if(d.open)d.close(); d.showModal();",
-" const r=d.getBoundingClientRect(); const c=d.querySelector('.window__close').getBoundingClientRect();",
-" const result={left:r.left,right:r.right,top:r.top,bottom:r.bottom,closeLeft:c.left,closeRight:c.right,closeTop:c.top,closeBottom:c.bottom};",
-" d.close(); return result;",
+" const d=document.querySelector('#section-window');",
+" const measure=()=>{const r=d.getBoundingClientRect();const c=d.querySelector('.window__close').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,closeLeft:c.left,closeRight:c.right,closeTop:c.top,closeBottom:c.bottom};};",
+" if(d.open){return new Promise(resolve=>d.addEventListener('close',()=>{d.showModal();const result=measure();d.addEventListener('close',()=>resolve(result),{once:true});d.close();},{once:true}));}",
+" d.showModal();const result=measure();",
+" return new Promise(resolve=>{d.addEventListener('close',()=>resolve(result),{once:true});d.close();});",
 "})()"
 ].join("\n");
 async function inspect(label,width,height,mobile,expected,touch=false){
