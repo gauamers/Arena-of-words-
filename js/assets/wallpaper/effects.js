@@ -13,19 +13,19 @@ class Renderer{
   window.addEventListener("resize",this.resize,{passive:true});
  }
  getFrameRate(){return this.running?(this.quality==="economy"?cfg.mobileFps:cfg.desktopFps):(this.quality==="economy"?cfg.mobileIdleFps:cfg.idleFps);}
- resize(){
+ resize(seed=true){
   if(this.disposed||!this.ctx)return;
   const rect=this.canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
   const ratio=window.devicePixelRatio||1,limit=this.quality==="economy"?cfg.economyDpr:cfg.maxDpr,dpr=Math.min(ratio,limit);
   if(width===this.width&&height===this.height&&dpr===this.dpr)return;
   this.width=width;this.height=height;this.dpr=dpr;this.canvas.width=Math.max(1,Math.round(width*dpr));this.canvas.height=Math.max(1,Math.round(height*dpr));
-  this.ctx.setTransform(dpr,0,0,dpr,0,0);this.seedStars();
+  this.ctx.setTransform(dpr,0,0,dpr,0,0);if(seed)this.seedStars();
  }
  seedStars(){
   const count=this.quality==="economy"?cfg.mobileStars:cfg.desktopStars;
   this.stars=Array.from({length:count},()=>({x:Math.random()*this.width,y:Math.random()*this.height,radius:random(.35,1.05),phase:random(0,TAU),speed:random(.00035,.0009),alpha:random(.12,.4),drift:random(-.012,.012)}));
  }
- setQuality(value){const next=value==="economy"?"economy":"full";if(this.quality===next)return;this.quality=next;this.resize();this.seedStars();}
+ setQuality(value){const next=value==="economy"?"economy":"full";if(this.quality===next)return;this.quality=next;this.resize(false);this.seedStars();}
  frame(now){
   if(!this.running||this.disposed||!this.ctx)return;this.raf=requestAnimationFrame(this.frame);
   if(now-this.lastFrame<1000/this.getFrameRate())return;
