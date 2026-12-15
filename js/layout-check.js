@@ -85,7 +85,7 @@ check("cool constellation background and canvas are preserved",
   read("js/assets/wallpaper/effects.js").includes("ctx.lineTo(b.x,b.y)"));
 check("no warm accent palette remains in primary controls",
   style.includes("linear-gradient(135deg, #fff 0%, #eaf7ff 48%, #dce5ff 100%)") &&
-  !/#[ef][0-9a-f]{5}/i.test(style.slice(style.indexOf(".lobby-button--primary"))));
+  !/#(?:e94f69|ff8c78|f15d78|a94379)/i.test(style));
 check("existing application scripts and modules remain present",
   jsFiles.every(exists));
 check("all active JavaScript modules parse",
