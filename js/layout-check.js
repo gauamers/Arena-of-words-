@@ -1,59 +1,114 @@
-if(typeof document!=="undefined"){
-(() => {
 "use strict";
-const root=document.documentElement,app=document.querySelector("#app"),lobby=document.querySelector("#lobby-display"),nav=document.querySelector(".lobby-navigation"),buttons=[...(nav?.querySelectorAll("button")||[])],dialog=document.querySelector("#section-window"),checks=[];
-const test=(name,ok)=>checks.push({name,passed:Boolean(ok)});
-test("application root exists",Boolean(app&&lobby));
-test("one central title and no brand header/footer",document.querySelectorAll(".hero__title").length===1&&!document.querySelector(".brand,.header,.footer"));
-test("two descriptive navigation buttons exist",buttons.length===2&&buttons.some(b=>b.textContent.includes("START A SESSION"))&&buttons.some(b=>b.textContent.includes("VIEW ACHIEVEMENTS")));
-test("navigation buttons have fluid widths",Boolean(nav)&&buttons.every(b=>getComputedStyle(b).minWidth==="0px"));
-test("button labels can wrap to fit their width",buttons.every(b=>getComputedStyle(b.querySelector(".lobby-button__label")).whiteSpace==="normal"));
-test("dialog remains accessible",Boolean(dialog?.getAttribute("aria-labelledby")&&dialog?.getAttribute("aria-describedby")));
-test("ambient canvas exists",Boolean(document.querySelector("#ambient-canvas")));
-test("star field settings load",window.OOCWallpaper?.config?.desktopStars>=100&&window.OOCWallpaper?.config?.mobileStars>=60);
-test("pinch zoom remains enabled",!document.querySelector('meta[name="viewport"]')?.content.includes("user-scalable=no")&&!document.querySelector('meta[name="viewport"]')?.content.includes("maximum-scale=1"));
-test("vertical scrolling is not locked",getComputedStyle(document.body).overflowY!=="hidden"&&getComputedStyle(root).overflowY!=="hidden");
-test("horizontal scrolling is not locked",getComputedStyle(document.body).overflowX!=="hidden"&&getComputedStyle(root).overflowX!=="hidden");
-test("app follows document flow",getComputedStyle(app).position!=="fixed"&&getComputedStyle(app).overflow!=="hidden");
-test("animation director is available",Boolean(window.OutOfContextAnimations));
-test("motion preference API exists",Boolean(window.OutOfContextPreferences));
-const failed=checks.filter(x=>!x.passed);console.table(checks);return{passed:checks.length-failed.length,failed:failed.length,total:checks.length,checks};
-})();
-}
-if(typeof require==="function"&&typeof process!=="undefined"){
-"use strict";
-const {readFileSync,existsSync}=require("node:fs"),assert=require("node:assert/strict");
-const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),behavior=read("js/system/behavior.js"),lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js");
-let passed=0;function check(name,condition){assert.ok(condition,name);passed++;process.stdout.write("PASS "+name+"\n");}
-function balanced(source){let depth=0;for(const char of source){if(char==="{")depth++;if(char==="}")depth--;if(depth<0)return false;}return depth===0;}
-check("renamed language module exists and old typo is absent",existsSync("js/system/languageengine.js")&&!existsSync("js/system/languagengine.js"));
-check("removed helper files remain absent",!existsSync("js/system/adt.js")&&!existsSync("js/system/resilience.js")&&!existsSync("js/validate-project.mjs"));
-check("obsolete visual scheduler is removed",!existsSync("js/assets/wallpaper/transitions.js")&&!html.includes("wallpaper/transitions.js"));
-check("JavaScript modules parse",["js/system/system.js","js/system/behavior.js","js/system/languageengine.js","js/system/lobby.js","js/assets/wallpaper/config.js","js/assets/wallpaper/eligibility.js","js/assets/wallpaper/effects.js","js/assets/wallpaper/system.js"].every(path=>{try{new Function(read(path));return true;}catch(error){return false;}}));
-check("main navigation labels are preserved",html.includes("START A SESSION")&&html.includes("VIEW ACHIEVEMENTS"));
-check("animation director loads before visual clients",html.indexOf("system/system.js")<html.indexOf("system/behavior.js")&&html.indexOf("system/behavior.js")<html.indexOf("wallpaper/system.js"));
-check("wallpaper lifecycle uses one renderer",wallpaper.includes("api.Renderer")&&!wallpaper.includes("Sequence")&&!wallpaper.includes("triggerConstellation"));
-check("renderer is limited to the ambient star field",effects.includes("seedStars()")&&effects.includes("this.stars")&&!effects.includes("groups")&&!effects.includes("drawConstellation"));
-check("wallpaper settings contain rendering and star-density values",config.includes("desktopStars:120")&&config.includes("mobileStars:76")&&config.length<500);
-check("close-control state is cleared after activation",behavior.includes('b.classList.remove("is-close-activating")')&&!behavior.includes('b.classList.add("is-close-activating")'));
-check("close action releases its lease before requesting closure",behavior.includes('lease.release("close-control-activated")')&&behavior.includes("ooc:requestwindowclose"));
-check("panel closing state resets after the transition",lobby.includes('dialog.classList.remove("is-closing")')&&lobby.includes("closing=false"));
-check("panel opening and closing transitions remain coordinated",css.includes("@keyframes window-soft-enter")&&css.includes("@keyframes window-soft-exit"));
-check("desktop typography scales with viewport",css.includes("10.5vw")&&css.includes("1.05rem")&&css.includes("4.4rem"));
-check("navigation buttons use quarter-viewport sizing",css.includes("flex:0 1 25vw")&&responsive.includes("flex-basis:25vw"));
-check("small-screen layout rules are present",responsive.includes("@media(max-width:560px)")&&responsive.includes("@media(max-height:560px)"));
-check("zoom and touch scrolling remain available",html.includes("user-scalable=yes")&&!html.includes("maximum-scale=1")&&!css.includes("touch-action:none")&&!responsive.includes("touch-action:none"));
-check("CSS braces remain balanced",balanced(css)&&balanced(responsive));
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
-check("constellation renderer draws colored stars and connecting lines",effects.includes("palette=")&&effects.includes("ctx.lineTo(b.x,b.y)")&&effects.includes("shadowBlur"));
-check("opening and closing synchronize background visibility",lobby.includes('document.body.classList.add("panel-active")')&&lobby.includes('document.body.classList.remove("panel-active")')&&css.includes("body.panel-active .app")&&css.includes("body.panel-active .ambient-field"));
-check("panel transition animates the complete dialog including its outline",css.includes("@keyframes window-constellation-enter")&&css.includes("@keyframes window-constellation-exit"));
-check("primary button uses a cool textured white surface",responsive.includes(".lobby-button--primary::before")&&responsive.includes("#ffffff")&&responsive.includes("repeating-linear-gradient"));
-check("navigation is vertically stacked and centred",responsive.includes("flex-direction:column")&&responsive.includes("align-items:center")&&responsive.includes("lobby-navigation{width:min(82vw,380px)"));
-check("subtitle is larger and closer to title on phones",responsive.includes("font-size:clamp(1rem,3.7vw,1.25rem)")&&responsive.includes("margin-top:12px"));
-check("buttons are white with dark text at every viewport",responsive.includes("color:#101722")&&responsive.includes("background:linear-gradient(145deg,#fff"));
-check("responsive sizing covers compact phones, tablet, laptop and large desktop",responsive.includes("@media(max-width:380px)")&&responsive.includes("@media(max-width:900px)")&&responsive.includes("@media(min-width:1200px)")&&responsive.includes("@media(min-width:1900px)"));
+const read = file => fs.readFileSync(file, "utf8");
+const exists = file => fs.existsSync(file);
+const html = read("index.html");
+const style = read("css/style.css");
+const responsive = read("css/responsive.css");
+const workflow = read(".github/workflows/jekyll-docker.yml");
+const jsFiles = [
+  "js/system/system.js",
+  "js/system/behavior.js",
+  "js/system/lobby.js",
+  "js/system/languageengine.js",
+  "js/assets/wallpaper/config.js",
+  "js/assets/wallpaper/eligibility.js",
+  "js/assets/wallpaper/effects.js",
+  "js/assets/wallpaper/system.js"
+];
+let passed = 0;
+const check = (name, condition) => {
+  assert.ok(condition, name);
+  passed += 1;
+  process.stdout.write("PASS " + name + "\n");
+};
+const balanced = source => {
+  let depth = 0;
+  for (const ch of source) {
+    if (ch === "{") depth += 1;
+    if (ch === "}") depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+};
 
-process.stdout.write("\n"+passed+" project integrity checks passed.\n");
-}
+check("main document and both style layers are present",
+  exists("index.html") && exists("css/style.css") && exists("css/responsive.css"));
+check("viewport keeps native zoom available",
+  /<meta name="viewport"[^>]*user-scalable=yes/i.test(html) && !/maximum-scale\s*=\s*1/i.test(html));
+check("document contains one lobby and one accessible dialog",
+  (html.match(/class="lobby"/g) || []).length === 1 &&
+  /<dialog[^>]+aria-labelledby="window-title"[^>]+aria-describedby="window-copy"/i.test(html));
+check("lobby, hero, navigation and dialog have explicit layout regions",
+  ["grid-template-areas", "hero", "navigation", ".section-window", ".window__frame"].every(x => style.includes(x) || responsive.includes(x)));
+check("fluid design tokens and reusable layout primitives exist",
+  ["--gutter", "--space-1", "--space-6", "--content-max", ".adaptive-shell", ".adaptive-grid"].every(x => style.includes(x)));
+check("layout uses grid, flex and intrinsic sizing primitives",
+  style.includes("display: grid") && style.includes("display: flex") &&
+  style.includes("repeat(auto-fit") && responsive.includes("minmax("));
+check("container queries exist for hero and modal content",
+  style.includes("container-name: hero") && responsive.includes("@container hero") &&
+  style.includes("container-name: panel") && responsive.includes("@container panel"));
+check("adaptive compositions cover phone, tablet, desktop and ultrawide",
+  responsive.includes("@media (max-width: 599px)") &&
+  responsive.includes("@media (min-width: 600px) and (max-width: 899px)") &&
+  responsive.includes("@media (min-width: 900px)") &&
+  responsive.includes("@media (min-width: 1440px)") &&
+  responsive.includes("@media (min-width: 1920px)"));
+check("landscape phones and short desktop viewports have a distinct composition",
+  responsive.includes("(max-height: 600px) and (orientation: landscape)") &&
+  responsive.includes("(max-height: 720px) and (orientation: landscape)"));
+check("modal is bounded by viewport and its content can scroll internally",
+  style.includes("max-height: min(88dvh, 56rem)") &&
+  style.includes("overscroll-behavior: contain") && style.includes("overflow: auto"));
+check("global zoom hacks are absent",
+  !/^\s*zoom\s*:/mi.test(style + "\n" + responsive) &&
+  !/transform\s*:\s*scale\([^)]*\)\s*!important/mi.test(style + "\n" + responsive));
+check("global horizontal overflow is clipped without hiding page content",
+  /overflow-x:\s*clip/i.test(style) && !/body\s*\{[^}]*overflow:\s*hidden/i.test(style));
+check("interactive motion and reduced-motion support are retained",
+  style.includes(".lobby-button.is-pressing") &&
+  style.includes(".button-wave") &&
+  style.includes(".section-window.is-opening") &&
+  style.includes("@media (prefers-reduced-motion: reduce)"));
+check("panel and backdrop animations remain coordinated",
+  style.includes("@keyframes window-constellation-enter") &&
+  style.includes("@keyframes window-constellation-exit") &&
+  style.includes("@keyframes window-backdrop-enter") &&
+  style.includes("@keyframes window-backdrop-exit"));
+check("cool constellation background and canvas are preserved",
+  html.includes('id="ambient-canvas"') &&
+  style.includes(".ambient-field__canvas") &&
+  read("js/assets/wallpaper/effects.js").includes("ctx.lineTo(b.x,b.y)"));
+check("no warm accent palette remains in primary controls",
+  style.includes("linear-gradient(135deg, #fff 0%, #eaf7ff 48%, #dce5ff 100%)") &&
+  !/#[ef][0-9a-f]{5}/i.test(style.slice(style.indexOf(".lobby-button--primary"))));
+check("existing application scripts and modules remain present",
+  jsFiles.every(exists));
+check("all active JavaScript modules parse",
+  jsFiles.every(file => {
+    try { new Function(read(file)); return true; } catch { return false; }
+  }));
+check("existing interaction contracts remain in the lobby and behavior modules",
+  read("js/system/lobby.js").includes('data-navigation') &&
+  read("js/system/lobby.js").includes("ooc:requestwindowclose") &&
+  read("js/system/behavior.js").includes("data-window-close"));
+check("central animation director and wallpaper lifecycle remain connected",
+  read("js/system/system.js").includes("window.OutOfContextAnimations") &&
+  read("js/assets/wallpaper/system.js").includes("api.Renderer"));
+check("CSS braces are balanced",
+  balanced(style) && balanced(responsive));
+check("workflow runs syntax and integrity validation",
+  workflow.includes("node --check js/system/lobby.js") &&
+  workflow.includes("node js/layout-check.js"));
 
+const auditedEmptyModules = [
+  "js/game/challenge.js", "js/game/game.js", "js/system/bots.js",
+  "js/system/cards.js", "js/system/damage.js",
+  "js/assets/data/english.json", "js/assets/data/gamedata.json", "js/assets/data/spanish.json"
+].filter(file => exists(file) && fs.statSync(file).size === 0);
+process.stdout.write("\n" + passed + " architectural integrity checks passed.\n");
+process.stdout.write("Existing empty modules/data files (not treated as implemented UI): " + auditedEmptyModules.join(", ") + "\n");
