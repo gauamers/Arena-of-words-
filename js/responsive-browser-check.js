@@ -36,10 +36,11 @@ async function evaluate(expression){
   if(response.exceptionDetails)throw new Error(response.exceptionDetails.text||"Browser evaluation failed");
   return response.result?.value;
 }
-async function setViewport(width,height,mobile){
+async function setViewport(width,height,mobile,touch=false){
   const params={width,height,deviceScaleFactor:1,mobile};
   if(mobile)params.screenOrientation={type:width>=height?"landscapePrimary":"portraitPrimary",angle:width>=height?90:0};
   await command("Emulation.setDeviceMetricsOverride",params);
+  await command("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?5:1});
   await wait(100);
 }
 const snapshotExpression=[
@@ -48,7 +49,7 @@ const snapshotExpression=[
 " const nav=document.querySelector('.lobby-navigation'); const navStyle=getComputedStyle(nav);",
 " const labels=[...document.querySelectorAll('.lobby-button__label')]; const buttons=[...document.querySelectorAll('.lobby-button')];",
 " return {width:innerWidth,height:innerHeight,scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),",
-" navDisplay:navStyle.display,navDirection:navStyle.flexDirection,navColumns:navStyle.gridTemplateColumns,areas:getComputedStyle(document.querySelector('.lobby')).gridTemplateAreas,",
+" navDisplay:navStyle.display,navDirection:navStyle.flexDirection,navColumns:navStyle.gridTemplateColumns,areas:getComputedStyle(document.querySelector('.lobby')).gridTemplateAreas,pointer:matchMedia('(pointer: coarse)').matches?'coarse':'fine',",
 " hero:rect('.hero'),nav:rect('.lobby-navigation'),title:rect('.hero__title'),subtitle:rect('.hero__subline'),",
 " buttons:buttons.map(b=>{const r=b.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};}),",
 " labelFits:labels.every((el,i)=>el.scrollWidth<=buttons[i].clientWidth+1),",
@@ -63,8 +64,8 @@ const modalExpression=[
 " d.close(); return result;",
 "})()"
 ].join("\n");
-async function inspect(label,width,height,mobile,expected){
-  await setViewport(width,height,mobile);
+async function inspect(label,width,height,mobile,expected,touch=false){
+  await setViewport(width,height,mobile,touch);
   const snap=await evaluate(snapshotExpression);
   assert.ok(snap,label+": snapshot missing");
   assert.ok(snap.scrollWidth<=snap.width+1,label+": unexpected horizontal overflow");
@@ -82,6 +83,15 @@ async function inspect(label,width,height,mobile,expected){
   }else if(expected==="tablet-portrait"){
     assert.equal(snap.navDisplay,"grid",label+": tablet navigation should use a two-up grid");
     assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": tablet should have two action columns");
+  }else if(expected==="mobile-desktop"){
+    assert.equal(snap.pointer,"coarse",label+": touch input was not detected");
+    assert.equal(snap.navDisplay,"flex",label+": mobile desktop-site navigation should use flex");
+    assert.equal(snap.navDirection,"column",label+": mobile desktop-site actions should be stacked");
+    assert.ok(snap.hero.bottom<=snap.nav.top+2,label+": mobile desktop-site should restore a vertical composition");
+  }else if(expected==="touch-landscape"){
+    assert.equal(snap.pointer,"coarse",label+": touch input was not detected");
+    assert.equal(snap.navDisplay,"grid",label+": touch landscape should use a paired action rail");
+    assert.equal(snap.navColumns.trim().split(/\\s+/).length,2,label+": touch landscape should have two action columns");
   }else if(expected==="wide-layout"){
     assert.ok(snap.hero.right<=snap.nav.left+2,label+": wide layout should use separate hero and action columns");
   }
@@ -119,7 +129,10 @@ async function inspect(label,width,height,mobile,expected){
       {name:"smartphone narrow",width:320,height:568,mobile:true,expected:"phone-portrait"},
       {name:"smartphone standard",width:375,height:812,mobile:true,expected:"phone-portrait"},
       {name:"smartphone large",width:430,height:932,mobile:true,expected:"phone-portrait"},
-      {name:"smartphone landscape",width:844,height:390,mobile:true,expected:"wide-layout"},
+      {name:"smartphone landscape",width:844,height:390,mobile:true,expected:"touch-landscape",touch:true},
+      {name:"smartphone desktop-site portrait",width:980,height:2178,mobile:false,expected:"mobile-desktop",touch:true},
+      {name:"touch foldable near-square",width:800,height:800,mobile:false,expected:"tablet-portrait",touch:true},
+      {name:"compact desktop window",width:800,height:700,mobile:false,expected:"wide-layout"},
       {name:"tablet portrait",width:768,height:1024,mobile:true,expected:"tablet-portrait"},
       {name:"tablet landscape",width:1024,height:768,mobile:true,expected:"wide-layout"},
       {name:"compact notebook",width:1280,height:720,mobile:false,expected:"wide-layout"},
@@ -127,12 +140,12 @@ async function inspect(label,width,height,mobile,expected){
       {name:"large desktop",width:1920,height:1080,mobile:false,expected:"wide-layout"},
       {name:"ultrawide",width:2560,height:1080,mobile:false,expected:"wide-layout"}
     ];
-    for(const item of matrix)await inspect(item.name,item.width,item.height,item.mobile,item.expected);
+    for(const item of matrix)await inspect(item.name,item.width,item.height,item.mobile,item.expected,Boolean(item.touch));
     for(const zoom of [80,90,100,110,125,150,175,200]){
       const width=Math.round(1440/(zoom/100)),height=Math.round(900/(zoom/100));
       await inspect("browser zoom equivalent "+zoom+"%",width,height,false,"wide-layout");
     }
-    process.stdout.write("\n18 Chromium viewport/modal scenarios passed. Zoom values use equivalent CSS viewport sizes, not a change to browser zoom settings.\n");
+    process.stdout.write("\n21 Chromium viewport/modal scenarios passed. Zoom values use equivalent CSS viewport sizes, not a change to browser zoom settings.\n");
   }finally{
     try{socket?.close();}catch{}
     for(const item of pending.values()){clearTimeout(item.timeout);item.reject(new Error("Browser session closed"));}
