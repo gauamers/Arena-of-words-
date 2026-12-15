@@ -208,3 +208,26 @@
   .console__card-clasp{top:-70px}
   .console__clasp-bridge{top:70px}
 }
+
+/* Small external card accents stay clear of the monitor's active screen. */
+@media(max-width:760px){
+  .console-card{width:40px}
+  .console-card--upper-right{top:-58px;right:9px}
+  .console-card--lower-left{bottom:-58px;left:9px}
+}
+@media(max-width:560px) and (orientation:portrait){
+  .console-card{width:34px;padding:1px}
+  .console-card--upper-right{top:-50px;right:7px}
+  .console-card--lower-left{bottom:-50px;left:7px}
+  .console-card .game-card__inner{padding:2px}
+  .console-card .game-card__top,.console-card .game-card__bottom{font-size:.13rem}
+  .console-card .game-card__caption{font-size:.11rem}
+  .console-card .game-card__wording strong{font-size:.38rem}
+  .console-card .symbol__core{font-size:.86rem}
+  .console-card .symbol__spark{font-size:.36rem}
+}
+@media(max-width:380px) and (orientation:portrait){
+  .console-card{width:31px}
+  .console-card--upper-right{top:-46px;right:6px}
+  .console-card--lower-left{bottom:-46px;left:6px}
+}

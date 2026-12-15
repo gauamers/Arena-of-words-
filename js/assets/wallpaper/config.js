@@ -1,21 +1,24 @@
-/* Visual environment configuration */
+/* Lightweight visual environment configuration */
 (() => {
   "use strict";
   window.OOCWallpaper = window.OOCWallpaper || {};
   window.OOCWallpaper.config = Object.freeze({
-    targetFps: 40,
-    maxDpr: 1.5,
-    desktopStars: 76,
-    mobileStars: 38,
-    reducedStars: 0,
+    desktopFps: 28,
+    mobileFps: 20,
+    idleFps: 14,
+    mobileIdleFps: 10,
+    maxDpr: 1.25,
+    economyDpr: 0.88,
+    desktopStars: 44,
+    mobileStars: 22,
+    adaptiveStars: 10,
     firstConstellationDelay: 16000,
-    constellationIntervalMin: 30000,
-    constellationIntervalMax: 42000,
-    constellationDuration: 7200,
-    groupStagger: 1050,
-    maxConstellations: 3,
-    maxTrailParticles: 72,
-    glowScale: 1,
+    constellationIntervalMin: 34000,
+    constellationIntervalMax: 46000,
+    constellationDuration: 6800,
+    groupStagger: 1550,
+    maxConstellations: 2,
+    maxTrailParticles: 5,
     lowPowerWidth: 420
   });
 })();

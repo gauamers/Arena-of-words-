@@ -512,3 +512,28 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .console__topline{justify-content:flex-start}
 .console__card-clasp{top:-91px}
 .console__clasp-bridge{top:91px}
+
+/* Two quiet card accents, mounted outside the monitor display. */
+.console__card-placement{position:absolute;z-index:6;inset:0;overflow:visible;pointer-events:none}
+.console-card{
+  position:absolute;top:auto;left:auto;right:auto;bottom:auto;
+  width:clamp(43px,5.3vw,54px);padding:2px;
+  border-color:rgba(211,222,239,.48);border-radius:3px;
+  opacity:.66;filter:saturate(.68) brightness(.78);
+  box-shadow:0 8px 18px rgba(0,0,0,.38),0 0 10px rgba(180,198,226,.055),inset 0 1px rgba(255,255,255,.12);
+}
+.console-card::before{opacity:.48}
+.console-card .game-card__inner{padding:3px}
+.console-card .game-card__top,.console-card .game-card__bottom{font-size:.17rem;letter-spacing:.025em}
+.console-card .game-card__caption{font-size:.15rem;letter-spacing:0}
+.console-card .game-card__wording{gap:2px;padding-bottom:2px}
+.console-card .game-card__wording strong{font-size:.48rem}
+.console-card .symbol__core{font-size:1.08rem}
+.console-card .symbol__spark{font-size:.44rem}
+.console-card .symbol__orbit{border-color:rgba(218,227,241,.28)}
+.console-card--upper-right{top:-66px;right:12px;transform:rotate(7deg);animation:card-float-upper 8.5s ease-in-out infinite}
+.console-card--lower-left{left:12px;bottom:-66px;transform:rotate(-8deg);animation:card-float-lower 9.2s ease-in-out infinite}
+.console__frame{box-shadow:0 10px 27px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.17),inset 0 -1px rgba(0,0,0,.5)}
+@keyframes card-float-upper{0%,100%{transform:translateY(0) rotate(7deg)}50%{transform:translateY(-3px) rotate(5.5deg)}}
+@keyframes card-float-lower{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(3px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.console-card--upper-right,.console-card--lower-left{animation:none!important}}
