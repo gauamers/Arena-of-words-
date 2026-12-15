@@ -166,10 +166,10 @@
     .hero__copy { text-align: start; }
     .hero__eyebrow { justify-content: flex-start; margin-block-end: .5rem; font-size: clamp(.68rem, 1.5vw, .84rem); }
     .hero__title { font-size: clamp(3.75rem, 13vh, 6.5rem); }
-    .hero__subline { flex-direction: row; justify-content: flex-start; margin-block-start: .65rem; font-size: clamp(.88rem, 2.6vh, 1.1rem); }
+    .hero__subline { flex-direction: row; justify-content: flex-start; margin-block-start: .65rem; font-size: clamp(1rem, 2.6vh, 1.15rem); }
     .word-switch { min-height: 1.9rem; }
     .lobby-navigation { width: min(100%, 24rem); gap: .6rem; }
-    .lobby-button { min-height: 3rem; padding: .65rem .85rem; font-size: clamp(.78rem, 2.2vh, .98rem); }
+    .lobby-button { min-height: 3rem; padding: .65rem .85rem; font-size: clamp(.875rem, 2.2vh, 1rem); }
     .section-window { max-height: 92dvh; }
     .window__body { padding: clamp(1.2rem, 3vh, 2rem); }
   }
