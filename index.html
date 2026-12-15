@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="theme-color" content="#080b13">
 <meta name="description" content="Out of context — think beyond the obvious.">
 <meta name="color-scheme" content="dark">
 <title>Out of context</title>
@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="./css/responsive.css">
 <script src="./js/system/system.js" defer></script>
 <script src="./js/system/behavior.js" defer></script>
+<script src="./js/system/visualization.js" defer></script>
 <script src="./js/assets/wallpaper/config.js" defer></script>
 <script src="./js/assets/wallpaper/eligibility.js" defer></script>
 <script src="./js/assets/wallpaper/effects.js" defer></script>
@@ -18,35 +19,35 @@
 <script src="./js/system/lobby.js" defer></script>
 </head>
 <body>
-<div class="environment" aria-hidden="true">
+<div class="environment" aria-hidden="true" data-visual-priority="P3" data-visual-role="background">
 <div class="environment__light environment__light--one"></div>
 <div class="environment__light environment__light--two"></div>
-<div class="environment__grain"></div><div class="environment__grid"></div>
-<div class="environment__ring environment__ring--one"></div>
-<div class="environment__ring environment__ring--two"></div>
-<div class="environment__cross environment__cross--one"></div>
-<div class="environment__cross environment__cross--two"></div>
+<div class="environment__grain" data-visual-priority="P3"></div><div class="environment__grid" data-visual-priority="P3"></div>
+<div class="environment__ring environment__ring--one" data-visual-priority="P3"></div>
+<div class="environment__ring environment__ring--two" data-visual-priority="P3"></div>
+<div class="environment__cross environment__cross--one" data-visual-priority="P3"></div>
+<div class="environment__cross environment__cross--two" data-visual-priority="P3"></div>
 </div>
-<div class="ambient-field" id="ambient-field" aria-hidden="true"><canvas class="ambient-field__canvas" id="ambient-canvas"></canvas></div>
+<div class="ambient-field" id="ambient-field" aria-hidden="true" data-visual-priority="P3"><canvas class="ambient-field__canvas" id="ambient-canvas"></canvas></div>
 <div class="app" id="app">
-<main class="lobby" id="lobby-display">
+<main class="lobby" id="lobby-display" data-visual-priority="P0" data-visual-container="lobby">
 <section class="hero" aria-labelledby="lobby-title">
-<div class="hero__copy">
-<p class="hero__eyebrow"><span></span> THINK BEYOND THE OBVIOUS</p>
-<h1 class="hero__title" id="lobby-title">Out of<br><em>context.</em></h1>
-<div class="hero__subline"><span class="hero__subline-prefix">THINK IT.</span><span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span></div>
+<div class="hero__copy" data-visual-container="hero">
+<p class="hero__eyebrow" data-visual-priority="P2" data-visual-role="eyebrow"><span></span> THINK BEYOND THE OBVIOUS</p>
+<h1 class="hero__title" id="lobby-title" data-visual-priority="P0"><span class="hero__title-first">Out of</span> <em>context.</em></h1>
+<div class="hero__subline" data-visual-priority="P1" data-visual-role="hero-support"><span class="hero__subline-prefix">THINK IT.</span><span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span></div>
 </div>
 </section>
-<nav class="lobby-navigation" aria-label="Main navigation">
-<button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog"><span class="lobby-button__label">START A SESSION</span></button>
-<button class="lobby-button" type="button" data-navigation="achievements" aria-controls="section-window" aria-haspopup="dialog"><span class="lobby-button__label">VIEW ACHIEVEMENTS</span></button>
+<nav class="lobby-navigation" aria-label="Main navigation" data-visual-priority="P0" data-visual-role="navigation">
+<button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog" data-visual-priority="P0" data-visual-role="primary-action"><span class="lobby-button__label">START A SESSION</span></button>
+<button class="lobby-button lobby-button--secondary" type="button" data-navigation="achievements" aria-controls="section-window" aria-haspopup="dialog" data-visual-priority="P1" data-visual-role="secondary-action"><span class="lobby-button__label">VIEW ACHIEVEMENTS</span></button>
 </nav>
 </main>
 </div>
-<dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy">
+<dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy" data-visual-priority="P0" data-visual-role="dialog" data-visual-container="panel">
 <div class="window__frame">
 <div class="window__bar"><span class="window__bar-title">THE EXPERIENCE</span><button class="window__close" type="button" data-window-close aria-label="Close window">×</button></div>
-<div class="window__body"><span class="window__eyebrow" id="window-eyebrow">LOBBY</span><h2 id="window-title">Welcome.</h2><p id="window-copy">A new way to look at language.</p><div class="window__footer"><span>RETURN TO LOBBY</span><span>DISCOVER MORE</span></div></div>
+<div class="window__body"><span class="window__eyebrow" id="window-eyebrow">LOBBY</span><h2 id="window-title">Welcome.</h2><p id="window-copy">A new way to look at language.</p><div class="window__footer"><span class="window__footer-brand">OUTEXT</span><span class="window__footer-note">INTERFACE PREVIEW</span></div></div>
 </div>
 </dialog>
 </body>
