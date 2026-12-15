@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate lobby integrity
+    name: Validate adaptive layout architecture
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,5 +31,7 @@ jobs:
           node --check js/assets/wallpaper/eligibility.js
           node --check js/assets/wallpaper/effects.js
           node --check js/assets/wallpaper/system.js
-      - name: Run project integrity checks
+      - name: Run adaptive layout and project integrity checks
         run: node js/layout-check.js
+      - name: Check patch whitespace
+        run: git diff --check HEAD^ HEAD
