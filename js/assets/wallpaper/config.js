@@ -17,7 +17,10 @@
     constellationIntervalMax: 46000,
     constellationDuration: 6800,
     groupStagger: 1550,
-    maxConstellations: 2,
+    minComets: 3,
+    maxComets: 50,
+    cometAreaPerUnit: 42000,
+    cometStagger: 850,
     maxTrailParticles: 5,
     lowPowerWidth: 420
   });
