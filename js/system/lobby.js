@@ -1,7 +1,7 @@
 /* Lobby navigation and ADT panel transitions coordinated by the central director. */
 (() => {
 "use strict";
-const dialog=document.querySelector("#section-window"),frame=dialog?.querySelector(".window__frame"),title=document.querySelector("#window-title"),eyebrow=document.querySelector("#window-eyebrow"),copy=document.querySelector("#window-copy"),navigation=document.querySelector(".lobby-navigation"),closeButton=dialog?.querySelector("[data-window-close]"),word=document.querySelector("[data-rotating-word]"),central=window.OutOfContextAnimations;
+const dialog=document.querySelector("#section-window"),frame=dialog?.querySelector(".window__frame"),title=document.querySelector("#window-title"),eyebrow=document.querySelector("#window-eyebrow"),copy=document.querySelector("#window-copy"),navigation=document.querySelector(".lobby-navigation"),word=document.querySelector("[data-rotating-word]"),central=window.OutOfContextAnimations;
 if(!central){console.error("Animation central unavailable to lobby.");return;}
 const sections=Object.freeze({play:{eyebrow:"THE MAIN EXPERIENCE",title:"The arena is waiting.",copy:"The main experience will open here. Your first game experience is being prepared."},achievements:{eyebrow:"YOUR DISCOVERIES",title:"Every insight leaves a trace.",copy:"Achievements and personal milestones will be introduced in a later stage."}});
 const OPEN=460,CLOSE=460,reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,8 +17,7 @@ function closeRequest(){closeWindow();}
 function backdrop(e){if(e.target===dialog)closeWindow();}
 function cancel(e){e.preventDefault();closeWindow();}
 function closed(){dialog?.removeAttribute("aria-modal");restoreFocus();}
-function preventCloseDefault(e){e.preventDefault();}
-navigation?.addEventListener("click",activate);window.addEventListener("ooc:requestwindowclose",closeRequest);dialog?.addEventListener("click",backdrop);dialog?.addEventListener("cancel",cancel);dialog?.addEventListener("close",closed);closeButton?.addEventListener("click",preventCloseDefault);
+navigation?.addEventListener("click",activate);window.addEventListener("ooc:requestwindowclose",closeRequest);dialog?.addEventListener("click",backdrop);dialog?.addEventListener("cancel",cancel);dialog?.addEventListener("close",closed);
 const phrases=["BREAK IT DOWN","PICK IT UP","TURN IT AROUND","WORK IT OUT","TAKE IT IN"];let phraseIndex=0,timer=0,swapTimer=0,running=false;
 function shouldReduce(){return reduced.matches||window.OutOfContextPreferences?.get("motion")==="reduce";}
 function clearTimers(){clearTimeout(timer);clearTimeout(swapTimer);timer=0;swapTimer=0;}
@@ -28,6 +27,6 @@ function start(){if(disposed)return;running=true;if(shouldReduce()){clearTimers(
 function stop(){running=false;clearTimers();word?.classList.remove("is-changing");}
 function visibility(){if(document.hidden)stop();else start();}
 function preference(){if(shouldReduce())stop();else start();}
-function dispose(){disposed=true;stop();clearTimeout(transitionTimer);transitionLease?.release("page-disposed");transitionLease=null;central.stop("panel-open","page-disposed");central.stop("panel-close","page-disposed");document.removeEventListener("visibilitychange",visibility);window.removeEventListener("ooc:preferenceschange",preference);reduced.removeEventListener?.("change",preference);navigation?.removeEventListener("click",activate);window.removeEventListener("ooc:requestwindowclose",closeRequest);dialog?.removeEventListener("click",backdrop);dialog?.removeEventListener("cancel",cancel);dialog?.removeEventListener("close",closed);closeButton?.removeEventListener("click",preventCloseDefault);}
+function dispose(){disposed=true;stop();clearTimeout(transitionTimer);transitionLease?.release("page-disposed");transitionLease=null;central.stop("panel-open","page-disposed");central.stop("panel-close","page-disposed");document.removeEventListener("visibilitychange",visibility);window.removeEventListener("ooc:preferenceschange",preference);reduced.removeEventListener?.("change",preference);navigation?.removeEventListener("click",activate);window.removeEventListener("ooc:requestwindowclose",closeRequest);dialog?.removeEventListener("click",backdrop);dialog?.removeEventListener("cancel",cancel);dialog?.removeEventListener("close",closed);}
 document.addEventListener("visibilitychange",visibility);window.addEventListener("ooc:preferenceschange",preference);reduced.addEventListener?.("change",preference);window.addEventListener("pagehide",dispose,{once:true});start();
 })();
