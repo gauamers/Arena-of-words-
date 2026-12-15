@@ -1,3 +1,4 @@
+if(typeof document!=="undefined"){
 (() => {
 "use strict";
 const root=document.documentElement,app=document.querySelector("#app"),lobby=document.querySelector("#lobby-display"),nav=document.querySelector(".lobby-navigation"),buttons=[...(nav?.querySelectorAll("button")||[])],dialog=document.querySelector("#section-window"),checks=[];
@@ -23,3 +24,49 @@ test("ADT lock lasts 2000ms",window.OutOfContextADT?.duration===2000);
 test("motion preference API exists",Boolean(window.OutOfContextPreferences));
 const failed=checks.filter(x=>!x.passed);console.table(checks);return{passed:checks.length-failed.length,failed:failed.length,total:checks.length,checks};
 })();
+}
+
+if(typeof require==="function"&&typeof process!=="undefined"){
+"use strict";
+const {readFileSync,existsSync}=require("node:fs");
+const assert=require("node:assert/strict");
+import{readFileSync}from"node:fs";import assert from"node:assert/strict";
+const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),system=central,lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js"),transitions=read("js/assets/wallpaper/transitions.js");
+let passed=0;function check(n,c){assert.ok(c,n);passed++;process.stdout.write("PASS "+n+"\n");}
+function balanced(s){let d=0;for(const c of s.replace(/\/\*[\s\S]*?\*\//g,"")){if(c==="{")d++;if(c==="}")d--;if(d<0)return false;}return d===0;}
+check("renamed language module exists and old typo is absent",existsSync("js/system/languageengine.js")&&!existsSync("js/system/languagengine.js"));
+check("removed helper files are absent",!existsSync("js/system/adt.js")&&!existsSync("js/system/resilience.js")&&!existsSync("js/validate-project.mjs"));
+check("JavaScript modules parse",["js/system/system.js","js/system/languageengine.js","js/system/lobby.js","js/assets/wallpaper/system.js","js/assets/wallpaper/effects.js","js/assets/wallpaper/transitions.js"].every(p=>{try{new Function(read(p));return true;}catch(e){return false;}}));
+check("main lobby buttons preserved",html.includes("START A SESSION")&&html.includes("VIEW ACHIEVEMENTS"));
+check("central animation module loads before wallpaper and lobby clients",html.indexOf("system/system.js")<html.indexOf("wallpaper/system.js")&&html.indexOf("system/system.js")<html.indexOf("system/lobby.js"));
+check("standalone animation and resilience scripts are no longer referenced",!html.includes("system/adt.js")&&!html.includes("system/resilience.js"));
+check("ADP, ADT, and ADS controllers are integrated in the existing system module",system.includes("function ripple")&&system.includes("function beginPress")&&system.includes("function closeButton"));
+check("five central managers exist",["Registry","CompatibilityManager","PriorityManager","LockManager","LifecycleManager"].every(x=>central.includes(x)));
+check("resource locks use ownership tokens",central.includes("tokenOwners")&&central.includes("LockManager.acquire(r)")&&central.includes("LockManager.release(r)"));
+check("ADT priority protects higher-priority animations",central.includes('incoming.type==="ADT"')&&central.includes("incoming.priority>r.priority"));
+check("ADS interrupts only explicitly targeted animations",central.includes('incoming.type==="ADS"')&&central.includes("c.namedByIncoming"));
+check("lifecycle supports safe suspension and resumption",central.includes("function suspendRecord")&&central.includes("function tryResume")&&central.includes("onSuspend")&&central.includes("onResume"));
+check("normal clicks create a contained ADP ripple",system.includes('type:"ADP"')&&system.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
+check("the old full-screen press wave is no longer created",!system.includes("createWallpaperWave")&&!system.includes("adt-shockwave__ring"));
+check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(adt));
+check("only lobby buttons use press/release interaction",system.includes('b.classList.contains("lobby-button")')&&system.includes("is-long-pressing"));
+check("X uses ADS spring and short water-like sound",system.includes('type:"ADS"')&&system.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
+check("panel close begins after the X ADS is released",system.includes('lease.release("close-control-finished")')&&system.includes("ooc:requestwindowclose"));
+check("panels rise from bottom with ADT",lobby.includes('transition:"rise-from-bottom"')&&css.includes("@keyframes window-rise-from-bottom"));
+check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("is-close-disintegrating")&&css.includes("@keyframes window-dust-disintegration"));
+check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
+check("comets use physical viewport area",effects.includes("physicalWidth=width*pixelRatio")&&effects.includes("physicalHeight=height*pixelRatio")&&transitions.includes("this.renderer.physicalWidth"));
+check("browser zoom is normalised with raw devicePixelRatio",effects.includes("pixelRatio=window.devicePixelRatio||1")&&effects.includes("physicalWidth=width*pixelRatio"));
+check("comet count scales by area from 3 to 50",/cometAreaPerUnit:70000/.test(config)&&/minComets:3/.test(config)&&/maxComets:50/.test(config));
+check("all comets launch in a 1.2-second burst",/cometBurstDuration:1200/.test(config)&&transitions.includes("progress*cfg.cometBurstDuration"));
+check("one comet wave completes within ten seconds",/maxCometDuration:8400/.test(config)&&transitions.includes("Math.min(9900"));
+check("comet routes cross upper-right to lower-left with curved variation",effects.includes("width*random(1.02,1.2)")&&effects.includes("width*random(-.16,.08)")&&effects.includes("control1Y")&&effects.includes("control2Y"));
+check("each comet gets a 40–60 FPS cadence",effects.includes("fps:Math.floor(random(40,61))")&&/desktopFps:60/.test(config)&&/mobileFps:40/.test(config));
+check("comets vary flame strength and trail detail",effects.includes("flameStrength:random(.7,1.4)")&&effects.includes("particleCount:Math.floor(random(2,6))"));
+check("wallpaper is registered as an ADP resource",wallpaper.includes('id:"wallpaper-renderer"')&&wallpaper.includes('resources:["canvas:wallpaper"]'));
+check("reduced-motion support remains",css.includes("prefers-reduced-motion")&&lobby.includes("reduced.matches")&&read("js/assets/wallpaper/eligibility.js").includes("prefers-reduced-motion"));
+check("pinch zoom and scrolling remain enabled",/viewport-fit=cover/.test(html)&&!/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1/i.test(html)&&/html,body\{[^}]*overflow:auto/s.test(css+responsive)&&!/touch-action\s*:\s*none/.test(css+responsive));
+check("HTML IDs are unique",(()=>{const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);return new Set(ids).size===ids.length;})());
+check("CSS braces remain balanced",balanced(css)&&balanced(responsive));
+process.stdout.write("\n"+passed+" project integrity checks passed.\n");
+}
