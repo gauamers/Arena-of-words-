@@ -333,4 +333,68 @@
   @media (prefers-reduced-motion: reduce) {
     .environment__grain, .environment__grid { animation: none !important; }
   }
+
+  /* Alternate modal surfaces are chosen by the Visualization Core profile. */
+  html[data-visual-profile="touch-desktop-portrait"] .section-window {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: min(88dvh, 50rem);
+    margin: auto 0 0;
+    border-radius: 1.35rem 1.35rem 0 0;
+    border-bottom: 0;
+    transform-origin: bottom center;
+  }
+  html[data-visual-profile="touch-desktop-portrait"] .window__frame {
+    max-height: min(88dvh, 50rem);
+  }
+  html[data-visual-profile="touch-landscape"] .section-window {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: min(78vw, 30rem);
+    max-height: 100dvh;
+    margin: auto 0;
+    border-radius: 1.1rem 0 0 1.1rem;
+    transform-origin: right center;
+  }
+  html[data-visual-profile="touch-landscape"] .window__frame { max-height: 100dvh; }
+  html[data-visual-profile="touch-square"] .section-window {
+    width: min(88vw, 52rem);
+    max-height: 86dvh;
+    margin: auto;
+    border-radius: 1.1rem;
+    transform-origin: center;
+  }
+  @media (max-width: 599px) {
+    .section-window.is-opening { animation: window-sheet-enter 420ms cubic-bezier(.18, .78, .22, 1) both; }
+    .section-window.is-closing { animation: window-sheet-exit 360ms cubic-bezier(.45, 0, .85, .35) both; }
+  }
+  html[data-visual-profile="touch-desktop-portrait"] .section-window.is-opening {
+    animation: window-sheet-enter 420ms cubic-bezier(.18, .78, .22, 1) both;
+  }
+  html[data-visual-profile="touch-desktop-portrait"] .section-window.is-closing {
+    animation: window-sheet-exit 360ms cubic-bezier(.45, 0, .85, .35) both;
+  }
+  html[data-visual-profile="touch-landscape"] .section-window.is-opening {
+    animation: window-side-enter 420ms cubic-bezier(.18, .78, .22, 1) both;
+  }
+  html[data-visual-profile="touch-landscape"] .section-window.is-closing {
+    animation: window-side-exit 360ms cubic-bezier(.45, 0, .85, .35) both;
+  }
+  @keyframes window-sheet-enter {
+    from { opacity: 0; transform: translate3d(0, 42px, 0) scale(.99); filter: blur(5px); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  }
+  @keyframes window-sheet-exit {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    to { opacity: 0; transform: translate3d(0, 36px, 0) scale(.99); filter: blur(4px); }
+  }
+  @keyframes window-side-enter {
+    from { opacity: 0; transform: translate3d(34px, 0, 0) scale(.99); filter: blur(5px); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  }
+  @keyframes window-side-exit {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    to { opacity: 0; transform: translate3d(30px, 0, 0) scale(.99); filter: blur(4px); }
+  }
+
 }
