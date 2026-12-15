@@ -52,7 +52,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .section-window.is-closing::backdrop{animation:window-backdrop-exit 460ms ease-in both}
 @keyframes button-contained-ripple{0%{opacity:.82;transform:translate(-50%,-50%) scale(.08)}72%{opacity:.5;transform:translate(-50%,-50%) scale(var(--wave-scale))}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--wave-scale))}}
 @keyframes window-soft-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.985);filter:blur(2px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-@keyframes window-soft-exit{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(0,-7px,0) scale(.99)}}
+@keyframes window-soft-exit{0%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:0;transform:translate3d(0,-7px,0) scale(.99)}}
 @keyframes window-backdrop-enter{from{opacity:0}to{opacity:1}}
 @keyframes window-backdrop-exit{from{opacity:1}to{opacity:0}}
 @keyframes lobby-button-release{0%{transform:scale(.975)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
