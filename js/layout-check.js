@@ -47,10 +47,10 @@ check("ADS interrupts only explicitly targeted animations",central.includes('inc
 check("lifecycle supports safe suspension and resumption",central.includes("function suspendRecord")&&central.includes("function tryResume")&&central.includes("onSuspend")&&central.includes("onResume"));
 check("normal clicks create a contained ADP ripple",behavior.includes('type:"ADP"')&&behavior.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
 check("the old full-screen press wave is no longer created",!behavior.includes("createWallpaperWave")&&!css.includes("adt-shockwave__ring"));
-check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(adt));
-check("only lobby buttons use press/release interaction",behavior.includes('b.classList.contains("lobby-button")')&&system.includes("is-long-pressing"));
-check("X uses ADS spring and short water-like sound",behavior.includes('type:"ADS"')&&system.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
-check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-finished")')&&system.includes("ooc:requestwindowclose"));
+check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(behavior));
+check("only lobby buttons use press/release interaction",behavior.includes('b.classList.contains("lobby-button")')&&behavior.includes("is-long-pressing"));
+check("X uses ADS spring and short water-like sound",behavior.includes('type:"ADS"')&&behavior.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
+check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-finished")')&&behavior.includes("ooc:requestwindowclose"));
 check("panels rise from bottom with ADT",lobby.includes('transition:"rise-from-bottom"')&&css.includes("@keyframes window-rise-from-bottom"));
 check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("is-close-disintegrating")&&css.includes("@keyframes window-dust-disintegration"));
 check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
