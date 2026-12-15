@@ -30,27 +30,27 @@ if(typeof require==="function"&&typeof process!=="undefined"){
 "use strict";
 const {readFileSync,existsSync}=require("node:fs");
 const assert=require("node:assert/strict");
-const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),system=central,lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js"),transitions=read("js/assets/wallpaper/transitions.js");
+const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),system=central,behavior=read("js/system/behavior.js"),lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js"),transitions=read("js/assets/wallpaper/transitions.js");
 let passed=0;function check(n,c){assert.ok(c,n);passed++;process.stdout.write("PASS "+n+"\n");}
 function balanced(s){let d=0;for(const c of s.replace(/\/\*[\s\S]*?\*\//g,"")){if(c==="{")d++;if(c==="}")d--;if(d<0)return false;}return d===0;}
 check("renamed language module exists and old typo is absent",existsSync("js/system/languageengine.js")&&!existsSync("js/system/languagengine.js"));
 check("removed helper files are absent",!existsSync("js/system/adt.js")&&!existsSync("js/system/resilience.js")&&!existsSync("js/validate-project.mjs"));
-check("JavaScript modules parse",["js/system/system.js","js/system/languageengine.js","js/system/lobby.js","js/assets/wallpaper/system.js","js/assets/wallpaper/effects.js","js/assets/wallpaper/transitions.js"].every(p=>{try{new Function(read(p));return true;}catch(e){return false;}}));
+check("JavaScript modules parse",["js/system/system.js","js/system/behavior.js","js/system/languageengine.js","js/system/lobby.js","js/assets/wallpaper/system.js","js/assets/wallpaper/effects.js","js/assets/wallpaper/transitions.js"].every(p=>{try{new Function(read(p));return true;}catch(e){return false;}}));
 check("main lobby buttons preserved",html.includes("START A SESSION")&&html.includes("VIEW ACHIEVEMENTS"));
-check("central animation module loads before wallpaper and lobby clients",html.indexOf("system/system.js")<html.indexOf("wallpaper/system.js")&&html.indexOf("system/system.js")<html.indexOf("system/lobby.js"));
+check("central and behavior modules load before visual clients",html.indexOf("system/system.js")<html.indexOf("system/behavior.js")&&html.indexOf("system/behavior.js")<html.indexOf("wallpaper/system.js")&&html.indexOf("system/behavior.js")<html.indexOf("system/lobby.js"));
 check("standalone animation and resilience scripts are no longer referenced",!html.includes("system/adt.js")&&!html.includes("system/resilience.js"));
-check("ADP, ADT, and ADS controllers are integrated in the existing system module",system.includes("function ripple")&&system.includes("function beginPress")&&system.includes("function closeButton"));
+check("button behavior and motion preferences live in the existing behavior module",behavior.includes("function ripple")&&behavior.includes("function beginPress")&&behavior.includes("function closeButton")&&behavior.includes("OutOfContextPreferences"));
 check("five central managers exist",["Registry","CompatibilityManager","PriorityManager","LockManager","LifecycleManager"].every(x=>central.includes(x)));
 check("resource locks use ownership tokens",central.includes("tokenOwners")&&central.includes("LockManager.acquire(r)")&&central.includes("LockManager.release(r)"));
 check("ADT priority protects higher-priority animations",central.includes('incoming.type==="ADT"')&&central.includes("incoming.priority>r.priority"));
 check("ADS interrupts only explicitly targeted animations",central.includes('incoming.type==="ADS"')&&central.includes("c.namedByIncoming"));
 check("lifecycle supports safe suspension and resumption",central.includes("function suspendRecord")&&central.includes("function tryResume")&&central.includes("onSuspend")&&central.includes("onResume"));
-check("normal clicks create a contained ADP ripple",system.includes('type:"ADP"')&&system.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
-check("the old full-screen press wave is no longer created",!system.includes("createWallpaperWave")&&!system.includes("adt-shockwave__ring"));
+check("normal clicks create a contained ADP ripple",behavior.includes('type:"ADP"')&&system.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
+check("the old full-screen press wave is no longer created",!behavior.includes("createWallpaperWave")&&!system.includes("adt-shockwave__ring"));
 check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(adt));
-check("only lobby buttons use press/release interaction",system.includes('b.classList.contains("lobby-button")')&&system.includes("is-long-pressing"));
-check("X uses ADS spring and short water-like sound",system.includes('type:"ADS"')&&system.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
-check("panel close begins after the X ADS is released",system.includes('lease.release("close-control-finished")')&&system.includes("ooc:requestwindowclose"));
+check("only lobby buttons use press/release interaction",behavior.includes('b.classList.contains("lobby-button")')&&system.includes("is-long-pressing"));
+check("X uses ADS spring and short water-like sound",behavior.includes('type:"ADS"')&&system.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
+check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-finished")')&&system.includes("ooc:requestwindowclose"));
 check("panels rise from bottom with ADT",lobby.includes('transition:"rise-from-bottom"')&&css.includes("@keyframes window-rise-from-bottom"));
 check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("is-close-disintegrating")&&css.includes("@keyframes window-dust-disintegration"));
 check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
