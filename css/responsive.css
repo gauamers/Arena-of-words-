@@ -235,7 +235,7 @@
     .hero__copy { width: min(100%, 54rem); text-align: center; }
     .hero__eyebrow { justify-content: center; margin-block-end: .35rem; font-size: clamp(.65rem, 1.5vw, .8rem); }
     .hero__title { font-size: clamp(3.2rem, 10vh, 5.2rem); line-height: .82; }
-    .hero__subline { flex-direction: row; justify-content: center; gap: .5rem; margin-block-start: .45rem; font-size: clamp(.9rem, 2.4vh, 1.05rem); }
+    .hero__subline { flex-direction: row; justify-content: center; gap: .5rem; margin-block-start: .45rem; font-size: clamp(1rem, 2.4vh, 1.05rem); }
     .word-switch { width: auto; min-width: min(14rem, 55%); min-height: 1.6rem; }
     .lobby-navigation {
       display: grid;
@@ -243,7 +243,7 @@
       width: min(100%, 38rem);
       gap: .65rem;
     }
-    .lobby-button { min-height: 2.75rem; padding: .55rem .7rem; font-size: clamp(.82rem, 1.8vw, .98rem); }
+    .lobby-button { min-height: 2.75rem; padding: .55rem .7rem; font-size: clamp(.875rem, 1.8vw, .98rem); }
     .section-window { max-height: 90dvh; }
   }
 
