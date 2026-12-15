@@ -52,7 +52,7 @@ const snapshotExpression=[
 " const labels=[...document.querySelectorAll('.lobby-button__label')]; const buttons=[...document.querySelectorAll('.lobby-button')];",
 " return {width:innerWidth,height:innerHeight,scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),",
 " navDisplay:navStyle.display,navDirection:navStyle.flexDirection,navColumns:navStyle.gridTemplateColumns,areas:getComputedStyle(document.querySelector('.lobby')).gridTemplateAreas,pointer:matchMedia('(pointer: coarse)').matches?'coarse':'fine',profile:document.documentElement.dataset.visualProfile,navDecision:nav.dataset.visualDecision,dialogDecision:document.querySelector('#section-window').dataset.visualDecision,",
-" hero:rect('.hero'),nav:rect('.lobby-navigation'),title:rect('.hero__title'),subtitle:rect('.hero__subline'),",
+" hero:rect('.hero'),nav:rect('.lobby-navigation'),title:rect('.hero__title'),titleScrollWidth:document.querySelector('.hero__title').scrollWidth,titleClientWidth:document.querySelector('.hero__title').clientWidth,subtitle:rect('.hero__subline'),",
 " buttons:buttons.map(b=>{const r=b.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};}),",
 " labelFits:labels.every((el,i)=>el.scrollWidth<=buttons[i].clientWidth+1),",
 " labelFont:labels.length?parseFloat(getComputedStyle(labels[0]).fontSize):0,subtitleFont:parseFloat(getComputedStyle(document.querySelector('.hero__subline')).fontSize)};",
@@ -83,6 +83,7 @@ async function inspect(label,width,height,mobile,expected,touch=false){
   assert.ok(snap.buttons.length===2&&snap.buttons.every(b=>b.width>0&&b.height>=44),label+": navigation targets are missing or too small");
   assert.ok(snap.buttons.every(b=>b.left>=-1&&b.right<=snap.width+1),label+": button extends beyond viewport");
   assert.ok(snap.labelFits,label+": button label overflows its control");
+  assert.ok(snap.titleScrollWidth<=snap.titleClientWidth+1,label+": title text overflows its available title container");
   assert.ok(snap.subtitleFont>=16,label+": subtitle is below 16 CSS pixels");
   assert.ok(snap.labelFont>=14,label+": button label is below 14 CSS pixels");
   assert.ok(snap.title.bottom<=snap.subtitle.top+2,label+": subtitle overlaps title");
