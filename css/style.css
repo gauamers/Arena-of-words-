@@ -66,3 +66,27 @@ button.is-releasing.lobby-button{animation:lobby-button-release 240ms cubic-bezi
 @keyframes window-dust-disintegration{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}28%{opacity:.92;filter:blur(1px)}100%{opacity:0;transform:translate3d(0,-8px,0) scale(.965);filter:blur(13px)}}
 @keyframes window-dust-particle{0%{opacity:0;transform:translate3d(0,0,0) scale(.7)}20%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dust-dx),var(--dust-dy),0) scale(.15)}}
 @media(prefers-reduced-motion:reduce){.button-wave{animation-duration:180ms!important}.window__close.is-close-activating,.section-window.is-opening .window__frame,.section-window.is-disintegrating .window__frame,.window-dust{animation-duration:160ms!important}.lobby-button.is-long-pressing{animation:none!important}}
+
+
+/* Button feedback is local to each button. */
+.lobby-button.is-pressing{animation:none;transform:scale(.975);filter:brightness(.94)}
+.lobby-button.is-long-pressing{animation:lobby-long-hold-shiver 150ms linear infinite}
+.lobby-button.is-releasing{animation:lobby-button-release 240ms cubic-bezier(.2,.8,.25,1) both}
+.button-wave{position:absolute;z-index:2;left:var(--wave-x);top:var(--wave-y);width:18px;height:18px;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,.055) 48%,transparent 72%);box-shadow:0 0 9px rgba(235,244,255,.25);opacity:.82;pointer-events:none;transform:translate(-50%,-50%) scale(.08);animation:button-contained-ripple 560ms cubic-bezier(.12,.72,.15,1) forwards;will-change:transform,opacity}
+.button-wave::before,.button-wave::after{position:absolute;inset:-5px;border:1px solid rgba(240,246,255,.36);border-radius:50%;content:"";pointer-events:none}
+.button-wave::after{inset:-10px;border-color:rgba(230,240,255,.14);box-shadow:none}
+.window__close.is-close-activating{animation:close-button-spring 230ms cubic-bezier(.2,.85,.25,1) both;transform-origin:center}
+.window__close.is-close-disintegrating{animation:close-button-disintegration 420ms cubic-bezier(.2,.55,.35,1) both;pointer-events:none}
+.section-window.is-opening .window__frame{animation:window-rise-from-bottom 560ms cubic-bezier(.18,.78,.2,1) both;will-change:transform,opacity}
+.section-window.is-disintegrating .window__frame{animation:window-dust-disintegration 680ms cubic-bezier(.35,.02,.75,.35) both;transform-origin:center}
+.window-dust{position:absolute;z-index:5;top:var(--dust-y);left:var(--dust-x);width:var(--dust-size);height:var(--dust-size);border-radius:1px;background:rgba(220,229,242,.82);box-shadow:0 0 8px rgba(225,236,255,.28);pointer-events:none;animation:window-dust-particle 620ms cubic-bezier(.2,.55,.35,1) var(--dust-delay) both}
+@keyframes button-contained-ripple{0%{opacity:.82;transform:translate(-50%,-50%) scale(.08)}72%{opacity:.5;transform:translate(-50%,-50%) scale(var(--wave-scale))}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--wave-scale))}}
+@keyframes close-button-spring{0%{transform:scale(1)}36%{transform:scale(.76)}68%{transform:scale(1.09)}86%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes close-button-disintegration{0%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(8px);transform:scale(.7) rotate(-8deg)}}
+@keyframes lobby-button-release{0%{transform:scale(.975)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes lobby-long-hold-shiver{0%,100%{transform:translateX(0) scale(.975)}25%{transform:translateX(-1px) scale(.975)}75%{transform:translateX(1px) scale(.975)}}
+@keyframes window-rise-from-bottom{0%{opacity:0;transform:translate3d(0,42px,0) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes window-dust-disintegration{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}28%{opacity:.92;filter:blur(1px)}100%{opacity:0;transform:translate3d(0,-8px,0) scale(.965);filter:blur(13px)}}
+@keyframes window-dust-particle{0%{opacity:0;transform:translate3d(0,0,0) scale(.7)}20%{opacity:.9}100%{opacity:0;transform:translate3d(var(--dust-dx),var(--dust-dy),0) scale(.15)}}
+@media(prefers-reduced-motion:reduce){.environment__light,.environment__ring{animation:none!important}.button-wave{animation-duration:180ms!important}.window__close.is-close-activating,.window__close.is-close-disintegrating,.section-window.is-opening .window__frame,.section-window.is-disintegrating .window__frame,.window-dust{animation-duration:160ms!important}.lobby-button.is-long-pressing{animation:none!important}}
+/* Legacy global-wave selectors remain inert: the controller no longer creates them. */

@@ -1,27 +1,12 @@
-/* Lightweight visual environment configuration */
+/* Viewport-adaptive comet budget and a short, overlapping burst. */
 (() => {
-  "use strict";
-  window.OOCWallpaper = window.OOCWallpaper || {};
-  window.OOCWallpaper.config = Object.freeze({
-    desktopFps: 28,
-    mobileFps: 20,
-    idleFps: 14,
-    mobileIdleFps: 10,
-    maxDpr: 1.25,
-    economyDpr: 0.88,
-    desktopStars: 112,
-    mobileStars: 72,
-    adaptiveStars: 30,
-    firstConstellationDelay: 16000,
-    constellationIntervalMin: 9000,
-    constellationIntervalMax: 14000,
-    constellationDuration: 6800,
-    groupStagger: 1550,
-    minComets: 3,
-    maxComets: 50,
-    cometAreaPerUnit: 42000,
-    cometStagger: 850,
-    maxTrailParticles: 5,
-    lowPowerWidth: 420
-  });
+"use strict";
+window.OOCWallpaper=window.OOCWallpaper||{};
+window.OOCWallpaper.config=Object.freeze({
+desktopFps:60,mobileFps:40,idleFps:18,mobileIdleFps:14,
+maxDpr:1.25,economyDpr:.88,desktopStars:112,mobileStars:72,adaptiveStars:30,
+firstConstellationDelay:16000,constellationIntervalMin:9000,constellationIntervalMax:14000,
+minComets:3,maxComets:50,cometAreaPerUnit:70000,cometBurstDuration:1200,
+minCometDuration:2600,maxCometDuration:8400,maxTrailParticles:5,lowPowerWidth:420
+});
 })();

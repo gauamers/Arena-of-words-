@@ -1,246 +1,36 @@
-/* Lobby navigation, modal ADT transitions and rotating subtitle. */
+/* Lobby navigation and ADT panel transitions coordinated by the central director. */
 (() => {
-  "use strict";
-  const dialog = document.querySelector("#section-window");
-  const frame = dialog?.querySelector(".window__frame");
-  const title = document.querySelector("#window-title");
-  const eyebrow = document.querySelector("#window-eyebrow");
-  const copy = document.querySelector("#window-copy");
-  const navigation = document.querySelector(".lobby-navigation");
-  const closeButton = dialog?.querySelector("[data-window-close]");
-  const rotatingWord = document.querySelector("[data-rotating-word]");
-  const central = window.OutOfContextAnimations;
-  if (!central) {
-    console.error("Out of context: animation central is unavailable to the lobby.");
-    return;
-  }
-
-  const sections = Object.freeze({
-    play: { eyebrow: "THE MAIN EXPERIENCE", title: "The arena is waiting.", copy: "The main experience will open here. Your first game experience is being prepared." },
-    achievements: { eyebrow: "YOUR DISCOVERIES", title: "Every insight leaves a trace.", copy: "Achievements and personal milestones will be introduced in a later stage." }
-  });
-  const OPEN_DURATION = 560;
-  const CLOSE_DURATION = 720;
-  let lastTrigger = null;
-  let opening = false;
-  let closing = false;
-  let disposed = false;
-  let transitionTimer = 0;
-  let transitionLease = null;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function restoreFocus() {
-    if (lastTrigger?.isConnected && !lastTrigger.disabled) lastTrigger.focus({ preventScroll: true });
-    lastTrigger = null;
-  }
-
-  function clearDust() {
-    dialog?.querySelectorAll(".window-dust").forEach((particle) => particle.remove());
-  }
-
-  function createDust() {
-    if (!dialog || reduced.matches) return;
-    clearDust();
-    const count = 34;
-    for (let index = 0; index < count; index += 1) {
-      const particle = document.createElement("span");
-      particle.className = "window-dust";
-      particle.setAttribute("aria-hidden", "true");
-      particle.style.setProperty("--dust-x", (Math.random() * 100).toFixed(2) + "%");
-      particle.style.setProperty("--dust-y", (Math.random() * 100).toFixed(2) + "%");
-      particle.style.setProperty("--dust-dx", ((Math.random() - 0.5) * 170).toFixed(1) + "px");
-      particle.style.setProperty("--dust-dy", ((Math.random() - 0.65) * 150).toFixed(1) + "px");
-      particle.style.setProperty("--dust-delay", (Math.random() * 170).toFixed(0) + "ms");
-      particle.style.setProperty("--dust-size", (2 + Math.random() * 4).toFixed(1) + "px");
-      dialog.append(particle);
-    }
-  }
-
-  function finishTransition() {
-    window.clearTimeout(transitionTimer);
-    transitionTimer = 0;
-    transitionLease?.release("transition-finished");
-    transitionLease = null;
-  }
-
-  function openSection(id, trigger) {
-    const section = sections[id];
-    if (!section || !dialog || !title || !eyebrow || !copy || opening || closing || dialog.open) return;
-    const lease = central.requestNow({
-      id: "panel-open",
-      type: "ADT",
-      resources: ["panel:section-window", "panel:transition"],
-      conflictsWith: ["window-close-button", "panel-close"],
-      priority: 100,
-      metadata: { transition: "rise-from-bottom" }
-    });
-    if (!lease) return;
-
-    opening = true;
-    transitionLease = lease;
-    lastTrigger = trigger || null;
-    clearDust();
-    dialog.classList.remove("is-disintegrating", "is-opening");
-    eyebrow.textContent = section.eyebrow;
-    title.textContent = section.title;
-    copy.textContent = section.copy;
-    dialog.returnValue = id;
-    try {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else {
-        dialog.setAttribute("open", "");
-        dialog.setAttribute("aria-modal", "true");
-      }
-      void frame?.offsetWidth;
-      dialog.classList.add("is-opening");
-      transitionTimer = window.setTimeout(() => {
-        dialog.classList.remove("is-opening");
-        opening = false;
-        finishTransition();
-      }, OPEN_DURATION);
-    } catch (error) {
-      console.error("Out of context: could not open the section window.", error);
-      dialog.removeAttribute("open");
-      opening = false;
-      finishTransition();
-      restoreFocus();
-    }
-  }
-
-  function closeWindow() {
-    if (!dialog?.open || closing || opening) return;
-    const lease = central.requestNow({
-      id: "panel-close",
-      type: "ADT",
-      resources: ["panel:section-window", "panel:transition"],
-      conflictsWith: ["window-close-button", "panel-open"],
-      priority: 100,
-      metadata: { transition: "dust-disintegration" }
-    });
-    if (!lease) return;
-
-    closing = true;
-    transitionLease = lease;
-    dialog.classList.remove("is-opening");
-    createDust();
-    dialog.classList.add("is-disintegrating");
-    transitionTimer = window.setTimeout(() => {
-      try {
-        if (typeof dialog.close === "function" && dialog.open) dialog.close();
-        else {
-          dialog.removeAttribute("open");
-          dialog.removeAttribute("aria-modal");
-          restoreFocus();
-        }
-      } catch (error) {
-        console.error("Out of context: could not close the section window.", error);
-        dialog.removeAttribute("open");
-        restoreFocus();
-      }
-      dialog.classList.remove("is-disintegrating");
-      clearDust();
-      closing = false;
-      finishTransition();
-    }, CLOSE_DURATION);
-  }
-
-  function activate(event) {
-    const button = event.target instanceof Element ? event.target.closest("[data-navigation]") : null;
-    if (!button || !navigation?.contains(button)) return;
-    openSection(button.dataset.navigation, button);
-  }
-
-  function onWindowCloseRequest() { closeWindow(); }
-  function onDialogClick(event) { if (event.target === dialog) closeWindow(); }
-  function onDialogCancel(event) { event.preventDefault(); closeWindow(); }
-  function onClose() {
-    dialog?.removeAttribute("aria-modal");
-    restoreFocus();
-  }
-
-  navigation?.addEventListener("click", activate);
-  window.addEventListener("ooc:requestwindowclose", onWindowCloseRequest);
-  closeButton?.addEventListener("click", (event) => event.preventDefault());
-  dialog?.addEventListener("click", onDialogClick);
-  dialog?.addEventListener("cancel", onDialogCancel);
-  dialog?.addEventListener("close", onClose);
-
-  const phrases = ["BREAK IT DOWN", "PICK IT UP", "TURN IT AROUND", "WORK IT OUT", "TAKE IT IN"];
-  let phraseIndex = 0;
-  let timer = 0;
-  let swapTimer = 0;
-  let running = false;
-
-  function shouldReduceMotion() {
-    return reduced.matches || window.OutOfContextPreferences?.get("motion") === "reduce";
-  }
-  function clearTimers() {
-    window.clearTimeout(timer);
-    window.clearTimeout(swapTimer);
-    timer = 0;
-    swapTimer = 0;
-  }
-  function schedule() {
-    clearTimers();
-    if (!running || disposed || document.hidden || shouldReduceMotion()) return;
-    timer = window.setTimeout(changePhrase, 3200);
-  }
-  function changePhrase() {
-    if (!running || disposed || document.hidden || shouldReduceMotion()) return;
-    rotatingWord?.classList.add("is-changing");
-    swapTimer = window.setTimeout(() => {
-      if (!running || disposed || !rotatingWord) return;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      rotatingWord.textContent = phrases[phraseIndex];
-      rotatingWord.classList.remove("is-changing");
-      schedule();
-    }, 180);
-  }
-  function start() {
-    if (disposed) return;
-    running = true;
-    if (shouldReduceMotion()) {
-      clearTimers();
-      rotatingWord?.classList.remove("is-changing");
-      return;
-    }
-    schedule();
-  }
-  function stop() {
-    running = false;
-    clearTimers();
-    rotatingWord?.classList.remove("is-changing");
-  }
-  function onVisibilityChange() {
-    if (document.hidden) stop();
-    else start();
-  }
-  function onPreferenceChange() {
-    if (shouldReduceMotion()) stop();
-    else start();
-  }
-  function dispose() {
-    disposed = true;
-    stop();
-    window.clearTimeout(transitionTimer);
-    transitionLease?.release("page-disposed");
-    transitionLease = null;
-    central.stop("panel-open", "page-disposed");
-    central.stop("panel-close", "page-disposed");
-    clearDust();
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    window.removeEventListener("ooc:preferenceschange", onPreferenceChange);
-    reduced.removeEventListener?.("change", onPreferenceChange);
-    navigation?.removeEventListener("click", activate);
-    window.removeEventListener("ooc:requestwindowclose", onWindowCloseRequest);
-    dialog?.removeEventListener("click", onDialogClick);
-    dialog?.removeEventListener("cancel", onDialogCancel);
-    dialog?.removeEventListener("close", onClose);
-  }
-
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("ooc:preferenceschange", onPreferenceChange);
-  reduced.addEventListener?.("change", onPreferenceChange);
-  window.addEventListener("pagehide", dispose, { once: true });
-  start();
+"use strict";
+const dialog=document.querySelector("#section-window"),frame=dialog?.querySelector(".window__frame"),title=document.querySelector("#window-title"),eyebrow=document.querySelector("#window-eyebrow"),copy=document.querySelector("#window-copy"),navigation=document.querySelector(".lobby-navigation"),closeButton=dialog?.querySelector("[data-window-close]"),word=document.querySelector("[data-rotating-word]"),central=window.OutOfContextAnimations;
+if(!central){console.error("Animation central unavailable to lobby.");return;}
+const sections=Object.freeze({play:{eyebrow:"THE MAIN EXPERIENCE",title:"The arena is waiting.",copy:"The main experience will open here. Your first game experience is being prepared."},achievements:{eyebrow:"YOUR DISCOVERIES",title:"Every insight leaves a trace.",copy:"Achievements and personal milestones will be introduced in a later stage."}});
+const OPEN=560,CLOSE=790,reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+let lastTrigger=null,opening=false,closing=false,disposed=false,transitionTimer=0,transitionLease=null;
+central.register("panel-open",{type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-close","window-close-button"],priority:110,conflictMode:"interrupt"});
+central.register("panel-close",{type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-open","window-close-button"],priority:110,conflictMode:"interrupt"});
+function restoreFocus(){if(lastTrigger?.isConnected&&!lastTrigger.disabled)lastTrigger.focus({preventScroll:true});lastTrigger=null;}
+function clearDust(){dialog?.querySelectorAll(".window-dust").forEach(p=>p.remove());dialog?.querySelectorAll(".is-close-disintegrating").forEach(b=>b.classList.remove("is-close-disintegrating"));}
+function addParticle(x,y,dx,dy,delay,size){const p=document.createElement("span");p.className="window-dust";p.setAttribute("aria-hidden","true");p.style.setProperty("--dust-x",x+"px");p.style.setProperty("--dust-y",y+"px");p.style.setProperty("--dust-dx",dx+"px");p.style.setProperty("--dust-dy",dy+"px");p.style.setProperty("--dust-delay",delay+"ms");p.style.setProperty("--dust-size",size+"px");dialog.append(p);}
+function createDust(source=null){if(!dialog)return;clearDust();const rect=dialog.getBoundingClientRect();if(!reduced.matches){for(let i=0;i<42;i++)addParticle(Math.random()*rect.width,Math.random()*rect.height,(Math.random()-.5)*240,(Math.random()-.62)*190,Math.random()*160,2+Math.random()*4);if(source?.isConnected){const b=source.getBoundingClientRect(),x=b.left-rect.left,y=b.top-rect.top;for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,d=22+Math.random()*72;addParticle(x+Math.random()*b.width,y+Math.random()*b.height,Math.cos(a)*d,Math.sin(a)*d-8,Math.random()*70,2+Math.random()*3.2);}}}if(source?.isConnected)source.classList.add("is-close-disintegrating");}
+function finishTransition(){clearTimeout(transitionTimer);transitionTimer=0;transitionLease?.release("transition-finished");transitionLease=null;}
+function openSection(id,trigger){const s=sections[id];if(!s||!dialog||!title||!eyebrow||!copy||opening||closing||dialog.open)return;const lease=central.requestNow({id:"panel-open",type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-close","window-close-button"],priority:110,conflictMode:"interrupt",metadata:{transition:"rise-from-bottom"}});if(!lease)return;opening=true;transitionLease=lease;lastTrigger=trigger||null;clearDust();dialog.classList.remove("is-disintegrating","is-opening");eyebrow.textContent=s.eyebrow;title.textContent=s.title;copy.textContent=s.copy;dialog.returnValue=id;try{if(typeof dialog.showModal==="function")dialog.showModal();else{dialog.setAttribute("open","");dialog.setAttribute("aria-modal","true");}void frame?.offsetWidth;dialog.classList.add("is-opening");transitionTimer=setTimeout(()=>{dialog.classList.remove("is-opening");opening=false;finishTransition();},reduced.matches?180:OPEN);}catch(error){console.error("Could not open section window.",error);dialog.removeAttribute("open");opening=false;finishTransition();restoreFocus();}}
+function closeWindow(source=null){if(!dialog?.open||closing||opening)return;const lease=central.requestNow({id:"panel-close",type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-open","window-close-button"],priority:110,conflictMode:"interrupt",metadata:{transition:"dust-disintegration"}});if(!lease)return;closing=true;transitionLease=lease;dialog.classList.remove("is-opening");createDust(source);dialog.classList.add("is-disintegrating");transitionTimer=setTimeout(()=>{try{if(typeof dialog.close==="function"&&dialog.open)dialog.close();else{dialog.removeAttribute("open");dialog.removeAttribute("aria-modal");restoreFocus();}}catch(error){console.error("Could not close section window.",error);dialog.removeAttribute("open");restoreFocus();}dialog.classList.remove("is-disintegrating");clearDust();closing=false;finishTransition();},reduced.matches?240:CLOSE);}
+function activate(e){const b=e.target instanceof Element?e.target.closest("[data-navigation]"):null;if(b&&navigation?.contains(b))openSection(b.dataset.navigation,b);}
+function closeRequest(e){closeWindow(e.detail?.sourceButton||null);}
+function backdrop(e){if(e.target===dialog)closeWindow();}
+function cancel(e){e.preventDefault();closeWindow();}
+function closed(){dialog?.removeAttribute("aria-modal");restoreFocus();}
+function preventCloseDefault(e){e.preventDefault();}
+navigation?.addEventListener("click",activate);window.addEventListener("ooc:requestwindowclose",closeRequest);dialog?.addEventListener("click",backdrop);dialog?.addEventListener("cancel",cancel);dialog?.addEventListener("close",closed);closeButton?.addEventListener("click",preventCloseDefault);
+const phrases=["BREAK IT DOWN","PICK IT UP","TURN IT AROUND","WORK IT OUT","TAKE IT IN"];let phraseIndex=0,timer=0,swapTimer=0,running=false;
+function shouldReduce(){return reduced.matches||window.OutOfContextPreferences?.get("motion")==="reduce";}
+function clearTimers(){clearTimeout(timer);clearTimeout(swapTimer);timer=0;swapTimer=0;}
+function schedule(){clearTimers();if(running&&!disposed&&!document.hidden&&!shouldReduce())timer=setTimeout(changePhrase,3200);}
+function changePhrase(){if(!running||disposed||document.hidden||shouldReduce())return;word?.classList.add("is-changing");swapTimer=setTimeout(()=>{if(!running||disposed||!word)return;phraseIndex=(phraseIndex+1)%phrases.length;word.textContent=phrases[phraseIndex];word.classList.remove("is-changing");schedule();},180);}
+function start(){if(disposed)return;running=true;if(shouldReduce()){clearTimers();word?.classList.remove("is-changing");return;}schedule();}
+function stop(){running=false;clearTimers();word?.classList.remove("is-changing");}
+function visibility(){if(document.hidden)stop();else start();}
+function preference(){if(shouldReduce())stop();else start();}
+function dispose(){disposed=true;stop();clearTimeout(transitionTimer);transitionLease?.release("page-disposed");transitionLease=null;central.stop("panel-open","page-disposed");central.stop("panel-close","page-disposed");clearDust();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("ooc:preferenceschange",preference);reduced.removeEventListener?.("change",preference);navigation?.removeEventListener("click",activate);window.removeEventListener("ooc:requestwindowclose",closeRequest);dialog?.removeEventListener("click",backdrop);dialog?.removeEventListener("cancel",cancel);dialog?.removeEventListener("close",closed);closeButton?.removeEventListener("click",preventCloseDefault);}
+document.addEventListener("visibilitychange",visibility);window.addEventListener("ooc:preferenceschange",preference);reduced.addEventListener?.("change",preference);window.addEventListener("pagehide",dispose,{once:true});start();
 })();

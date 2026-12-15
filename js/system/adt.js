@@ -1,248 +1,52 @@
-/* Button interaction adapter. All arbitration is delegated to system.js. */
+/* Delegated button effects. Animation arbitration is centralised. */
 (() => {
-  "use strict";
-  const central = window.OutOfContextAnimations;
-  if (!central) {
-    console.error("Out of context: animation central must load before adt.js.");
-    return;
-  }
-
-  const LONG_PRESS_MS = 2000;
-  const PRESS_SELECTOR = ".lobby-button";
-  const CLOSE_SELECTOR = "[data-window-close]";
-  const NO_EFFECT_SELECTOR = "[data-animation='none'], [data-no-animation]";
-  let pointerPress = null;
-  let pointerTap = null;
-  let serial = 0;
-  const activeLeases = new Set();
-
-  const buttonFrom = (target) => target instanceof Element ? target.closest("button") : null;
-  const isDisabled = (button) => !button || button.disabled || button.getAttribute("aria-disabled") === "true";
-  const isClose = (button) => button?.matches(CLOSE_SELECTOR);
-  const isPressButton = (button) => button?.matches(PRESS_SELECTOR);
-  const isExcluded = (button) => isDisabled(button) || button.matches(NO_EFFECT_SELECTOR) || isClose(button) || isPressButton(button);
-
-  function playCloseSound() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    try {
-      const context = new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const now = context.currentTime;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(880, now);
-      oscillator.frequency.exponentialRampToValueAtTime(510, now + 0.13);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(now);
-      oscillator.stop(now + 0.2);
-      oscillator.addEventListener("ended", () => context.close(), { once: true });
-    } catch (error) {
-      /* Audio is optional; visual feedback must remain available. */
-    }
-  }
-
-  function createRipple(button, x, y) {
-    const id = "button-ripple-" + (++serial);
-    const resource = "button:" + (button.id || button.dataset.effectId || (button.dataset.effectId = "auto-" + serial));
-    const lease = central.requestNow({
-      id, type: "ADP", resources: [resource], priority: 10,
-      metadata: { effect: "contained-button-ripple" }
-    });
-    if (!lease) return;
-    const rect = button.getBoundingClientRect();
-    const localX = Math.max(0, Math.min(rect.width, x - rect.left));
-    const localY = Math.max(0, Math.min(rect.height, y - rect.top));
-    const radius = Math.max(
-      Math.hypot(localX, localY),
-      Math.hypot(rect.width - localX, localY),
-      Math.hypot(localX, rect.height - localY),
-      Math.hypot(rect.width - localX, rect.height - localY)
-    );
-    const wave = document.createElement("span");
-    wave.className = "button-wave";
-    wave.setAttribute("aria-hidden", "true");
-    wave.style.setProperty("--wave-x", localX + "px");
-    wave.style.setProperty("--wave-y", localY + "px");
-    wave.style.setProperty("--wave-scale", String(Math.max(1, (radius + 8) / 9)));
-    button.append(wave);
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      wave.remove();
-      lease.release("completed");
-      activeLeases.delete(finish);
-    };
-    activeLeases.add(finish);
-    wave.addEventListener("animationend", finish, { once: true });
-    window.setTimeout(finish, 850);
-  }
-
-  function beginLobbyPress(button, event) {
-    if (pointerPress) endLobbyPress(pointerPress, false);
-    pointerTap = null;
-    const press = {
-      button,
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      startedAt: performance.now(),
-      longPressTimer: 0,
-      lease: null,
-      longTriggered: false
-    };
-    pointerPress = press;
-    button.classList.add("is-pressing");
-    press.longPressTimer = window.setTimeout(() => {
-      if (pointerPress !== press || !button.isConnected) return;
-      const lease = central.requestNow({
-        id: "lobby-long-press",
-        type: "ADT",
-        resources: ["lobby:primary-button-press"],
-        conflictsWith: ["panel-open", "panel-close"],
-        priority: 90,
-        metadata: { gesture: "two-second-hold" }
-      });
-      if (!lease) return;
-      press.lease = lease;
-      press.longTriggered = true;
-      button.classList.add("is-long-pressing");
-    }, LONG_PRESS_MS);
-  }
-
-  function endLobbyPress(press, animateRelease = true) {
-    if (!press) return;
-    window.clearTimeout(press.longPressTimer);
-    press.button.classList.remove("is-pressing", "is-long-pressing");
-    if (animateRelease && press.button.isConnected) {
-      press.button.classList.remove("is-releasing");
-      void press.button.offsetWidth;
-      press.button.classList.add("is-releasing");
-      window.setTimeout(() => press.button?.classList.remove("is-releasing"), 260);
-    }
-    press.lease?.release("pointer-released");
-    if (pointerPress === press) pointerPress = null;
-  }
-
-  function runCloseButton(button) {
-    if (button.dataset.closeAnimationRunning === "true") return;
-    button.dataset.closeAnimationRunning = "true";
-    const lease = central.requestNow({
-      id: "window-close-button",
-      type: "ADS",
-      resources: ["button:window-close", "panel:section-window"],
-      conflictsWith: ["panel-open", "panel-close"],
-      priority: 80,
-      metadata: { effect: "spring-close-control" }
-    });
-    if (!lease) {
-      delete button.dataset.closeAnimationRunning;
-      return;
-    }
-    button.classList.remove("is-close-activating");
-    void button.offsetWidth;
-    button.classList.add("is-close-activating");
-    playCloseSound();
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      button.classList.remove("is-close-activating");
-      delete button.dataset.closeAnimationRunning;
-      lease.release("close-control-finished");
-      window.dispatchEvent(new CustomEvent("ooc:requestwindowclose"));
-    };
-    button.addEventListener("animationend", (event) => {
-      if (event.target === button) finish();
-    }, { once: true });
-    window.setTimeout(finish, 320);
-  }
-
-  function onPointerDown(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    const button = buttonFrom(event.target);
-    if (isDisabled(button)) return;
-    if (isPressButton(button)) { beginLobbyPress(button, event); return; }
-    if (!isClose(button) && !button.matches(NO_EFFECT_SELECTOR)) {
-      pointerTap = { button, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    }
-  }
-
-  function onPointerUp(event) {
-    if (pointerPress && (event.pointerId === undefined || event.pointerId === pointerPress.pointerId)) endLobbyPress(pointerPress);
-    if (pointerTap && (event.pointerId === undefined || event.pointerId === pointerTap.pointerId)) {
-      const tap = pointerTap;
-      pointerTap = null;
-      if (tap.button.isConnected && !isDisabled(tap.button)) createRipple(tap.button, event.clientX || tap.x, event.clientY || tap.y);
-    }
-  }
-
-  function onPointerCancel(event) {
-    if (pointerPress && (event.pointerId === undefined || event.pointerId === pointerPress.pointerId)) endLobbyPress(pointerPress, false);
-    if (pointerTap && (event.pointerId === undefined || event.pointerId === pointerTap.pointerId)) pointerTap = null;
-  }
-
-  function onClickCapture(event) {
-    const button = buttonFrom(event.target);
-    if (!button || isDisabled(button)) return;
-    if (isClose(button)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      runCloseButton(button);
-      return;
-    }
-    if (isExcluded(button)) return;
-    if (event.detail === 0) {
-      const rect = button.getBoundingClientRect();
-      createRipple(button, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    }
-  }
-
-  function onKeyDown(event) {
-    if (event.repeat || (event.key !== " " && event.key !== "Enter")) return;
-    const button = buttonFrom(event.target);
-    if (isPressButton(button)) button.classList.add("is-pressing");
-  }
-
-  function onKeyUp(event) {
-    const button = buttonFrom(event.target);
-    if (isPressButton(button)) {
-      button.classList.remove("is-pressing");
-      button.classList.add("is-releasing");
-      window.setTimeout(() => button.classList.remove("is-releasing"), 260);
-    }
-  }
-
-  function onAnimationEnd(event) {
-    if (!event.target.matches?.(".button-wave")) return;
-    event.target.remove();
-  }
-
-  function dispose() {
-    if (pointerPress) endLobbyPress(pointerPress, false);
-    activeLeases.forEach((finish) => finish());
-    activeLeases.clear();
-    central.stop("lobby-long-press", "page-disposed");
-    central.stop("window-close-button", "page-disposed");
-  }
-
-  document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("pointerup", onPointerUp, true);
-  document.addEventListener("pointercancel", onPointerCancel, true);
-  document.addEventListener("click", onClickCapture, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  document.addEventListener("keyup", onKeyUp, true);
-  document.addEventListener("animationend", onAnimationEnd);
-  window.addEventListener("pagehide", dispose, { once: true });
-
-  window.OutOfContextADT = Object.freeze({
-    get isLocked() { return central.getState().active.some((item) => item.type === "ADT"); },
-    duration: LONG_PRESS_MS,
-    cancel(id) { return central.stop(id || "lobby-long-press", "cancelled"); }
-  });
+"use strict";
+const central=window.OutOfContextAnimations;if(!central){console.error("Animation central must load before adt.js.");return;}
+const LONG_PRESS_MS=2000,CLOSE="[data-window-close],.window__close,[data-animation='close'],[aria-label='Close'],[aria-label^='Close ']",NONE="[data-animation='none'],[data-no-animation]";
+let press=null,serial=0;const timers=new Set(),cleanups=new Set();
+function later(fn,ms){const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
+function clearLater(id){if(id){clearTimeout(id);timers.delete(id);}}
+function buttonAt(target){return target instanceof Element?target.closest("button"):null;}
+function mode(b){if(!b||b.disabled||b.getAttribute("aria-disabled")==="true"||b.matches(NONE))return"none";if(b.matches(CLOSE))return"close";return b.classList.contains("lobby-button")?"press":"ripple";}
+central.register("lobby-long-press",{type:"ADT",resources:["lobby:primary-button-press"],conflictsWith:["panel-open","panel-close"],priority:90,conflictMode:"interrupt"});
+central.register("window-close-button",{type:"ADS",resources:["button:window-close"],conflictsWith:["panel-open","panel-close"],priority:80,conflictMode:"selective"});
+function ripple(b,cx,cy){
+if(!b?.isConnected)return;const key=b.id||(b.dataset.effectId||=("button-"+(++serial))),wave=document.createElement("span"),rect=b.getBoundingClientRect(),x=Math.max(0,Math.min(rect.width,cx-rect.left)),y=Math.max(0,Math.min(rect.height,cy-rect.top)),radius=Math.max(Math.hypot(x,y),Math.hypot(rect.width-x,y),Math.hypot(x,rect.height-y),Math.hypot(rect.width-x,rect.height-y));
+wave.className="button-wave";wave.setAttribute("aria-hidden","true");wave.style.setProperty("--wave-x",x+"px");wave.style.setProperty("--wave-y",y+"px");wave.style.setProperty("--wave-scale",String(Math.max(1,(radius+10)/9)));
+let done=false,timer=0;const cleanup=()=>{if(done)return;done=true;clearLater(timer);wave.remove();cleanups.delete(cleanup);};
+const lease=central.requestNow({id:"button-ripple-"+(++serial),type:"ADP",resources:["button:"+key],priority:10,conflictMode:"deny",onStop:cleanup,metadata:{effect:"contained-button-ripple"}});
+if(!lease)return;b.append(wave);const finish=()=>{cleanup();lease.release("ripple-finished");};
+wave.addEventListener("animationend",finish,{once:true});cleanups.add(cleanup);timer=later(finish,760);
+}
+function playCloseSound(){
+const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;let context;
+try{context=new Audio();const now=context.currentTime,g=context.createGain();g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.009);g.gain.exponentialRampToValueAtTime(.0001,now+.17);g.connect(context.destination);
+const drop=context.createOscillator();drop.type="sine";drop.frequency.setValueAtTime(860,now);drop.frequency.exponentialRampToValueAtTime(430,now+.14);drop.connect(g);drop.start(now);drop.stop(now+.18);
+const shimmer=context.createOscillator(),sg=context.createGain();shimmer.type="sine";shimmer.frequency.setValueAtTime(1320,now);shimmer.frequency.exponentialRampToValueAtTime(690,now+.1);sg.gain.setValueAtTime(.0001,now);sg.gain.exponentialRampToValueAtTime(.012,now+.008);sg.gain.exponentialRampToValueAtTime(.0001,now+.12);shimmer.connect(sg);sg.connect(context.destination);shimmer.start(now);shimmer.stop(now+.13);context.resume?.();setTimeout(()=>context.close().catch(()=>{}),260);
+}catch(error){try{context?.close();}catch(ignored){/* Optional sound. */}}
+}
+function closeButton(b){
+if(b.dataset.closeAnimationRunning==="true")return;b.dataset.closeAnimationRunning="true";let done=false,timer=0,handler;
+const cleanup=()=>{if(done)return;done=true;clearLater(timer);if(handler)b.removeEventListener("animationend",handler);b.classList.remove("is-close-activating");delete b.dataset.closeAnimationRunning;cleanups.delete(cleanup);};
+const lease=central.requestNow({id:"window-close-button",type:"ADS",resources:["button:window-close"],conflictsWith:["panel-open","panel-close"],priority:80,conflictMode:"selective",onStop:cleanup});
+if(!lease){delete b.dataset.closeAnimationRunning;return;}
+const finish=()=>{if(done||!lease.active)return;cleanup();lease.release("close-control-finished");window.dispatchEvent(new CustomEvent("ooc:requestwindowclose",{detail:{sourceButton:b}}));};
+handler=e=>{if(e.target===b)finish();};cleanups.add(cleanup);b.classList.remove("is-close-activating");void b.offsetWidth;b.addEventListener("animationend",handler);b.classList.add("is-close-activating");playCloseSound();timer=later(finish,360);
+}
+function beginPress(b,source,pointerId=null,key=null){
+if(press)endPress(press,false);const p={button:b,source,pointerId,key,timer:0,lease:null};press=p;b.classList.add("is-pressing");
+p.timer=later(()=>{if(press!==p||!b.isConnected)return;const lease=central.requestNow({id:"lobby-long-press",type:"ADT",resources:["lobby:primary-button-press"],conflictsWith:["panel-open","panel-close"],priority:90,conflictMode:"interrupt",onStop:()=>b.classList.remove("is-long-pressing"),metadata:{gesture:"two-second-hold"}});if(!lease)return;p.lease=lease;b.classList.add("is-long-pressing");},LONG_PRESS_MS);
+}
+function endPress(p,animate=true){if(!p)return;clearLater(p.timer);p.button.classList.remove("is-pressing","is-long-pressing");if(animate&&p.button.isConnected){p.button.classList.remove("is-releasing");void p.button.offsetWidth;p.button.classList.add("is-releasing");later(()=>p.button.classList.remove("is-releasing"),270);}p.lease?.release("button-released");if(press===p)press=null;}
+function onDown(e){if(e.button!==undefined&&e.button!==0)return;const b=buttonAt(e.target);if(mode(b)==="press")beginPress(b,"pointer",e.pointerId);}
+function onUp(e){if(press?.source==="pointer"&&(e.pointerId===undefined||e.pointerId===press.pointerId))endPress(press);}
+function onCancel(e){if(press?.source==="pointer"&&(e.pointerId===undefined||e.pointerId===press.pointerId))endPress(press,false);}
+function onClick(e){const b=buttonAt(e.target);if(!b||b.disabled||b.getAttribute("aria-disabled")==="true")return;const m=mode(b);if(m==="close"){e.preventDefault();e.stopImmediatePropagation();closeButton(b);return;}if(m!=="ripple")return;const r=b.getBoundingClientRect();ripple(b,e.detail===0?r.left+r.width/2:e.clientX,e.detail===0?r.top+r.height/2:e.clientY);}
+function onKeyDown(e){if(e.repeat||(e.key!==" "&&e.key!=="Enter"))return;const b=buttonAt(e.target);if(mode(b)==="press"&&press?.source!=="keyboard")beginPress(b,"keyboard",null,e.key);}
+function onKeyUp(e){if(press?.source==="keyboard"&&e.key===press.key)endPress(press);}
+function cancelPress(){if(press)endPress(press,false);}
+function onVisibility(){if(document.hidden)cancelPress();}
+function dispose(){cancelPress();[...cleanups].forEach(fn=>fn());[...timers].forEach(clearLater);central.stop("lobby-long-press","page-disposed");central.stop("window-close-button","page-disposed");window.removeEventListener("blur",cancelPress);document.removeEventListener("visibilitychange",onVisibility);}
+document.addEventListener("pointerdown",onDown,true);document.addEventListener("pointerup",onUp,true);document.addEventListener("pointercancel",onCancel,true);document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKeyDown,true);document.addEventListener("keyup",onKeyUp,true);window.addEventListener("blur",cancelPress);document.addEventListener("visibilitychange",onVisibility);window.addEventListener("pagehide",dispose,{once:true});
+window.OutOfContextADT=Object.freeze({duration:LONG_PRESS_MS,get isLocked(){return central.getState().active.some(x=>x.type==="ADT"&&x.state==="running");},cancel:id=>central.stop(id||"lobby-long-press","cancelled")});
 })();

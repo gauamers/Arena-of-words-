@@ -10,7 +10,7 @@
     constructor(canvas){
       this.canvas=canvas;
       this.ctx=canvas?.getContext("2d",{alpha:true,desynchronized:true})||canvas?.getContext("2d",{alpha:true});
-      this.width=0;this.height=0;this.dpr=1;
+      this.width=0;this.height=0;this.dpr=1;this.pixelRatio=window.devicePixelRatio||1;this.physicalWidth=0;this.physicalHeight=0;
       this.stars=[];this.groups=[];
       this.lastFrame=0;this.lastTime=0;
       this.running=false;this.raf=0;this.disposed=false;
@@ -21,25 +21,37 @@
       if("ResizeObserver" in window){
         this.observer=new ResizeObserver(this.resize);
         this.observer.observe(canvas.parentElement||canvas);
-      }else window.addEventListener("resize",this.resize,{passive:true});
+      }
+      window.addEventListener("resize",this.resize,{passive:true});
       this.seedStars();
     }
 
     getFrameRate(){
       const active=this.groups.length>0;
-      if(this.quality==="economy")
-        return active?(this.adaptiveLite?14:cfg.mobileFps):(this.adaptiveLite?9:cfg.mobileIdleFps);
-      return active?(this.adaptiveLite?18:cfg.desktopFps):(this.adaptiveLite?11:cfg.idleFps);
+      if(active)return this.adaptiveLite?40:(this.quality==="economy"?cfg.mobileFps:cfg.desktopFps);
+      return this.quality==="economy"?cfg.mobileIdleFps:cfg.idleFps;
     }
 
     resize(){
       if(this.disposed||!this.ctx)return;
       const rect=this.canvas.getBoundingClientRect();
       const width=Math.max(1,rect.width),height=Math.max(1,rect.height);
+      const oldWidth=this.width,oldHeight=this.height;
+      const pixelRatio=window.devicePixelRatio||1;
       const limit=this.quality==="economy"?cfg.economyDpr:cfg.maxDpr;
-      const dpr=Math.min(window.devicePixelRatio||1,limit);
-      if(width===this.width&&height===this.height&&dpr===this.dpr)return;
-      this.width=width;this.height=height;this.dpr=dpr;
+      const dpr=Math.min(pixelRatio,limit);
+      if(width===this.width&&height===this.height&&dpr===this.dpr&&pixelRatio===this.pixelRatio)return;
+      const sx=oldWidth?width/oldWidth:1,sy=oldHeight?height/oldHeight:1;
+      if(oldWidth&&oldHeight&&(sx!==1||sy!==1)){
+        const trailScale=Math.min(sx,sy);
+        for(const group of this.groups){
+          group.fromX*=sx;group.toX*=sx;group.control1X*=sx;group.control2X*=sx;
+          group.fromY*=sy;group.toY*=sy;group.control1Y*=sy;group.control2Y*=sy;
+          group.trailLength*=trailScale;
+        }
+      }
+      this.width=width;this.height=height;this.dpr=dpr;this.pixelRatio=pixelRatio;
+      this.physicalWidth=width*pixelRatio;this.physicalHeight=height*pixelRatio;
       this.canvas.width=Math.max(1,Math.round(width*dpr));
       this.canvas.height=Math.max(1,Math.round(height*dpr));
       this.ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -67,26 +79,28 @@
 
     addConstellation(delay=0,index=0,total=1){
       if(this.disposed||this.groups.length>=cfg.maxComets)return false;
-      const lane=index/Math.max(1,total-1);
-      const fromY=this.height*Math.max(.015,Math.min(.36,.025+lane*.31+random(-.025,.025)));
-      const dropRatio=random(.43,.68);
-      const toY=Math.min(this.height*.96,fromY+this.height*dropRatio);
-      const depth=random(.12,.98);
-      const fromX=this.width*1.12+random(0,this.width*.08);
-      const toX=-this.width*.14-random(0,this.width*.07);
+      const width=this.width,height=this.height,lane=(index+.5)/Math.max(1,total);
+      const fromX=width*random(1.02,1.2),toX=width*random(-.16,.08);
+      const fromY=height*Math.max(.015,Math.min(.6,.015+lane*.48+random(-.055,.055)));
+      let toY=height*Math.max(.42,Math.min(1.08,.52+lane*.44+random(-.07,.07)));
+      if(toY<fromY+height*.22)toY=Math.min(height*1.08,fromY+height*.3);
+      const dx=toX-fromX,dy=toY-fromY,distance=Math.hypot(dx,dy)||1;
+      const nx=-dy/distance,ny=dx/distance,curve=random(-.2,.2)*Math.min(width,height);
+      const control1X=fromX+dx*.32+nx*curve,control1Y=fromY+dy*.32+ny*curve;
+      const control2X=fromX+dx*.68-nx*curve*.72,control2Y=fromY+dy*.68-ny*curve*.72;
+      const depth=random(.12,.98),speed=random(260,540);
+      const duration=Math.max(cfg.minCometDuration,Math.min(cfg.maxCometDuration,distance*this.pixelRatio/speed*1000));
+      const trailLength=Math.max(110,Math.min(430,Math.min(width,height)*random(.16,.3)));
+      const launchDelay=Math.max(0,Math.min(cfg.cometBurstDuration,delay));
       this.groups.push({
-        start:performance.now()+delay,
-        duration:cfg.constellationDuration*(1.12-depth*.22)*random(.94,1.06),
-        fromX,toX,fromY,toY,
-        control1X:this.width*random(.68,.96),
-        control2X:this.width*random(.04,.34),
-        bend:random(-this.height*.075,this.height*.075),
-        depth,scale:.58+depth*.56,opacity:.3+depth*.64,
-        seed:random(0,TAU),trailLength:random(165,218)*(.82+depth*.28),
-        flameFlex:.72+depth*.55
+        start:performance.now()+launchDelay,duration,fromX,toX,fromY,toY,
+        control1X,control1Y,control2X,control2Y,
+        depth,scale:.54+depth*.8,opacity:.36+depth*.62,seed:random(0,TAU),
+        trailLength,flameFlex:.72+depth*.72,flameStrength:random(.7,1.4),
+        particleCount:Math.floor(random(2,6)),fps:Math.floor(random(40,61))
       });
       this.groups.sort((a,b)=>a.depth-b.depth);
-      return true;
+      return{delay:launchDelay,duration};
     }
 
     cubic(a,b,c,d,t){
@@ -108,19 +122,16 @@
 
     drawConstellation(group,now){
       const c=this.ctx;
-      const elapsed=now-group.start;
+      const frameStep=1000/(group.fps||60);
+      const visualNow=Math.floor(now/frameStep)*frameStep;
+      const elapsed=visualNow-group.start;
       if(elapsed<0)return false;
       const t=Math.max(0,Math.min(1,elapsed/group.duration));
       const eased=t*t*(3-2*t);
       const x=this.cubic(group.fromX,group.control1X,group.control2X,group.toX,eased);
-      const y=this.cubic(
-        group.fromY,
-        group.fromY+(group.toY-group.fromY)*.25+group.bend,
-        group.fromY+(group.toY-group.fromY)*.75-group.bend,
-        group.toY,eased
-      );
+      const y=this.cubic(group.fromY,group.control1Y,group.control2Y,group.toY,eased);
       const fade=Math.min(1,t*6,(1-t)*6);
-      const scale=group.scale,phase=now*.0034+group.seed,flex=group.flameFlex;
+      const scale=group.scale,phase=visualNow*.0034+group.seed,flex=group.flameFlex;
       const dx=group.toX-group.fromX,dy=group.toY-group.fromY;
       const directionLength=Math.hypot(dx,dy)||1;
       const ux=dx/directionLength,uy=dy/directionLength,nx=-uy,ny=ux;
@@ -131,7 +142,7 @@
       const rootX=x-ux*length,rootY=y-uy*length;
       const middleX=x-ux*length*.49+nx*sway;
       const middleY=y-uy*length*.49+ny*sway;
-      const width=7.2*scale*flicker;
+      const width=7.2*scale*flicker*group.flameStrength;
 
       c.save();
       c.globalCompositeOperation="source-over";
@@ -170,7 +181,7 @@
       c.strokeStyle=core;c.lineWidth=Math.max(.7,1.45*scale);c.lineCap="round";c.stroke();
 
       if(!this.adaptiveLite){
-        for(let tongue=0;tongue<2;tongue++){
+        for(let tongue=0;tongue<(group.flameStrength>1.08?3:1);tongue++){
           const offset=tongue===0?1:-1;
           const ratio=.38+tongue*.12;
           const tx=x-ux*length*ratio,ty=y-uy*length*ratio;
@@ -188,9 +199,9 @@
         }
       }
 
-      const particleCount=this.adaptiveLite?2:Math.min(cfg.maxTrailParticles,5);
+      const particleCount=this.adaptiveLite?2:Math.min(cfg.maxTrailParticles,group.particleCount);
       for(let i=0;i<particleCount;i++){
-        const u=(i/particleCount+(now*.000075+i*.173+group.seed)%1)%1;
+        const u=(i/particleCount+(visualNow*.000075+i*.173+group.seed)%1)%1;
         const wave=Math.sin(phase*1.6-u*8+i)*3.6*scale;
         const px=rootX+(x-rootX)*u+nx*wave,py=rootY+(y-rootY)*u+ny*wave;
         const pulse=.5+.5*Math.sin(phase*2.4+i*1.8);

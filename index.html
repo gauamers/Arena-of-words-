@@ -1,62 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
-  <meta name="theme-color" content="#0b0c0f">
-  <meta name="description" content="Out of context — think beyond the obvious.">
-  <meta name="color-scheme" content="dark">
-  <title>Out of context</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/responsive.css">
-  <script src="./js/system/resilience.js" defer></script>
-  <script src="./js/assets/wallpaper/config.js" defer></script>
-  <script src="./js/assets/wallpaper/eligibility.js" defer></script>
-  <script src="./js/assets/wallpaper/effects.js" defer></script>
-  <script src="./js/assets/wallpaper/transitions.js" defer></script>
-  <script src="./js/assets/wallpaper/system.js" defer></script>
-  <script src="./js/system/system.js" defer></script>
-  <script src="./js/system/adt.js" defer></script>
-  <script src="./js/system/lobby.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="description" content="Out of context — think beyond the obvious.">
+<meta name="color-scheme" content="dark">
+<title>Out of context</title>
+<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/responsive.css">
+<script src="./js/system/resilience.js" defer></script>
+<script src="./js/system/system.js" defer></script>
+<script src="./js/assets/wallpaper/config.js" defer></script>
+<script src="./js/assets/wallpaper/eligibility.js" defer></script>
+<script src="./js/assets/wallpaper/effects.js" defer></script>
+<script src="./js/assets/wallpaper/transitions.js" defer></script>
+<script src="./js/assets/wallpaper/system.js" defer></script>
+<script src="./js/system/adt.js" defer></script>
+<script src="./js/system/lobby.js" defer></script>
 </head>
 <body>
-  <div class="environment" aria-hidden="true">
-    <div class="environment__light environment__light--one"></div>
-    <div class="environment__light environment__light--two"></div>
-    <div class="environment__grain"></div><div class="environment__grid"></div>
-    <div class="environment__ring environment__ring--one"></div>
-    <div class="environment__ring environment__ring--two"></div>
-    <div class="environment__cross environment__cross--one"></div>
-    <div class="environment__cross environment__cross--two"></div>
-  </div>
-  <div class="global-effects" id="particle-layer" aria-hidden="true"><canvas class="effect-canvas" id="effect-canvas"></canvas></div>
-  <div class="app" id="app">
-      <main class="lobby" id="lobby-display">
-      <section class="hero" aria-labelledby="lobby-title">
-        <div class="hero__copy">
-          <p class="hero__eyebrow"><span></span> THINK BEYOND THE OBVIOUS</p>
-          <h1 class="hero__title" id="lobby-title">Out of<br><em>context.</em></h1>
-          <div class="hero__subline">
-            <span class="hero__subline-prefix">THINK IT.</span>
-            <span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span>
-          </div>
-        </div>
-      </section>
-      <nav class="lobby-navigation" aria-label="Main navigation">
-        <button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog">
-          <span class="lobby-button__label">START A SESSION</span>
-        </button>
-        <button class="lobby-button" type="button" data-navigation="achievements" aria-controls="section-window" aria-haspopup="dialog">
-          <span class="lobby-button__label">VIEW ACHIEVEMENTS</span>
-        </button>
-      </nav>
-    </main>
-  </div>
-  <dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy">
-    <div class="window__frame">
-      <div class="window__bar"><span class="window__bar-title">THE EXPERIENCE</span><button class="window__close" type="button" data-window-close aria-label="Close window">×</button></div>
-      <div class="window__body"><span class="window__eyebrow" id="window-eyebrow">LOBBY</span><h2 id="window-title">Welcome.</h2><p id="window-copy">A new way to look at language.</p><div class="window__footer"><span>RETURN TO LOBBY</span><span>DISCOVER MORE</span></div></div>
-    </div>
-  </dialog>
+<div class="environment" aria-hidden="true">
+<div class="environment__light environment__light--one"></div>
+<div class="environment__light environment__light--two"></div>
+<div class="environment__grain"></div><div class="environment__grid"></div>
+<div class="environment__ring environment__ring--one"></div>
+<div class="environment__ring environment__ring--two"></div>
+<div class="environment__cross environment__cross--one"></div>
+<div class="environment__cross environment__cross--two"></div>
+</div>
+<div class="global-effects" id="particle-layer" aria-hidden="true"><canvas class="effect-canvas" id="effect-canvas"></canvas></div>
+<div class="app" id="app">
+<main class="lobby" id="lobby-display">
+<section class="hero" aria-labelledby="lobby-title">
+<div class="hero__copy">
+<p class="hero__eyebrow"><span></span> THINK BEYOND THE OBVIOUS</p>
+<h1 class="hero__title" id="lobby-title">Out of<br><em>context.</em></h1>
+<div class="hero__subline"><span class="hero__subline-prefix">THINK IT.</span><span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span></div>
+</div>
+</section>
+<nav class="lobby-navigation" aria-label="Main navigation">
+<button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog"><span class="lobby-button__label">START A SESSION</span></button>
+<button class="lobby-button" type="button" data-navigation="achievements" aria-controls="section-window" aria-haspopup="dialog"><span class="lobby-button__label">VIEW ACHIEVEMENTS</span></button>
+</nav>
+</main>
+</div>
+<dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy">
+<div class="window__frame">
+<div class="window__bar"><span class="window__bar-title">THE EXPERIENCE</span><button class="window__close" type="button" data-window-close aria-label="Close window">×</button></div>
+<div class="window__body"><span class="window__eyebrow" id="window-eyebrow">LOBBY</span><h2 id="window-title">Welcome.</h2><p id="window-copy">A new way to look at language.</p><div class="window__footer"><span>RETURN TO LOBBY</span><span>DISCOVER MORE</span></div></div>
+</div>
+</dialog>
 </body>
 </html>
