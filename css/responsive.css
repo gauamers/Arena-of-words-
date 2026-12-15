@@ -110,3 +110,26 @@
   .hero, .hero__art { min-height: 0; }
   .lobby-navigation, .footer { flex-shrink: 0; }
 }
+
+
+/* Resilience breakpoints: preserve every primary action in narrow and short viewports. */
+@media (max-width: 760px) and (orientation: landscape) {
+  .header { min-height: 40px; }
+  .lobby { padding-top: 4px; padding-bottom: 4px; }
+  .hero { min-height: 0; }
+  .hero__art { min-height: 0; }
+  .lobby-navigation { flex: 0 0 auto; }
+  .footer { min-height: 22px; }
+}
+@media (max-width: 390px) and (orientation: portrait) {
+  .lobby-navigation { gap: 4px; }
+  .lobby-button { min-height: 44px; padding-inline: 3px; }
+  .lobby-button > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-height: 390px) {
+  .header { min-height: 36px; }
+  .hero__eyebrow, .lobby__microcopy { display: none; }
+  .hero__subline { margin-top: 8px; }
+  .lobby-button { min-height: 34px; }
+  .footer { min-height: 18px; }
+}

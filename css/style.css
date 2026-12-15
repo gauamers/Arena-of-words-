@@ -367,3 +367,95 @@ button:focus-visible,a:focus-visible {
     letter-spacing: .025em;
   }
 }
+
+
+/* RESILIENCE LAYER — stable layout, safe areas and non-destructive viewport handling.
+   Do not bind layout dimensions to visualViewport: pinch zoom must not trigger reflow. */
+html, body {
+  overscroll-behavior: auto;
+}
+body {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+.app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  max-height: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.header {
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.lobby {
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.footer {
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.lobby-navigation,
+.lobby-button,
+.header,
+.footer,
+.hero,
+.hero__copy,
+.hero__art {
+  min-width: 0;
+}
+.lobby-navigation {
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+.lobby-button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  touch-action: manipulation;
+}
+.section-window {
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  overscroll-behavior: contain;
+}
+.window__body {
+  max-height: calc(100svh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:focus-visible {
+  scroll-margin: 12px;
+}
+@media (max-height: 620px) {
+  .lobby { padding-top: 8px; padding-bottom: 8px; }
+  .hero { margin-top: 0; }
+  .hero__art { min-height: 0; }
+}
+@media (max-width: 420px) {
+  .lobby-navigation { gap: clamp(4px, 1.2vw, 7px); }
+  .lobby-button { padding-inline: clamp(3px, 1vw, 7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  .word-switch__word { will-change: auto; }
+}
+.app[data-layout-state="compact"] .lobby-navigation {
+  gap: 4px;
+}
+.app[data-layout-state="compact"] .lobby-button {
+  padding-inline: 3px;
+  gap: 4px;
+  font-size: clamp(.39rem, 1.8vw, .52rem);
+  letter-spacing: .015em;
+}
+.app[data-layout-state="compact"] .lobby-button__symbol {
+  font-size: .72rem;
+}

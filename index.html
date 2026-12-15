@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
   <meta name="theme-color" content="#0b0c0f">
   <meta name="description" content="Out of context — think beyond the obvious.">
+  <meta name="color-scheme" content="dark">
   <title>Out of context</title>
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/responsive.css">
+  <script src="./js/system/resilience.js" defer></script>
   <script src="./js/system/lobby.js" defer></script>
 </head>
 <body>
@@ -98,15 +100,15 @@
       </section>
 
       <nav class="lobby-navigation" aria-label="Main navigation">
-        <button class="lobby-button lobby-button--primary" type="button" data-navigation="play">
+        <button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog">
           <span class="lobby-button__symbol" aria-hidden="true">↗</span>
           <span>Play</span>
         </button>
-        <button class="lobby-button" type="button" data-navigation="challenges">
+        <button class="lobby-button" type="button" data-navigation="challenges" aria-controls="section-window" aria-haspopup="dialog">
           <span class="lobby-button__symbol" aria-hidden="true">✳</span>
           <span>Challenges</span>
         </button>
-        <button class="lobby-button" type="button" data-navigation="data">
+        <button class="lobby-button" type="button" data-navigation="data" aria-controls="section-window" aria-haspopup="dialog">
           <span class="lobby-button__symbol" aria-hidden="true">⌁</span>
           <span>Data</span>
         </button>
@@ -130,7 +132,7 @@
     <canvas class="effect-canvas" id="effect-canvas"></canvas>
   </div>
 
-  <dialog class="section-window" id="section-window" aria-labelledby="window-title">
+  <dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy">
     <div class="window__frame">
       <div class="window__bar">
         <span class="window__bar-title">OUT OF CONTEXT</span>
