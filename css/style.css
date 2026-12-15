@@ -507,3 +507,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 }
 
 .lobby-console::before{display:none}
+
+/* Keep the small card clasp on the monitor's top rail, clear of screen content. */
+.console__topline{justify-content:flex-start}
+.console__card-clasp{top:-91px}
+.console__clasp-bridge{top:91px}

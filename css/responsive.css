@@ -203,3 +203,8 @@
   .lobby-console{height:clamp(126px,31vh,140px);margin-top:3px}
   .console__card-clasp{top:-17px;right:12px;transform:scale(.84);transform-origin:top right}
 }
+
+@media(max-width:760px){
+  .console__card-clasp{top:-70px}
+  .console__clasp-bridge{top:70px}
+}
