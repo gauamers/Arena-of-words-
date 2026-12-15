@@ -1,6 +1,50 @@
-@media(min-width:1500px){.lobby{gap:clamp(48px,7vh,90px)}}
-@media(max-width:1050px){:root{--gutter:38px}.hero__title{font-size:clamp(3.8rem,7.8vw,6rem)}}
-@media(max-width:760px){:root{--gutter:24px}.hero__title{font-size:clamp(3.5rem,11vw,5.4rem)}.lobby{gap:clamp(22px,3.8vh,34px);padding-top:clamp(36px,8vh,72px);padding-bottom:clamp(36px,8vh,72px)}.lobby-navigation{width:min(100%,380px);gap:9px}.lobby-button{min-height:47px;padding:0 9px;font-size:clamp(.52rem,1.65vw,.64rem);letter-spacing:.085em}}
-@media(max-width:560px) and (orientation:portrait){:root{--gutter:17px}.lobby{gap:clamp(22px,3.8vh,32px);padding-top:clamp(55px,12vh,110px);padding-bottom:clamp(55px,12vh,110px)}.hero__eyebrow{gap:8px;margin-bottom:11px;font-size:.43rem;letter-spacing:.15em}.hero__title{font-size:clamp(3.4rem,13.4vw,4.65rem);line-height:.8}.hero__subline{gap:8px;min-height:27px;margin-top:13px;font-size:.48rem;letter-spacing:.11em}.word-switch{min-width:142px;min-height:27px}.lobby-navigation{width:min(100%,440px);gap:8px}.lobby-button{min-height:44px;padding:0 6px;font-size:clamp(.45rem,1.9vw,.56rem);letter-spacing:.045em}}
-@media(max-width:380px) and (orientation:portrait){.lobby-button{font-size:.43rem;letter-spacing:.025em}.lobby{gap:32px}}
-@media(max-height:560px) and (orientation:landscape){.lobby{gap:clamp(18px,4vh,28px);padding-top:28px;padding-bottom:28px}.hero__eyebrow{margin-bottom:8px;font-size:.4rem}.hero__title{font-size:clamp(2.7rem,9.5vh,4rem)}.hero__subline{min-height:24px;margin-top:11px;font-size:.45rem}.word-switch{min-height:24px}.lobby-button{min-height:40px}}
+@media(min-width:1500px){
+ :root{--gutter:clamp(64px,6vw,120px)}
+ .lobby{gap:clamp(54px,6vh,92px)}
+ .hero__subline{margin-top:clamp(34px,4vh,56px)}
+}
+@media(max-width:1050px){
+ :root{--gutter:clamp(24px,4vw,42px)}
+ .hero__title{font-size:clamp(5rem,10vw,8rem)}
+}
+@media(max-width:760px){
+ :root{--gutter:clamp(16px,4vw,26px)}
+ .lobby{gap:clamp(28px,5vh,46px);padding-top:clamp(42px,8vh,76px);padding-bottom:clamp(42px,8vh,76px)}
+ .hero__eyebrow{gap:9px;margin-bottom:16px;font-size:.58rem;letter-spacing:.16em}
+ .hero__title{font-size:clamp(3.2rem,12.8vw,6rem);line-height:.82}
+ .hero__subline{gap:10px;min-height:38px;margin-top:clamp(18px,3vh,28px);font-size:.76rem;letter-spacing:.12em}
+ .word-switch{min-width:clamp(156px,37vw,230px);min-height:36px}
+ .lobby-navigation{width:min(56vw,480px);gap:clamp(4px,1vw,8px)}
+ .lobby-button{flex-basis:25vw;width:25vw;min-height:50px;padding:7px 5px;font-size:clamp(.54rem,1.45vw,.72rem);letter-spacing:.045em}
+ .window__body{padding:clamp(26px,5vw,42px)}
+ .window__body h2{font-size:clamp(2.4rem,7vw,3.6rem)}
+ .window__body p{font-size:clamp(.96rem,2vw,1.08rem)}
+}
+@media(max-width:560px) and (orientation:portrait){
+ .lobby{gap:clamp(26px,5vh,40px);padding-top:clamp(46px,9vh,88px);padding-bottom:clamp(46px,9vh,88px)}
+ .hero__eyebrow{font-size:.52rem;letter-spacing:.12em}
+ .hero__title{font-size:clamp(3.05rem,13.2vw,4.8rem);line-height:.84}
+ .hero__subline{gap:8px;margin-top:18px;font-size:.68rem;letter-spacing:.09em}
+ .word-switch{min-width:148px;min-height:32px}
+ .lobby-navigation{width:min(58vw,390px);gap:5px}
+ .lobby-button{flex-basis:25vw;width:25vw;min-height:48px;padding:6px 4px;font-size:clamp(.5rem,2.1vw,.62rem);letter-spacing:.025em}
+ .window__bar{padding:12px 14px}
+ .window__close{width:36px;height:36px}
+ .window__body{padding:26px 22px}
+ .window__body h2{font-size:clamp(2.15rem,8.5vw,3rem)}
+ .window__footer{gap:8px;font-size:.48rem}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .hero__eyebrow{font-size:.47rem;letter-spacing:.09em}
+ .hero__title{font-size:clamp(2.8rem,13vw,3.5rem)}
+ .lobby-button{font-size:.48rem;letter-spacing:0}
+ .lobby{gap:30px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .lobby{gap:clamp(22px,4vh,34px);padding-top:28px;padding-bottom:28px}
+ .hero__eyebrow{margin-bottom:10px;font-size:.54rem}
+ .hero__title{font-size:clamp(3.1rem,10vh,5rem)}
+ .hero__subline{min-height:32px;margin-top:12px;font-size:.68rem}
+ .word-switch{min-height:30px}
+ .lobby-button{min-height:44px}
+}
