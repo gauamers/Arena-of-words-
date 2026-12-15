@@ -67,12 +67,12 @@ b.dataset.closeAnimationRunning="true";
 let done=false;
 const cleanup=()=>{
  if(done)return;done=true;
+ b.classList.remove("is-close-activating");
  delete b.dataset.closeAnimationRunning;cleanups.delete(cleanup);
 };
 const lease=central.requestNow({id:"window-close-button",type:"ADS",resources:["button:window-close"],conflictsWith:["panel-open","panel-close"],priority:80,conflictMode:"selective",onStop:cleanup});
 if(!lease){delete b.dataset.closeAnimationRunning;return;}
 cleanups.add(cleanup);
-b.classList.add("is-close-activating");
 playCloseSound();
 cleanup();lease.release("close-control-activated");
 window.dispatchEvent(new CustomEvent("ooc:requestwindowclose",{detail:{sourceButton:b}}));
