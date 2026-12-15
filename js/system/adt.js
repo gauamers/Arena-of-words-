@@ -12,6 +12,7 @@
   const CLOSE_SELECTOR = "[data-window-close]";
   const NO_EFFECT_SELECTOR = "[data-animation='none'], [data-no-animation]";
   let pointerPress = null;
+  let pointerTap = null;
   let serial = 0;
   const activeLeases = new Set();
 
@@ -84,6 +85,7 @@
 
   function beginLobbyPress(button, event) {
     if (pointerPress) endLobbyPress(pointerPress, false);
+    pointerTap = null;
     const press = {
       button,
       pointerId: event.pointerId,
@@ -165,17 +167,24 @@
     if (event.button !== undefined && event.button !== 0) return;
     const button = buttonFrom(event.target);
     if (isDisabled(button)) return;
-    if (isPressButton(button)) beginLobbyPress(button, event);
+    if (isPressButton(button)) { beginLobbyPress(button, event); return; }
+    if (!isClose(button) && !button.matches(NO_EFFECT_SELECTOR)) {
+      pointerTap = { button, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    }
   }
 
   function onPointerUp(event) {
-    if (!pointerPress || (event.pointerId !== undefined && event.pointerId !== pointerPress.pointerId)) return;
-    endLobbyPress(pointerPress);
+    if (pointerPress && (event.pointerId === undefined || event.pointerId === pointerPress.pointerId)) endLobbyPress(pointerPress);
+    if (pointerTap && (event.pointerId === undefined || event.pointerId === pointerTap.pointerId)) {
+      const tap = pointerTap;
+      pointerTap = null;
+      if (tap.button.isConnected && !isDisabled(tap.button)) createRipple(tap.button, event.clientX || tap.x, event.clientY || tap.y);
+    }
   }
 
   function onPointerCancel(event) {
-    if (!pointerPress || (event.pointerId !== undefined && event.pointerId !== pointerPress.pointerId)) return;
-    endLobbyPress(pointerPress, false);
+    if (pointerPress && (event.pointerId === undefined || event.pointerId === pointerPress.pointerId)) endLobbyPress(pointerPress, false);
+    if (pointerTap && (event.pointerId === undefined || event.pointerId === pointerTap.pointerId)) pointerTap = null;
   }
 
   function onClickCapture(event) {
