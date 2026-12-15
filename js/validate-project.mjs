@@ -18,7 +18,7 @@ check("profile timer file deleted",!existsSync("js/system/profile.js")&&!/profil
 check("session timer and event ledger implementation is removed", !/setInterval\(|data-session-time|OutOfContextActivity/.test(adt+lobby+html));
 check("obsolete history key cleaned once",/removeItem\("ooc\.profile\.v1"\)/.test(resilience));
 check("ADT loads before lobby handlers",html.indexOf("system/adt.js")>=0&&html.indexOf("system/adt.js")<html.indexOf("system/lobby.js"));
-check("ADT lock duration is 2000ms",/LOCK_DURATION\s*=\s*1500/.test(adt));
+check("ADT lock duration is 2000ms",adt.includes("LOCK_DURATION=2000"));
 check("press-down tremor state exists",/is-pressing/.test(adt)&&/pointerdown/.test(adt));
 check("release wave originates at touch coordinates",/createButtonWave/.test(adt)&&/--wave-x/.test(adt)&&/--wave-y/.test(adt));
 check("long hold sends a wave across the wallpaper",/LONG_PRESS_THRESHOLD\s*=\s*620/.test(adt)&&/createWallpaperWave/.test(adt)&&/adt-shockwave__ring/.test(adt));
@@ -32,9 +32,9 @@ check("lobby does not clip content",!/\.lobby\{[^}]*overflow:hidden/s.test(style
 check("CSS braces are balanced",balanced(style)&&balanced(responsive));
 check("star density increased with existing FPS caps",/desktopStars:\s*112/.test(config)&&/mobileStars:\s*72/.test(config)&&/adaptiveStars:\s*30/.test(config)&&/desktopFps:\s*28/.test(config)&&/mobileFps:\s*20/.test(config));
 check("comet count scales from 3 to 50 by viewport area",/minComets:\s*3/.test(config)&&/maxComets:\s*50/.test(config)&&/cometAreaPerUnit/.test(config)&&/getCount\(\)/.test(read("js/assets/wallpaper/transitions.js")));
-check("comets launch on a staggered diagonal field",/cometStagger/.test(config)&&/lane\*\.31/.test(effects)&&/elapsed<0/.test(effects));
-check("all page text is non-selectable",/body,body \\*\\{[^}]*user-select:none/.test(style));
-check("ADT waves last two seconds with a final fade",/2000ms cubic-bezier/.test(style)&&/75%\\{opacity:[^}]+\\}100%\\{opacity:0/.test(style));
+check("comets launch on a staggered diagonal field",config.includes("cometStagger")&&effects.includes("lane*.31")&&effects.includes("elapsed<0"));
+check("all page text is non-selectable",style.includes("user-select:none")&&style.includes("-webkit-user-select:none"));
+check("ADT waves last two seconds with a final fade",style.includes("adt-button-wave 2000ms")&&style.includes("adt-wallpaper-wave 2000ms")&&style.includes("75%{opacity:")&&style.includes("100%{opacity:0"));
 check("constellation renderer retains limits",!/shadowBlur/.test(effects)&&/maxTrailParticles/.test(effects)&&/requestAnimationFrame/.test(effects));
 check("reduced motion remains supported",/prefers-reduced-motion/.test(style)&&/prefers-reduced-motion/.test(lobby+adt));
 check("HTML IDs are unique",(()=>{const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);return new Set(ids).size===ids.length;})());
