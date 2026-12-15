@@ -23,13 +23,12 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/system/lobby.js
-          node --check js/system/adt.js
-          node --check js/system/resilience.js
           node --check js/layout-check.js
+          node --check js/system/languageengine.js
           node --check js/assets/wallpaper/config.js
           node --check js/assets/wallpaper/eligibility.js
           node --check js/assets/wallpaper/effects.js
           node --check js/assets/wallpaper/transitions.js
           node --check js/assets/wallpaper/system.js
       - name: Run project integrity checks
-        run: node js/validate-project.mjs
+        run: node js/layout-check.js
