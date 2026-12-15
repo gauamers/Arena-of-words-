@@ -44,5 +44,11 @@ check("navigation buttons use quarter-viewport sizing",css.includes("flex:0 1 25
 check("small-screen layout rules are present",responsive.includes("@media(max-width:560px)")&&responsive.includes("@media(max-height:560px)"));
 check("zoom and touch scrolling remain available",html.includes("user-scalable=yes")&&!html.includes("maximum-scale=1")&&!css.includes("touch-action:none")&&!responsive.includes("touch-action:none"));
 check("CSS braces remain balanced",balanced(css)&&balanced(responsive));
+
+check("constellation renderer draws colored stars and connecting lines",effects.includes("palette=")&&effects.includes("ctx.lineTo(b.x,b.y)")&&effects.includes("shadowBlur"));
+check("opening and closing synchronize background visibility",lobby.includes('document.body.classList.add("panel-active")')&&lobby.includes('document.body.classList.remove("panel-active")')&&css.includes("body.panel-active .app")&&css.includes("body.panel-active .ambient-field"));
+check("panel transition animates the complete dialog including its outline",css.includes("@keyframes window-constellation-enter")&&css.includes("@keyframes window-constellation-exit"));
+check("primary button uses a textured accent palette",css.includes("lobby-button--primary::before")&&css.includes("#e94f69")&&css.includes("repeating-linear-gradient"));
+
 process.stdout.write("\n"+passed+" project integrity checks passed.\n");
 }
