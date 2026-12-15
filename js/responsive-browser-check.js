@@ -42,7 +42,7 @@ async function setViewport(width,height,mobile,touch=false){
   const params={width,height,deviceScaleFactor:1,mobile};
   if(mobile)params.screenOrientation={type:width>=height?"landscapePrimary":"portraitPrimary",angle:width>=height?90:0};
   await command("Emulation.setDeviceMetricsOverride",params);
-  await command("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?5:1});
+  await command("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?5:0});
   await wait(100);
 }
 const snapshotExpression=[
