@@ -45,12 +45,17 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .button-wave{position:absolute;z-index:2;left:var(--wave-x);top:var(--wave-y);width:18px;height:18px;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,.055) 48%,transparent 72%);box-shadow:0 0 9px rgba(235,244,255,.25);opacity:.82;pointer-events:none;transform:translate(-50%,-50%) scale(.08);animation:button-contained-ripple 560ms cubic-bezier(.12,.72,.15,1) forwards;will-change:transform,opacity}
 .button-wave::before,.button-wave::after{position:absolute;inset:-5px;border:1px solid rgba(240,246,255,.36);border-radius:50%;content:"";pointer-events:none}
 .button-wave::after{inset:-10px;border-color:rgba(230,240,255,.14);box-shadow:none}
-.window__close.is-close-activating{animation:close-button-compress 110ms cubic-bezier(.18,.78,.22,1) forwards;transform-origin:center;pointer-events:none}
-.section-window.is-opening .window__frame{animation:window-rise-from-bottom 560ms cubic-bezier(.18,.78,.2,1) both;will-change:transform,opacity}
-.section-window.is-disintegrating .window__frame{animation:window-dust-disintegration 500ms cubic-bezier(.22,.62,.25,1) both;transform-origin:center;will-change:transform,opacity,filter}
-.window-dust{position:absolute;z-index:5;top:var(--dust-y);left:var(--dust-x);width:var(--dust-size);height:var(--dust-size);border-radius:1px;background:linear-gradient(135deg,rgba(248,251,255,.96),rgba(143,166,201,.55));box-shadow:0 0 7px rgba(225,236,255,.32);pointer-events:none;will-change:transform,opacity;animation:window-dust-particle 460ms cubic-bezier(.18,.62,.28,1) var(--dust-delay) both}
+.window__close.is-close-activating{pointer-events:none}
+.section-window{transform-origin:center;backface-visibility:hidden}
+.section-window.is-opening{animation:window-soft-enter 460ms cubic-bezier(.2,.72,.22,1) both;will-change:transform,opacity,filter}
+.section-window.is-closing{animation:window-soft-exit 460ms cubic-bezier(.4,0,.8,.35) both;pointer-events:none;will-change:transform,opacity,filter}
+.section-window.is-opening::backdrop{animation:window-backdrop-enter 460ms ease-out both}
+.section-window.is-closing::backdrop{animation:window-backdrop-exit 460ms ease-in both}
 @keyframes button-contained-ripple{0%{opacity:.82;transform:translate(-50%,-50%) scale(.08)}72%{opacity:.5;transform:translate(-50%,-50%) scale(var(--wave-scale))}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--wave-scale))}}
-@keyframes close-button-compress{0%{opacity:1;transform:scale(1)}100%{opacity:.82;transform:scale(.48)}}
+@keyframes window-soft-enter{0%{opacity:0;transform:translate3d(0,12px,0) scale(.985);filter:blur(2px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes window-soft-exit{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(0,-7px,0) scale(.99);filter:blur(1.5px)}}
+@keyframes window-backdrop-enter{from{opacity:0}to{opacity:1}}
+@keyframes window-backdrop-exit{from{opacity:1}to{opacity:0}}
 @keyframes lobby-button-release{0%{transform:scale(.975)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes lobby-long-hold-shiver{0%,100%{transform:translateX(0) scale(.975)}25%{transform:translateX(-1px) scale(.975)}75%{transform:translateX(1px) scale(.975)}}
 @keyframes window-rise-from-bottom{0%{opacity:0;transform:translate3d(0,42px,0) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
@@ -59,7 +64,6 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 @media(prefers-reduced-motion:reduce){
  .environment__light,.environment__ring{animation:none!important}
  .button-wave{animation-duration:180ms!important}
- .window__close.is-close-activating,.section-window.is-opening .window__frame,.section-window.is-disintegrating .window__frame,.window-dust{animation-duration:160ms!important}
+ .section-window.is-opening,.section-window.is-closing,.section-window.is-opening::backdrop,.section-window.is-closing::backdrop{animation-duration:160ms!important}
  .lobby-button.is-long-pressing{animation:none!important}
- .window-dust{animation-delay:0ms!important}
 }
