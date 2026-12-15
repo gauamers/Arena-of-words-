@@ -85,3 +85,13 @@ body.panel-active .environment,body.panel-active .ambient-field{opacity:0;filter
 @keyframes window-constellation-enter{0%{opacity:0;transform:translate3d(0,38px,0) scale(.975);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @keyframes window-constellation-exit{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(0,-24px,0) scale(.985);filter:blur(5px)}}
 @media(prefers-reduced-motion:reduce){body .app,body .environment,body .ambient-field{transition-duration:160ms}.section-window.is-opening,.section-window.is-closing{animation-duration:160ms!important}}
+
+
+/* Cool accent system: icy blue and blue-violet, with restrained texture. */
+:root{--accent-cold:#79d9f2;--accent-violet:#9b9aff;--accent-deep:#455fc2}
+.environment{background:radial-gradient(ellipse at 16% 24%,rgba(66,184,218,.2),transparent 35%),radial-gradient(ellipse at 84% 26%,rgba(116,104,230,.22),transparent 37%),radial-gradient(ellipse at 54% 88%,rgba(73,119,190,.14),transparent 40%),linear-gradient(132deg,#0d1725 0%,#090d18 48%,#111326 100%)}
+.environment__light--one{background:#7f8dff;opacity:.2}.environment__light--two{background:#53c9e5;opacity:.2}
+.lobby-button--primary{border-color:rgba(157,222,255,.78);background:linear-gradient(128deg,#75d9ee 0%,#477fd4 48%,#655ac4 100%);color:#071321;box-shadow:inset 0 1px rgba(255,255,255,.62),inset 0 -12px 24px rgba(21,35,105,.22),0 9px 28px rgba(65,135,220,.24)}
+.lobby-button--primary::before{background:repeating-linear-gradient(132deg,rgba(255,255,255,.11) 0 1px,transparent 1px 7px),radial-gradient(ellipse at 15% 0%,rgba(255,255,255,.34),transparent 48%),linear-gradient(110deg,transparent 20%,rgba(255,255,255,.16) 48%,transparent 70%)}
+.lobby-button--primary::after{border-color:rgba(255,255,255,.2);box-shadow:inset 0 0 18px rgba(185,226,255,.16)}
+.lobby-button--primary:hover{border-color:#d5f5ff;background:linear-gradient(128deg,#9be9f5 0%,#6598e9 48%,#8178e0 100%);color:#071321;box-shadow:inset 0 1px rgba(255,255,255,.72),0 12px 30px rgba(65,135,220,.34)}
