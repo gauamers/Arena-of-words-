@@ -65,12 +65,12 @@
       this.seedStars();
     }
 
-    addConstellation(delay=0,index=0){
-      if(this.disposed||this.groups.length>=cfg.maxConstellations)return false;
-      const profile=Math.random();
-      const dropRatio=profile<.2?random(.14,.23):profile<.78?random(.25,.39):random(.42,.52);
-      const fromY=this.height*random(.055,.27);
-      const toY=Math.min(this.height*.9,fromY+this.height*dropRatio);
+    addConstellation(delay=0,index=0,total=1){
+      if(this.disposed||this.groups.length>=cfg.maxComets)return false;
+      const lane=index/Math.max(1,total-1);
+      const fromY=this.height*Math.max(.015,Math.min(.36,.025+lane*.31+random(-.025,.025)));
+      const dropRatio=random(.43,.68);
+      const toY=Math.min(this.height*.96,fromY+this.height*dropRatio);
       const depth=random(.12,.98);
       const fromX=this.width*1.12+random(0,this.width*.08);
       const toX=-this.width*.14-random(0,this.width*.07);
@@ -78,9 +78,9 @@
         start:performance.now()+delay,
         duration:cfg.constellationDuration*(1.12-depth*.22)*random(.94,1.06),
         fromX,toX,fromY,toY,
-        control1X:this.width*random(.63,.86),
-        control2X:this.width*random(.08,.31),
-        bend:random(-this.height*.09,this.height*.09),
+        control1X:this.width*random(.68,.96),
+        control2X:this.width*random(.04,.34),
+        bend:random(-this.height*.075,this.height*.075),
         depth,scale:.58+depth*.56,opacity:.3+depth*.64,
         seed:random(0,TAU),trailLength:random(165,218)*(.82+depth*.28),
         flameFlex:.72+depth*.55
@@ -109,6 +109,7 @@
     drawConstellation(group,now){
       const c=this.ctx;
       const elapsed=now-group.start;
+      if(elapsed<0)return false;
       const t=Math.max(0,Math.min(1,elapsed/group.duration));
       const eased=t*t*(3-2*t);
       const x=this.cubic(group.fromX,group.control1X,group.control2X,group.toX,eased);
