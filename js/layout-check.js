@@ -62,13 +62,15 @@ check("adaptive compositions cover phone, tablet, desktop and ultrawide",
 check("touch landscape phones and short fine-pointer desktop windows have distinct compositions",
   responsive.includes("(pointer: coarse) and (orientation: landscape) and (min-width: 560px) and (max-height: 620px)") &&
   responsive.includes("(pointer: fine) and (orientation: landscape) and (max-height: 620px) and (min-width: 600px)"));
-check("touch desktop-site mode has its own portrait composition",
-  responsive.includes("(pointer: coarse) and (min-width: 900px) and (orientation: portrait) and (max-aspect-ratio: 7/10)") &&
-  responsive.includes(".lobby-navigation") && responsive.includes("grid-template-areas: \"hero\" \"navigation\""));
+check("touch desktop-site mode is classified centrally and receives a portrait composition",
+  read("js/system/visualization.js").includes('profile = "touch-desktop-portrait"') &&
+  responsive.includes('html[data-visual-profile="touch-desktop-portrait"] .lobby') &&
+  responsive.includes('html[data-visual-profile="touch-desktop-portrait"] .section-window'));
 check("touch landscape, compact windows and near-square displays have dedicated layouts",
-  responsive.includes("(pointer: coarse) and (orientation: landscape)") &&
-  responsive.includes("(max-width: 899px) and (orientation: landscape) and (min-height: 600px)") &&
-  responsive.includes("(min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10)"));
+  responsive.includes("(pointer: coarse) and (orientation: landscape) and (min-width: 560px)") &&
+  responsive.includes("(min-width: 600px) and (max-width: 899px) and (orientation: landscape)") &&
+  read("js/system/visualization.js").includes('profile = "touch-square"') &&
+  responsive.includes('html[data-visual-profile="touch-square"] .lobby'));
 check("browser matrix emulates touch and includes desktop-site phone dimensions",
   read("js/responsive-browser-check.js").includes("Emulation.setTouchEmulationEnabled") &&
   read("js/responsive-browser-check.js").includes("smartphone desktop-site portrait") &&
