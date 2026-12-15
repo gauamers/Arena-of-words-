@@ -109,7 +109,7 @@ async function inspect(label,width,height,mobile,expected,touch=false){
     assert.equal(snap.navDisplay,"grid",label+": touch landscape should use a paired action rail");
     assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": touch landscape should have two action columns");
   }else if(expected==="wide-layout"){
-    assert.ok(snap.hero.right<=snap.nav.left+2,label+": wide layout should use separate hero and action columns");
+    assert.ok(snap.hero.right<=snap.nav.left+2,label+": wide layout should use separate hero and action columns: "+JSON.stringify({profile:snap.profile,pointer:snap.pointer,areas:snap.areas,hero:snap.hero,nav:snap.nav,navDisplay:snap.navDisplay,navDirection:snap.navDirection,navColumns:snap.navColumns}));
   }
   const modal=await evaluate(modalExpression);
   assert.ok(modal.left>=-1&&modal.right<=snap.width+1,label+": modal exceeds horizontal viewport");
