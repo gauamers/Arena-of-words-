@@ -30,6 +30,8 @@
       dialog.returnValue=id;
       if(typeof dialog.showModal==="function")dialog.showModal();
       else{dialog.setAttribute("open","");dialog.setAttribute("aria-modal","true");closeButton?.focus({preventScroll:true});}
+      const activityLabels={play:"Play panel opened",achievements:"Achievements panel opened",data:"Data panel opened"};
+      if(activityLabels[id])window.dispatchEvent(new CustomEvent("ooc:activity",{detail:{label:activityLabels[id]}}));
     }catch(error){console.error("Out of context: could not open the section window.",error);dialog.removeAttribute("open");restoreFocus();}
     finally{opening=false;}
   }

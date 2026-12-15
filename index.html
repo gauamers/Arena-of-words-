@@ -61,49 +61,61 @@
         </button>
       </nav>
       <div class="lobby__microcopy" aria-hidden="true"><span>THINK DIFFERENTLY</span><span class="microcopy__dot"></span><span>UNDERSTAND DEEPLY</span></div>
-      <section class="lobby-console" aria-label="Local player profile and recent activity">
-        <div class="console__topline">
-          <span class="console__eyebrow">YOUR SPACE</span>
-          <span class="console__status"><i aria-hidden="true"></i> LOCAL PROFILE</span>
-        </div>
-        <div class="console__content">
-          <div class="console__profile">
-            <span class="console__overline">PLAYER PROFILE</span>
-            <h2 class="console__name">Guest player</h2>
-            <p class="console__description">Your journey begins with a new perspective.</p>
-            <div class="console__metrics">
-              <div class="console__metric"><span>THIS SESSION</span><strong data-session-time>00:00:00</strong></div>
-              <div class="console__metric"><span>TIME IN LOBBY</span><strong data-total-time>00:00:00</strong></div>
+      <section class="lobby-console" aria-label="Session monitor and event log">
+        <span class="console__spark console__spark--one" aria-hidden="true">✦</span>
+        <span class="console__spark console__spark--two" aria-hidden="true">✧</span>
+        <span class="console__spark console__spark--three" aria-hidden="true">✦</span>
+        <div class="console__frame">
+          <div class="console__screen">
+            <div class="console__topline">
+              <span class="console__eyebrow">SESSION MONITOR</span>
+              <span class="console__status"><i aria-hidden="true"></i> LOCAL ACTIVITY</span>
+            </div>
+            <div class="console__content">
+              <section class="console__activity" aria-label="Recent event log" aria-live="polite">
+                <div class="console__activity-heading">
+                  <span class="console__overline">EVENT LOG</span>
+                  <span class="console__activity-count" data-activity-count>01 / 10</span>
+                </div>
+                <ol class="activity-list" data-activity-list>
+                  <li class="activity-item"><span class="activity-item__marker" aria-hidden="true"></span><span class="activity-item__label">Session started</span><time>NOW</time></li>
+                </ol>
+              </section>
+              <section class="console__session" aria-label="Elapsed time in the current session">
+                <div class="console__session-indicator">
+                  <span class="session-spinner" aria-hidden="true"></span>
+                  <span>SESSION ACTIVE</span>
+                </div>
+                <span class="console__session-label">SESSION TIME</span>
+                <strong class="console__session-time" data-session-time>00:00:00</strong>
+                <span class="console__session-note">LIVE CLOCK</span>
+              </section>
+            </div>
+            <div class="console__bottomline">
+              <span>EVENTS STORED ON THIS DEVICE</span>
+              <span>ROLLING LOG · 10 ENTRIES</span>
             </div>
           </div>
-          <div class="console__activity" aria-live="polite">
-            <div class="console__activity-heading"><span class="console__overline">RECENT ACTIVITY</span><span class="console__activity-live">LIVE</span></div>
-            <ol class="activity-list" data-activity-list>
-              <li class="activity-item"><span class="activity-item__marker"></span><span class="activity-item__label">Lobby opened</span><time>NOW</time></li>
-            </ol>
-            <p class="console__footnote">Activity is stored on this device.</p>
-          </div>
         </div>
-        <div class="console__card-dock" aria-label="Out of context cards">
-          <div class="console__card-orbit" aria-hidden="true"></div>
-          <div class="game-card game-card--back" aria-label="Perspective card">
+        <div class="console__card-clasp" aria-label="Out of context cards">
+          <span class="console__clasp-bridge" aria-hidden="true"></span>
+          <article class="game-card game-card--back" aria-label="Perspective card">
             <div class="game-card__inner">
               <div class="game-card__top"><span>PERSPECTIVE</span></div>
               <div class="game-card__symbol" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">↗</span><span class="symbol__spark">✧</span></div>
               <div class="game-card__wording"><span class="game-card__caption">A DIFFERENT POINT OF VIEW</span><strong>CONTEXT</strong></div>
               <div class="game-card__bottom"><span>LOOK AGAIN</span></div>
             </div>
-          </div>
-          <div class="game-card game-card--front" aria-label="Language card">
+          </article>
+          <article class="game-card game-card--front" aria-label="Language card">
             <div class="game-card__inner">
               <div class="game-card__top"><span>LANGUAGE</span></div>
               <div class="game-card__symbol game-card__symbol--front" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">✳</span><span class="symbol__spark">✦</span></div>
               <div class="game-card__wording"><span class="game-card__caption">NOTHING IS JUST A WORD</span><strong>CONTEXT.</strong></div>
               <div class="game-card__bottom"><span>MEANING IN MOTION</span></div>
             </div>
-          </div>
+          </article>
         </div>
-        <div class="console__bottomline"><span>THINK. DISCOVER. RETURN.</span><span>YOUR PROGRESS STAYS ON THIS DEVICE</span></div>
       </section>
     </main>
     <footer class="footer"><span>OUT OF CONTEXT</span><span class="footer__centre">LANGUAGE · STRATEGY · DISCOVERY</span><span>THINK BEYOND</span></footer>
