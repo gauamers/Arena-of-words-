@@ -86,7 +86,7 @@
           ?[cfg.landscapeAngleMin,cfg.landscapeAngleMax]
           :[cfg.squareAngleMin,cfg.squareAngleMax];
       const angle=random(...angleRange)*Math.PI/180;
-      const ux=Math.cos(angle),uy=-Math.sin(angle);
+      const ux=-Math.cos(angle),uy=Math.sin(angle);
       const nx=Math.sin(angle),ny=Math.cos(angle);
       const coverage=Math.max(.25,Math.min(1,cfg.cometLaneCoverage));
       const laneSpan=(Math.abs(nx)*width+Math.abs(ny)*height)*coverage;
