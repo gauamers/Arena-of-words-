@@ -52,7 +52,7 @@ check("only lobby buttons use press/release interaction",behavior.includes('b.cl
 check("X uses ADS spring and short water-like sound",behavior.includes('type:"ADS"')&&behavior.includes("playCloseSound")&&css.includes("@keyframes close-button-compress")&&css.includes("scale(.48)"));
 check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-compressed")')&&behavior.includes("ooc:requestwindowclose"));
 check("panels rise from bottom with ADT",lobby.includes('transition:"rise-from-bottom"')&&css.includes("@keyframes window-rise-from-bottom"));
-check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("Math.max(72,Math.min(132")&&css.includes("@keyframes window-dust-disintegration")&&css.includes("window-dust-particle 480ms"));
+check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("Math.max(72,Math.min(132")&&css.includes("@keyframes window-dust-disintegration")&&css.includes("window-dust-particle 460ms"));
 check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
 check("comets use physical viewport area",effects.includes("physicalWidth=width*pixelRatio")&&effects.includes("physicalHeight=height*pixelRatio")&&transitions.includes("this.renderer.width"));
 check("browser zoom is normalised with raw devicePixelRatio",effects.includes("pixelRatio=window.devicePixelRatio||1")&&effects.includes("physicalWidth=width*pixelRatio"));
