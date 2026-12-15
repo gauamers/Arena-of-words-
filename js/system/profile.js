@@ -16,7 +16,7 @@
       state.events=Array.isArray(saved.events)?saved.events.filter(item=>item&&typeof item.label==="string"&&Number.isFinite(item.at)).slice(0,5):[];
     }
   }catch(error){/* The live session remains usable when storage is unavailable. */}
-  const sessionStarted=now;
+  let sessionStarted=now;
   let checkpoint=now;
   let sessionSeconds=0;
   let timer=0;
@@ -53,7 +53,7 @@
     if(disposed)return;
     const stamp=Date.now();
     const delta=Math.max(0,Math.floor((stamp-checkpoint)/1000));
-    if(delta){state.totalSeconds+=delta;sessionSeconds+=delta;checkpoint=stamp;}
+    if(delta){state.totalSeconds+=delta;sessionSeconds+=delta;checkpoint=stamp;sessionStarted=stamp;}
     state.lastVisit=stamp;
     try{localStorage.setItem(KEY,JSON.stringify(state));}catch(error){/* Do not interrupt the lobby if storage is full or blocked. */}
     render();
@@ -67,7 +67,7 @@
   },1000);
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){persist();}
-    else{checkpoint=Date.now();render();}
+    else{checkpoint=Date.now();sessionStarted=checkpoint;render();}
   });
   window.addEventListener("pagehide",()=>{
     if(disposed)return;

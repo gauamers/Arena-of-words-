@@ -140,7 +140,7 @@
         {x:x-18*s,y:y-10*s+sway*.12,r:1.8*s},
         {x:x+1*s,y:y,r:2.45*s}
       ];
-      c.strokeStyle="rgba(218,231,250,.58)";c.lineWidth:.85*s;c.beginPath();
+      c.strokeStyle="rgba(218,231,250,.58)";c.lineWidth=.85*s;c.beginPath();
       c.moveTo(nodes[0].x,nodes[0].y);c.quadraticCurveTo(x-18*s,y+2*s+sway*.2,nodes[1].x,nodes[1].y);c.lineTo(nodes[2].x,nodes[2].y);c.stroke();
       nodes.forEach((node,i)=>this.drawStar(node.x,node.y,node.r,fade*(i===2?1:.72),now*.0007+i));
       c.save();c.translate(x-5*s,y+1*s);

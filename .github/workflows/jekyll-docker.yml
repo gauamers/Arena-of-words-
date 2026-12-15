@@ -30,5 +30,6 @@ jobs:
           node --check js/assets/wallpaper/effects.js
           node --check js/assets/wallpaper/transitions.js
           node --check js/assets/wallpaper/system.js
+          node --check js/system/profile.js
       - name: Run project integrity checks
         run: node js/validate-project.mjs
