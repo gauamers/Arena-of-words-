@@ -298,10 +298,19 @@
 
   /* Low-height desktop windows keep the two-column composition but reduce only vertical rhythm. */
   @media (pointer: fine) and (orientation: landscape) and (max-height: 620px) and (min-width: 600px) {
-    .lobby { padding-block: max(.8rem, 2.5svh); column-gap: clamp(1rem, 3vw, 2.8rem); }
-    .hero__eyebrow { margin-block-end: .45rem; }
-    .hero__title { font-size: clamp(3.6rem, 10vh, 6.8rem); }
-    .hero__subline { margin-block-start: .55rem; }
+    .lobby {
+      grid-template-columns: minmax(0, 1.18fr) minmax(13rem, .82fr);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "hero navigation";
+      padding-block: max(.8rem, 2.5svh);
+      column-gap: clamp(1rem, 3vw, 2.8rem);
+    }
+    .hero { justify-items: start; }
+    .hero__copy { text-align: start; }
+    .hero__eyebrow { justify-content: flex-start; margin-block-end: .45rem; }
+    .hero__title { justify-content: flex-start; font-size: clamp(3.6rem, 10vh, 6.8rem); }
+    .hero__subline { justify-content: flex-start; margin-block-start: .55rem; text-align: start; }
+    .lobby-navigation { width: 100%; }
     .lobby-button { min-height: 3rem; }
   }
 
