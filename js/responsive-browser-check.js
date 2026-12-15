@@ -1,0 +1,143 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {spawn,spawnSync}=require("node:child_process");
+const fs=require("node:fs");
+const http=require("node:http");
+const os=require("node:os");
+const path=require("node:path");
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const candidates=["google-chrome","google-chrome-stable","chromium","chromium-browser"];
+const browser=candidates.find(name=>spawnSync("which",[name],{stdio:"ignore"}).status===0);
+if(!browser)throw new Error("Headless Chromium/Chrome is required for viewport matrix tests.");
+const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8"};
+const root=process.cwd();
+const server=http.createServer((req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+    const relative=pathname==="/"?"index.html":pathname.replace(/^\/+/,"");
+    const file=path.resolve(root,relative);
+    if(!file.startsWith(root+path.sep)&&file!==path.join(root,"index.html")){res.writeHead(403).end("Forbidden");return;}
+    if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end("Not found");return;}
+    res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"});
+    fs.createReadStream(file).pipe(res);
+  }catch{res.writeHead(400).end("Bad request");}
+});
+const pending=new Map();let commandId=0,socket;
+function command(method,params={}){
+  const id=++commandId;
+  return new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{pending.delete(id);reject(new Error("CDP timeout: "+method));},10000);
+    pending.set(id,{resolve,reject,timeout,method});
+    socket.send(JSON.stringify({id,method,params}));
+  });
+}
+async function evaluate(expression){
+  const response=await command("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+  if(response.exceptionDetails)throw new Error(response.exceptionDetails.text||"Browser evaluation failed");
+  return response.result?.value;
+}
+async function setViewport(width,height,mobile){
+  const params={width,height,deviceScaleFactor:1,mobile};
+  if(mobile)params.screenOrientation={type:width>=height?"landscapePrimary":"portraitPrimary",angle:width>=height?90:0};
+  await command("Emulation.setDeviceMetricsOverride",params);
+  await wait(100);
+}
+const snapshotExpression=[
+"(() => {",
+" const rect = selector => { const el=document.querySelector(selector); if(!el)return null; const r=el.getBoundingClientRect(); return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}; };",
+" const nav=document.querySelector('.lobby-navigation'); const navStyle=getComputedStyle(nav);",
+" const labels=[...document.querySelectorAll('.lobby-button__label')]; const buttons=[...document.querySelectorAll('.lobby-button')];",
+" return {width:innerWidth,height:innerHeight,scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),",
+" navDisplay:navStyle.display,navDirection:navStyle.flexDirection,navColumns:navStyle.gridTemplateColumns,areas:getComputedStyle(document.querySelector('.lobby')).gridTemplateAreas,",
+" hero:rect('.hero'),nav:rect('.lobby-navigation'),title:rect('.hero__title'),subtitle:rect('.hero__subline'),",
+" buttons:buttons.map(b=>{const r=b.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};}),",
+" labelFits:labels.every((el,i)=>el.scrollWidth<=buttons[i].clientWidth+1),",
+" labelFont:labels.length?parseFloat(getComputedStyle(labels[0]).fontSize):0,subtitleFont:parseFloat(getComputedStyle(document.querySelector('.hero__subline')).fontSize)};",
+"})()"
+].join("\n");
+const modalExpression=[
+"(() => {",
+" const d=document.querySelector('#section-window'); if(d.open)d.close(); d.showModal();",
+" const r=d.getBoundingClientRect(); const c=d.querySelector('.window__close').getBoundingClientRect();",
+" const result={left:r.left,right:r.right,top:r.top,bottom:r.bottom,closeLeft:c.left,closeRight:c.right,closeTop:c.top,closeBottom:c.bottom};",
+" d.close(); return result;",
+"})()"
+].join("\n");
+async function inspect(label,width,height,mobile,expected){
+  await setViewport(width,height,mobile);
+  const snap=await evaluate(snapshotExpression);
+  assert.ok(snap,label+": snapshot missing");
+  assert.ok(snap.scrollWidth<=snap.width+1,label+": unexpected horizontal overflow");
+  assert.ok(snap.hero?.width>0&&snap.nav?.width>0,label+": primary layout region missing");
+  assert.ok(snap.buttons.length===2&&snap.buttons.every(b=>b.width>0&&b.height>=44),label+": navigation targets are missing or too small");
+  assert.ok(snap.buttons.every(b=>b.left>=-1&&b.right<=snap.width+1),label+": button extends beyond viewport");
+  assert.ok(snap.labelFits,label+": button label overflows its control");
+  assert.ok(snap.subtitleFont>=16,label+": subtitle is below 16 CSS pixels");
+  assert.ok(snap.labelFont>=14,label+": button label is below 14 CSS pixels");
+  assert.ok(snap.title.bottom<=snap.subtitle.top+2,label+": subtitle overlaps title");
+  if(expected==="phone-portrait"){
+    assert.equal(snap.navDisplay,"flex",label+": phone navigation should use flex");
+    assert.equal(snap.navDirection,"column",label+": phone actions should be stacked");
+    assert.ok(snap.hero.bottom<=snap.nav.top+2,label+": phone actions should sit below the hero");
+  }else if(expected==="tablet-portrait"){
+    assert.equal(snap.navDisplay,"grid",label+": tablet navigation should use a two-up grid");
+    assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": tablet should have two action columns");
+  }else if(expected==="wide-layout"){
+    assert.ok(snap.hero.right<=snap.nav.left+2,label+": wide layout should use separate hero and action columns");
+  }
+  const modal=await evaluate(modalExpression);
+  assert.ok(modal.left>=-1&&modal.right<=snap.width+1,label+": modal exceeds horizontal viewport");
+  assert.ok(modal.top>=-1&&modal.bottom<=snap.height+1,label+": modal exceeds vertical viewport");
+  assert.ok(modal.closeLeft>=modal.left&&modal.closeRight<=modal.right+1&&modal.closeTop>=modal.top&&modal.closeBottom<=modal.bottom+1,label+": modal close control is outside panel");
+  process.stdout.write("PASS "+label+" ("+width+"x"+height+" CSS px)\n");
+}
+(async()=>{
+  const address=await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",()=>resolve(server.address()));});
+  const profile=fs.mkdtempSync(path.join(os.tmpdir(),"outext-chrome-"));
+  const portFile=path.join(profile,"DevToolsActivePort");
+  const child=spawn(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--no-first-run","--no-default-browser-check","--disable-background-networking","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--hide-scrollbars","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+  try{
+    for(let i=0;i<100&&!fs.existsSync(portFile);i++){if(child.exitCode!==null)throw new Error("Browser exited before DevTools started.");await wait(100);}
+    assert.ok(fs.existsSync(portFile),"Chrome DevTools did not start.");
+    const port=Number(fs.readFileSync(portFile,"utf8").split(/\s+/)[0]);
+    let targets;
+    for(let i=0;i<50;i++){try{targets=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();if(targets.some(t=>t.type==="page"))break;}catch{await wait(100);}}
+    const target=targets?.find(t=>t.type==="page");
+    assert.ok(target?.webSocketDebuggerUrl,"Chrome page target was not created.");
+    socket=new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve,reject)=>{socket.addEventListener("open",resolve,{once:true});socket.addEventListener("error",reject,{once:true});});
+    socket.addEventListener("message",event=>{
+      const message=JSON.parse(String(event.data));if(!message.id||!pending.has(message.id))return;
+      const item=pending.get(message.id);pending.delete(message.id);clearTimeout(item.timeout);
+      if(message.error)item.reject(new Error(item.method+": "+message.error.message));else item.resolve(message.result||{});
+    });
+    await command("Page.enable");await command("Runtime.enable");
+    await command("Page.navigate",{url:"http://127.0.0.1:"+address.port+"/index.html"});
+    for(let i=0;i<100;i++){if(await evaluate("document.readyState==='complete'").catch(()=>false))break;await wait(50);}
+    await evaluate("document.fonts && document.fonts.ready");await wait(180);
+    const matrix=[
+      {name:"smartphone narrow",width:320,height:568,mobile:true,expected:"phone-portrait"},
+      {name:"smartphone standard",width:375,height:812,mobile:true,expected:"phone-portrait"},
+      {name:"smartphone large",width:430,height:932,mobile:true,expected:"phone-portrait"},
+      {name:"smartphone landscape",width:844,height:390,mobile:true,expected:"wide-layout"},
+      {name:"tablet portrait",width:768,height:1024,mobile:true,expected:"tablet-portrait"},
+      {name:"tablet landscape",width:1024,height:768,mobile:true,expected:"wide-layout"},
+      {name:"compact notebook",width:1280,height:720,mobile:false,expected:"wide-layout"},
+      {name:"desktop",width:1440,height:900,mobile:false,expected:"wide-layout"},
+      {name:"large desktop",width:1920,height:1080,mobile:false,expected:"wide-layout"},
+      {name:"ultrawide",width:2560,height:1080,mobile:false,expected:"wide-layout"}
+    ];
+    for(const item of matrix)await inspect(item.name,item.width,item.height,item.mobile,item.expected);
+    for(const zoom of [80,90,100,110,125,150,175,200]){
+      const width=Math.round(1440/(zoom/100)),height=Math.round(900/(zoom/100));
+      await inspect("browser zoom equivalent "+zoom+"%",width,height,false,"wide-layout");
+    }
+    process.stdout.write("\n18 Chromium viewport/modal scenarios passed. Zoom values use equivalent CSS viewport sizes, not a change to browser zoom settings.\n");
+  }finally{
+    try{socket?.close();}catch{}
+    for(const item of pending.values()){clearTimeout(item.timeout);item.reject(new Error("Browser session closed"));}
+    child.kill("SIGTERM");
+    await new Promise(resolve=>server.close(resolve));
+    fs.rmSync(profile,{recursive:true,force:true});
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});
