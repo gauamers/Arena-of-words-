@@ -97,8 +97,10 @@ check("cool constellation background and canvas are preserved",
   html.includes('id="ambient-canvas"') &&
   style.includes(".ambient-field__canvas") &&
   read("js/assets/wallpaper/effects.js").includes("ctx.lineTo(b.x,b.y)"));
-check("no warm accent palette remains in primary controls",
-  style.includes("linear-gradient(135deg, #fff 0%, #eaf7ff 48%, #dce5ff 100%)") &&
+check("primary and secondary controls use the established cool white surfaces",
+  style.includes("rgb(255 255 255 / 99%)") &&
+  style.includes("#f5f8fc") &&
+  style.includes("#eaf6ff") &&
   !/#(?:e94f69|ff8c78|f15d78|a94379)/i.test(style));
 check("Visualization Core loads before the visual modules and lobby",
   html.indexOf("./js/system/visualization.js") > html.indexOf("./js/system/behavior.js") &&
