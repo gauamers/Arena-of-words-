@@ -61,6 +61,17 @@ check("adaptive compositions cover phone, tablet, desktop and ultrawide",
 check("landscape phones and short desktop viewports have a distinct composition",
   responsive.includes("(max-height: 600px) and (orientation: landscape)") &&
   responsive.includes("(max-height: 720px) and (orientation: landscape)"));
+check("touch desktop-site mode has its own portrait composition",
+  responsive.includes("(pointer: coarse) and (min-width: 900px) and (orientation: portrait) and (max-aspect-ratio: 7/10)") &&
+  responsive.includes(".lobby-navigation") && responsive.includes("grid-template-areas: \"hero\" \"navigation\""));
+check("touch landscape, compact windows and near-square displays have dedicated layouts",
+  responsive.includes("(pointer: coarse) and (orientation: landscape)") &&
+  responsive.includes("(max-width: 899px) and (orientation: landscape) and (min-height: 600px)") &&
+  responsive.includes("(min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10)"));
+check("browser matrix emulates touch and includes desktop-site phone dimensions",
+  read("js/responsive-browser-check.js").includes("Emulation.setTouchEmulationEnabled") &&
+  read("js/responsive-browser-check.js").includes("smartphone desktop-site portrait") &&
+  read("js/responsive-browser-check.js").includes("touch foldable near-square"));
 check("modal is bounded by viewport and its content can scroll internally",
   style.includes("max-height: min(88dvh, 56rem)") &&
   style.includes("overscroll-behavior: contain") && style.includes("overflow: auto"));
