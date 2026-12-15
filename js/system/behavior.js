@@ -62,12 +62,28 @@ const shimmer=context.createOscillator(),sg=context.createGain();shimmer.type="s
 }catch(error){try{context?.close();}catch(ignored){/* Optional sound. */}}
 }
 function closeButton(b){
-if(b.dataset.closeAnimationRunning==="true")return;b.dataset.closeAnimationRunning="true";let done=false,timer=0,handler;
-const cleanup=()=>{if(done)return;done=true;clearLater(timer);if(handler)b.removeEventListener("animationend",handler);b.classList.remove("is-close-activating");delete b.dataset.closeAnimationRunning;cleanups.delete(cleanup);};
+if(b.dataset.closeAnimationRunning==="true")return;
+b.dataset.closeAnimationRunning="true";
+let done=false,timer=0,handler;
+const cleanup=()=>{
+ if(done)return;done=true;clearLater(timer);
+ if(handler)b.removeEventListener("animationend",handler);
+ delete b.dataset.closeAnimationRunning;cleanups.delete(cleanup);
+};
 const lease=central.requestNow({id:"window-close-button",type:"ADS",resources:["button:window-close"],conflictsWith:["panel-open","panel-close"],priority:80,conflictMode:"selective",onStop:cleanup});
 if(!lease){delete b.dataset.closeAnimationRunning;return;}
-const finish=()=>{if(done||!lease.active)return;cleanup();lease.release("close-control-finished");window.dispatchEvent(new CustomEvent("ooc:requestwindowclose",{detail:{sourceButton:b}}));};
-handler=e=>{if(e.target===b)finish();};cleanups.add(cleanup);b.classList.remove("is-close-activating");void b.offsetWidth;b.addEventListener("animationend",handler);b.classList.add("is-close-activating");playCloseSound();timer=later(finish,360);
+const finish=()=>{
+ if(done||!lease.active)return;
+ cleanup();lease.release("close-control-compressed");
+ window.dispatchEvent(new CustomEvent("ooc:requestwindowclose",{detail:{sourceButton:b}}));
+};
+handler=e=>{if(e.target===b)finish();};
+cleanups.add(cleanup);
+b.classList.remove("is-close-activating");void b.offsetWidth;
+b.addEventListener("animationend",handler);
+b.classList.add("is-close-activating");
+playCloseSound();
+timer=later(finish,150);
 }
 function beginPress(b,source,pointerId=null,key=null){
 if(press)endPress(press,false);const p={button:b,source,pointerId,key,timer:0,lease:null};press=p;b.classList.add("is-pressing");
