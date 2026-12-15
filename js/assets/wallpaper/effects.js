@@ -3,7 +3,7 @@
 "use strict";
 const cfg=window.OOCWallpaper?.config;if(!cfg)return;
 const TAU=Math.PI*2,random=(min,max)=>min+Math.random()*(max-min);
-const palette=["#72d7e8","#9d91ff","#f18eae","#f3c47b","#8ed9bd"];
+const palette=["#72d7e8","#9d91ff","#8ab8ff","#8ed9bd","#b7c8ff"];
 class Renderer{
  constructor(canvas){
   this.canvas=canvas;this.ctx=canvas?.getContext("2d",{alpha:true,desynchronized:true})||canvas?.getContext("2d",{alpha:true});
