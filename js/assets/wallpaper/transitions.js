@@ -1,4 +1,4 @@
-/* Spaced launch scheduler: count follows available CSS viewport area. */
+/* Adaptive launch sequence: 2–60 comets, completed within eight seconds. */
 (() => {
 "use strict";
 const cfg=window.OOCWallpaper?.config;if(!cfg)return;
@@ -17,11 +17,12 @@ play(){
  if(this.disposed||this.active||!this.renderer)return;
  this.active=true;
  const count=this.getCount();this.cometCount=count;
- const ratio=(count-cfg.minComets)/Math.max(1,cfg.maxComets-cfg.minComets);
- const gap=cfg.maxCometGap-ratio*(cfg.maxCometGap-cfg.minCometGap);
+ const launchWindow=Math.min(cfg.cometLaunchWindow,5200);
  let latestEnd=0;
  for(let i=0;i<count;i++){
-  const delay=i===0?0:i*gap*(.9+Math.random()*.2);
+  const progress=count<=1?0:i/(count-1);
+  const jitter=(Math.random()-.5)*Math.min(45,launchWindow/Math.max(1,count));
+  const delay=Math.max(0,Math.min(launchWindow,progress*launchWindow+jitter));
   const result=this.renderer.addConstellation(delay,i,count);
   if(result)latestEnd=Math.max(latestEnd,result.delay+result.duration);
  }
@@ -30,7 +31,7 @@ play(){
   if(this.disposed||token!==this.token)return;
   this.active=false;
   this.schedule(cfg.constellationIntervalMin+Math.random()*(cfg.constellationIntervalMax-cfg.constellationIntervalMin));
- },Math.max(1000,latestEnd+180));
+ },Math.min(8000,Math.max(1000,latestEnd+180)));
 }
 cancel(){++this.token;clearTimeout(this.timer);this.timer=0;this.active=false;this.cometCount=0;this.renderer?.clear();}
 dispose(){this.cancel();this.disposed=true;}
