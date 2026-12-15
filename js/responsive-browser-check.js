@@ -120,10 +120,18 @@ async function inspect(label,width,height,mobile,expected,touch=false){
   const address=await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",()=>resolve(server.address()));});
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),"outext-chrome-"));
   const portFile=path.join(profile,"DevToolsActivePort");
-  const child=spawn(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--no-first-run","--no-default-browser-check","--disable-background-networking","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--hide-scrollbars","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+  const child=spawn(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-extensions","--disable-features=Translate,BackForwardCache","--no-zygote","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--hide-scrollbars","--user-data-dir="+profile,"about:blank"],{stdio:["ignore","ignore","pipe"]});
+  const browserErrors=[];
+  child.stderr?.on("data",chunk=>browserErrors.push(String(chunk)));
+  let browserSpawnError=null;
+  child.once("error",error=>{browserSpawnError=error;});
   try{
-    for(let i=0;i<100&&!fs.existsSync(portFile);i++){if(child.exitCode!==null)throw new Error("Browser exited before DevTools started.");await wait(100);}
-    assert.ok(fs.existsSync(portFile),"Chrome DevTools did not start.");
+    for(let i=0;i<250&&!fs.existsSync(portFile);i++){
+      if(child.exitCode!==null)throw new Error("Browser exited before DevTools started (code "+child.exitCode+"). "+browserErrors.join("").slice(-2500));
+      if(browserSpawnError)throw new Error("Browser could not start: "+browserSpawnError.message);
+      await wait(100);
+    }
+    assert.ok(fs.existsSync(portFile),"Chrome DevTools did not start. "+browserErrors.join("").slice(-3000));
     const port=Number(fs.readFileSync(portFile,"utf8").split(/\s+/)[0]);
     let targets;
     for(let i=0;i<50;i++){try{targets=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();if(targets.some(t=>t.type==="page"))break;}catch{await wait(100);}}
