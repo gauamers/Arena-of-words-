@@ -1,7 +1,7 @@
 /* ADT — universal press response and temporary interaction lock */
 (() => {
 "use strict";
-const LOCK_DURATION=1500,LONG_PRESS_THRESHOLD=620,layer=document.querySelector("#particle-layer"),app=document.querySelector("#app");
+const LOCK_DURATION=2000,LONG_PRESS_THRESHOLD=620,layer=document.querySelector("#particle-layer"),app=document.querySelector("#app");
 let pressed=null,locked=false,lockTimer=0,shield=null,allowedButton=null,allowedTimer=0;
 const cleanupTimers=new Set();
 function buttonFrom(target){return target instanceof Element?target.closest("button"):null;}
