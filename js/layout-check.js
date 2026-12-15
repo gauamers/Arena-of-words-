@@ -12,12 +12,14 @@ test("data utility and slogan removed",!document.querySelector("[data-navigation
 test("dialog remains accessible",Boolean(dialog?.getAttribute("aria-labelledby")&&dialog?.getAttribute("aria-describedby")));
 test("ambient canvas exists",Boolean(document.querySelector("#effect-canvas")));
 test("star density increased",window.OOCWallpaper?.config?.mobileStars>=72&&window.OOCWallpaper?.config?.desktopStars>=112);
+test("comet density scales from 3 to 50",window.OOCWallpaper?.config?.minComets===3&&window.OOCWallpaper?.config?.maxComets===50);
+test("page text cannot be selected",getComputedStyle(document.body).userSelect==="none"||getComputedStyle(document.querySelector("h1")).userSelect==="none");
 test("pinch zoom enabled",!/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1(?:\.0)?(?:\s|,|$)/i.test(document.querySelector('meta[name="viewport"]')?.content||""));
 test("vertical scrolling is not locked",getComputedStyle(document.body).overflowY!=="hidden"&&getComputedStyle(root).overflowY!=="hidden");
 test("horizontal scrolling is not locked",getComputedStyle(document.body).overflowX!=="hidden"&&getComputedStyle(root).overflowX!=="hidden");
 test("app follows document flow",getComputedStyle(app).position!=="fixed"&&getComputedStyle(app).overflow!=="hidden");
 test("ADT controller available",Boolean(window.OutOfContextADT));
-test("ADT lock lasts 1500ms",window.OutOfContextADT?.duration===1500);
+test("ADT lock lasts 2000ms",window.OutOfContextADT?.duration===2000);
 test("motion preference API exists",Boolean(window.OutOfContextPreferences));
 const failed=checks.filter(x=>!x.passed);console.table(checks);return{passed:checks.length-failed.length,failed:failed.length,total:checks.length,checks};
 })();
