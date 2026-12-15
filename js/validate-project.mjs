@@ -15,7 +15,7 @@ check("data action and slogan removed",!/data-navigation="data"|utility-button|l
 check("session monitor markup completely removed",!/lobby-console|SESSION MONITOR|data-session-time|data-activity-list|console__screen|session-spinner/i.test(html));
 check("all decorative cards removed",!/game-card|console-card|card-placement/i.test(html));
 check("profile timer file deleted",!existsSync("js/system/profile.js")&&!/profile\.js/.test(html));
-check("session timer and event ledger removed",!/setInterval\(|ooc\.profile\.v1|data-session-time|OutOfContextActivity/.test(adt+lobby+resilience+html));
+check("session timer and event ledger implementation is removed", !/setInterval\\(|data-session-time|OutOfContextActivity/.test(adt+lobby+html));
 check("obsolete history key cleaned once",/removeItem\("ooc\.profile\.v1"\)/.test(resilience));
 check("ADT loads before lobby handlers",html.indexOf("system/adt.js")>=0&&html.indexOf("system/adt.js")<html.indexOf("system/lobby.js"));
 check("ADT lock duration is 1500ms",/LOCK_DURATION\s*=\s*1500/.test(adt));

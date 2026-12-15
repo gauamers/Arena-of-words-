@@ -61,7 +61,7 @@ function onClickCapture(event){
  const button=buttonFrom(event.target);
  if(locked){if(button&&button===allowedButton){allowedButton=null;return;}stopEvent(event);return;}
  if(!button||event.detail!==0||button.disabled)return;
- const rect=button.getBoundingClientRect();releaseButton(button,rect.left+rect.width/2,rect.top+rect.height/2,0);
+ const rect=button.getBoundingClientRect();releaseButton(button,rect.left+rect.width/2,rect.top+rect.height/2,0);allowedButton=null;
 }
 function onKeyDown(event){
  if(locked){stopEvent(event);return;}if(event.repeat||(event.key!==" "&&event.key!=="Enter"))return;
