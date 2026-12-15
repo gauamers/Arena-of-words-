@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -26,12 +28,15 @@ jobs:
           node --check js/system/behavior.js
           node --check js/system/lobby.js
           node --check js/layout-check.js
+          node --check js/responsive-browser-check.js
           node --check js/system/languageengine.js
           node --check js/assets/wallpaper/config.js
           node --check js/assets/wallpaper/eligibility.js
           node --check js/assets/wallpaper/effects.js
           node --check js/assets/wallpaper/system.js
       - name: Run adaptive layout and project integrity checks
-        run: node js/layout-check.js
+        run: |
+          node js/layout-check.js
+          node js/responsive-browser-check.js
       - name: Check patch whitespace
         run: git diff --check HEAD^ HEAD
