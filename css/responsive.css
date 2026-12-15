@@ -56,7 +56,7 @@
     }
     .hero__eyebrow { font-size: .68rem; letter-spacing: .13em; margin-block-end: .65rem; }
     .hero__title { font-size: clamp(3.1rem, 13vw, 3.85rem); line-height: .88; }
-    .hero__subline { font-size: .96rem; margin-block-start: .55rem; gap: .12rem .55rem; }
+    .hero__subline { font-size: 1rem; margin-block-start: .5rem; gap: .12rem .55rem; }
     .word-switch { min-height: 2rem; min-width: 0; }
     .lobby-navigation { width: min(100%, 25rem); gap: .55rem; }
     .lobby-button { min-height: 3.35rem; padding: .78rem .7rem; font-size: .9rem; letter-spacing: .075em; }
