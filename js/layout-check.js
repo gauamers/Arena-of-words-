@@ -45,8 +45,8 @@ check("resource locks use ownership tokens",central.includes("tokenOwners")&&cen
 check("ADT priority protects higher-priority animations",central.includes('incoming.type==="ADT"')&&central.includes("incoming.priority>r.priority"));
 check("ADS interrupts only explicitly targeted animations",central.includes('incoming.type==="ADS"')&&central.includes("c.namedByIncoming"));
 check("lifecycle supports safe suspension and resumption",central.includes("function suspendRecord")&&central.includes("function tryResume")&&central.includes("onSuspend")&&central.includes("onResume"));
-check("normal clicks create a contained ADP ripple",behavior.includes('type:"ADP"')&&system.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
-check("the old full-screen press wave is no longer created",!behavior.includes("createWallpaperWave")&&!system.includes("adt-shockwave__ring"));
+check("normal clicks create a contained ADP ripple",behavior.includes('type:"ADP"')&&behavior.includes("b.append(wave)")&&css.includes(".button-wave{position:absolute"));
+check("the old full-screen press wave is no longer created",!behavior.includes("createWallpaperWave")&&!css.includes("adt-shockwave__ring"));
 check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(adt));
 check("only lobby buttons use press/release interaction",behavior.includes('b.classList.contains("lobby-button")')&&system.includes("is-long-pressing"));
 check("X uses ADS spring and short water-like sound",behavior.includes('type:"ADS"')&&system.includes("playCloseSound")&&css.includes("@keyframes close-button-spring"));
