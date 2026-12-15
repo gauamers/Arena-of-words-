@@ -10,20 +10,24 @@
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/responsive.css">
   <script src="./js/system/resilience.js" defer></script>
+  <script src="./js/assets/wallpaper/config.js" defer></script>
+  <script src="./js/assets/wallpaper/eligibility.js" defer></script>
+  <script src="./js/assets/wallpaper/effects.js" defer></script>
+  <script src="./js/assets/wallpaper/transitions.js" defer></script>
+  <script src="./js/assets/wallpaper/system.js" defer></script>
   <script src="./js/system/lobby.js" defer></script>
 </head>
 <body>
   <div class="environment" aria-hidden="true">
     <div class="environment__light environment__light--one"></div>
     <div class="environment__light environment__light--two"></div>
-    <div class="environment__grain"></div>
-    <div class="environment__grid"></div>
+    <div class="environment__grain"></div><div class="environment__grid"></div>
     <div class="environment__ring environment__ring--one"></div>
     <div class="environment__ring environment__ring--two"></div>
     <div class="environment__cross environment__cross--one"></div>
     <div class="environment__cross environment__cross--two"></div>
   </div>
-
+  <div class="global-effects" id="particle-layer" aria-hidden="true"><canvas class="effect-canvas" id="effect-canvas"></canvas></div>
   <div class="app" id="app">
     <header class="header">
       <a class="brand" href="./" aria-label="Out of context home">
@@ -31,10 +35,11 @@
         <span class="brand__name">OUT OF CONTEXT</span>
       </a>
       <div class="header__right">
-        <span class="header__status"><i></i> LOBBY</span>
+        <button class="utility-button" type="button" data-navigation="data" aria-controls="section-window" aria-haspopup="dialog">
+          <span class="utility-button__symbol" aria-hidden="true">⌁</span><span>DATA</span>
+        </button>
       </div>
     </header>
-
     <main class="lobby" id="lobby-display">
       <section class="hero" aria-labelledby="lobby-title">
         <div class="hero__copy">
@@ -42,108 +47,55 @@
           <h1 class="hero__title" id="lobby-title">Out of<br><em>context.</em></h1>
           <div class="hero__subline">
             <span class="hero__subline-prefix">THINK IT.</span>
-            <span class="word-switch">
-              <span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span>
-            </span>
+            <span class="word-switch"><span class="word-switch__word" data-rotating-word aria-live="off">BREAK IT DOWN</span></span>
           </div>
         </div>
-
-        <div class="hero__art" aria-label="Illustrated Out of context cards">
+        <div class="hero__art" aria-label="Two illustrated Out of context cards">
           <div class="art__halo" aria-hidden="true"></div>
           <div class="art__orbit art__orbit--one" aria-hidden="true"></div>
           <div class="art__orbit art__orbit--two" aria-hidden="true"></div>
           <div class="art__orbit art__orbit--three" aria-hidden="true"></div>
-
           <div class="card-environment" id="card-environment">
-            <div class="orbital-stars" id="orbital-stars" aria-hidden="true">
-              <span class="orbital-star" data-star-id="star-01">✦</span>
-              <span class="orbital-star" data-star-id="star-02">✧</span>
-              <span class="orbital-star" data-star-id="star-03">✦</span>
-              <span class="orbital-star" data-star-id="star-04">✧</span>
-              <span class="orbital-star" data-star-id="star-05">✦</span>
-              <span class="orbital-star" data-star-id="star-06">✧</span>
+            <div class="orbital-stars" aria-hidden="true">
+              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
+              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
+              <span class="orbital-star">✦</span><span class="orbital-star">✧</span>
             </div>
-
             <article class="game-card game-card--back" aria-label="A different point of view">
               <div class="game-card__inner">
                 <div class="game-card__top"><span>PERSPECTIVE</span></div>
-                <div class="game-card__symbol" aria-hidden="true">
-                  <span class="symbol__orbit"></span>
-                  <span class="symbol__core">↗</span>
-                  <span class="symbol__spark">✧</span>
-                </div>
-                <div class="game-card__wording">
-                  <span class="game-card__caption">A DIFFERENT POINT OF VIEW</span>
-                  <strong>CONTEXT</strong>
-                </div>
+                <div class="game-card__symbol" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">↗</span><span class="symbol__spark">✧</span></div>
+                <div class="game-card__wording"><span class="game-card__caption">A DIFFERENT POINT OF VIEW</span><strong>CONTEXT</strong></div>
                 <div class="game-card__bottom"><span>LOOK AGAIN</span></div>
               </div>
             </article>
-
             <article class="game-card game-card--front" aria-label="Nothing is just a word">
               <div class="game-card__inner">
                 <div class="game-card__top"><span>LANGUAGE</span></div>
-                <div class="game-card__symbol game-card__symbol--front" aria-hidden="true">
-                  <span class="symbol__orbit"></span>
-                  <span class="symbol__core">✳</span>
-                  <span class="symbol__spark">✦</span>
-                </div>
-                <div class="game-card__wording">
-                  <span class="game-card__caption">NOTHING IS JUST A WORD</span>
-                  <strong>CONTEXT.</strong>
-                </div>
+                <div class="game-card__symbol game-card__symbol--front" aria-hidden="true"><span class="symbol__orbit"></span><span class="symbol__core">✳</span><span class="symbol__spark">✦</span></div>
+                <div class="game-card__wording"><span class="game-card__caption">NOTHING IS JUST A WORD</span><strong>CONTEXT.</strong></div>
                 <div class="game-card__bottom"><span>MEANING IN MOTION</span></div>
               </div>
             </article>
           </div>
         </div>
       </section>
-
       <nav class="lobby-navigation" aria-label="Main navigation">
         <button class="lobby-button lobby-button--primary" type="button" data-navigation="play" aria-controls="section-window" aria-haspopup="dialog">
-          <span class="lobby-button__symbol" aria-hidden="true">↗</span>
-          <span>Play</span>
+          <span class="lobby-button__symbol" aria-hidden="true">↗</span><span class="lobby-button__label">PLAY</span>
         </button>
-        <button class="lobby-button" type="button" data-navigation="challenges" aria-controls="section-window" aria-haspopup="dialog">
-          <span class="lobby-button__symbol" aria-hidden="true">✳</span>
-          <span>Challenges</span>
-        </button>
-        <button class="lobby-button" type="button" data-navigation="data" aria-controls="section-window" aria-haspopup="dialog">
-          <span class="lobby-button__symbol" aria-hidden="true">⌁</span>
-          <span>Data</span>
+        <button class="lobby-button" type="button" data-navigation="achievements" aria-controls="section-window" aria-haspopup="dialog">
+          <span class="lobby-button__symbol" aria-hidden="true">✧</span><span class="lobby-button__label">ACHIEVEMENTS</span>
         </button>
       </nav>
-
-      <div class="lobby__microcopy" aria-hidden="true">
-        <span>THINK DIFFERENTLY</span>
-        <span class="microcopy__dot"></span>
-        <span>UNDERSTAND DEEPLY</span>
-      </div>
+      <div class="lobby__microcopy" aria-hidden="true"><span>THINK DIFFERENTLY</span><span class="microcopy__dot"></span><span>UNDERSTAND DEEPLY</span></div>
     </main>
-
-    <footer class="footer">
-      <span>OUT OF CONTEXT</span>
-      <span class="footer__centre">LANGUAGE · STRATEGY · DISCOVERY</span>
-      <span>THINK BEYOND</span>
-    </footer>
+    <footer class="footer"><span>OUT OF CONTEXT</span><span class="footer__centre">LANGUAGE · STRATEGY · DISCOVERY</span><span>THINK BEYOND</span></footer>
   </div>
-
-  <div class="global-effects" id="particle-layer" aria-hidden="true">
-    <canvas class="effect-canvas" id="effect-canvas"></canvas>
-  </div>
-
   <dialog class="section-window" id="section-window" aria-labelledby="window-title" aria-describedby="window-copy">
     <div class="window__frame">
-      <div class="window__bar">
-        <span class="window__bar-title">OUT OF CONTEXT</span>
-        <button class="window__close" type="button" data-window-close aria-label="Close window">×</button>
-      </div>
-      <div class="window__body">
-        <span class="window__eyebrow" id="window-eyebrow">LOBBY</span>
-        <h2 id="window-title">Welcome.</h2>
-        <p id="window-copy">A new way to look at language.</p>
-        <div class="window__footer"><span>OUT OF CONTEXT</span><span>DISCOVER MORE</span></div>
-      </div>
+      <div class="window__bar"><span class="window__bar-title">OUT OF CONTEXT</span><button class="window__close" type="button" data-window-close aria-label="Close window">×</button></div>
+      <div class="window__body"><span class="window__eyebrow" id="window-eyebrow">LOBBY</span><h2 id="window-title">Welcome.</h2><p id="window-copy">A new way to look at language.</p><div class="window__footer"><span>OUT OF CONTEXT</span><span>DISCOVER MORE</span></div></div>
     </div>
   </dialog>
 </body>

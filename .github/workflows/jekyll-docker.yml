@@ -25,5 +25,10 @@ jobs:
           node --check js/system/lobby.js
           node --check js/system/resilience.js
           node --check js/layout-check.js
+          node --check js/assets/wallpaper/config.js
+          node --check js/assets/wallpaper/eligibility.js
+          node --check js/assets/wallpaper/effects.js
+          node --check js/assets/wallpaper/transitions.js
+          node --check js/assets/wallpaper/system.js
       - name: Run project integrity checks
         run: node js/validate-project.mjs

@@ -9,6 +9,7 @@
   const app = document.querySelector("#app");
   const lobby = document.querySelector("#lobby-display");
   const navigation = document.querySelector(".lobby-navigation");
+  const utilityNavigation = document.querySelector(".header__right");
   const hero = document.querySelector(".hero");
   const footer = document.querySelector(".footer");
   const dialog = document.querySelector("#section-window");
@@ -162,7 +163,7 @@
     const footerInsideApp = Boolean(footerBox && footerBox.bottom <= appBox.bottom + 2 && footerBox.height > 0);
     const heroPresent = Boolean(heroBox && heroBox.width > 0 && heroBox.height > 0);
     const navButtons = [...(navigation?.querySelectorAll("button[data-navigation]") || [])];
-    const navButtonsVisible = navButtons.length === 3 && navButtons.every((button) => {
+    const navButtonsVisible = navButtons.length === 2 && navButtons.every((button) => {
       const rect = button.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 &&
         rect.left >= appBox.left - 2 && rect.right <= appBox.right + 2;
@@ -186,7 +187,11 @@
     record("navigation-within-safe-horizontal-area", Boolean(navBox && navBox.right <= appBox.right + 2));
     record("footer-within-app", footerInsideApp);
     record("hero-present", heroPresent);
-    record("navigation-controls-present", navButtons.length === 3);
+    record("primary-navigation-count", navButtons.length === 2);
+    const utilityButton = utilityNavigation?.querySelector('button[data-navigation="data"]');
+    const utilityRect = utilityButton?.getBoundingClientRect();
+    record("secondary-data-access-visible", Boolean(utilityRect && utilityRect.width > 0 && utilityRect.height > 0));
+    record("primary-navigation-centred", Boolean(navBox && Math.abs((navBox.right - navBox.width / 2) - (appBox.left + appBox.width / 2)) < appBox.width * .25));
     record("dialog-available", Boolean(dialog));
     record("reduced-motion-detected", true, effectiveReducedMotion() ? "reduce" : "full");
     record("coarse-pointer-detected", true, coarsePointerQuery.matches ? "coarse" : "fine");
