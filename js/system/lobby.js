@@ -1,8 +1,4 @@
-/* =========================================================
-   OUT OF CONTEXT — LOBBY INTERACTIONS
-   Full-page composition / rotating phrase / section windows
-========================================================= */
-
+/* OUT OF CONTEXT — lobby interactions */
 (() => {
   "use strict";
 
@@ -18,44 +14,39 @@
     play: {
       eyebrow: "THE MAIN EXPERIENCE",
       title: "The arena is waiting.",
-      copy: "The main game will live here. This space will become available when the game experience is ready."
+      copy: "The main experience will open here."
     },
     challenges: {
       eyebrow: "CHALLENGES",
       title: "A different kind of progress.",
-      copy: "Challenges and achievements will have their own space in a later stage of development."
+      copy: "Discover challenges designed to make you think differently."
     },
     data: {
       eyebrow: "YOUR JOURNEY",
-      title: "Everything in context.",
-      copy: "Your progress and personal data will be organised here in a future update."
+      title: "Your progress, in context.",
+      copy: "Your personal progress and collected discoveries will live here."
     }
   };
 
-  function openSection(sectionId, trigger) {
-    const section = sections[sectionId];
-
+  function openSection(id) {
+    const section = sections[id];
     if (!section || !dialog || !title || !eyebrow || !copy) return;
 
     eyebrow.textContent = section.eyebrow;
     title.textContent = section.title;
     copy.textContent = section.copy;
-    dialog.dataset.lastSection = sectionId;
 
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
-
-    if (trigger) dialog.dataset.lastTrigger = sectionId;
   }
 
   function closeWindow() {
     if (!dialog) return;
-
-    if (typeof dialog.close === "function") {
-      if (dialog.open) dialog.close();
+    if (typeof dialog.close === "function" && dialog.open) {
+      dialog.close();
     } else {
       dialog.removeAttribute("open");
     }
@@ -64,8 +55,7 @@
   navigation?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-navigation]");
     if (!button || !navigation.contains(button)) return;
-
-    openSection(button.dataset.navigation, button);
+    openSection(button.dataset.navigation);
   });
 
   closeButton?.addEventListener("click", closeWindow);
@@ -75,11 +65,10 @@
   });
 
   dialog?.addEventListener("close", () => {
-    const lastSection = dialog.dataset.lastSection;
-    const trigger = navigation?.querySelector(
-      '[data-navigation="' + lastSection + '"]'
-    );
-    trigger?.focus();
+    const activeId = dialog.returnValue;
+    if (activeId) navigation?.querySelector(
+      '[data-navigation="' + activeId + '"]'
+    )?.focus();
   });
 
   if (rotatingWord) {
@@ -91,57 +80,66 @@
       "TAKE IT IN"
     ];
 
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let phraseIndex = 0;
-    let rotationTimer = null;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    let swapTimer = 0;
+    let running = false;
 
-    function showNextPhrase() {
-      phraseIndex = (phraseIndex + 1) % phrases.length;
+    function clearTimers() {
+      window.clearTimeout(timer);
+      window.clearTimeout(swapTimer);
+      timer = 0;
+      swapTimer = 0;
+    }
 
-      if (reducedMotion.matches) {
+    function scheduleNext() {
+      clearTimers();
+      if (!running || document.hidden || motionPreference.matches) return;
+      timer = window.setTimeout(changePhrase, 3000);
+    }
+
+    function changePhrase() {
+      if (!running || document.hidden || motionPreference.matches) return;
+
+      rotatingWord.classList.add("is-changing");
+      swapTimer = window.setTimeout(() => {
+        phraseIndex = (phraseIndex + 1) % phrases.length;
         rotatingWord.textContent = phrases[phraseIndex];
+        rotatingWord.classList.remove("is-changing");
+        scheduleNext();
+      }, 180);
+    }
+
+    function start() {
+      running = true;
+      if (motionPreference.matches) {
+        rotatingWord.textContent = phrases[phraseIndex];
+        clearTimers();
         return;
       }
-
-      rotatingWord.classList.add("is-leaving");
-
-      window.setTimeout(() => {
-        rotatingWord.textContent = phrases[phraseIndex];
-        rotatingWord.classList.remove("is-leaving");
-
-        rotatingWord.style.animation = "none";
-        void rotatingWord.offsetWidth;
-        rotatingWord.style.animation = "";
-      }, 260);
+      scheduleNext();
     }
 
-    function startRotation() {
-      if (rotationTimer || reducedMotion.matches) return;
-      rotationTimer = window.setInterval(showNextPhrase, 2800);
+    function stop() {
+      running = false;
+      clearTimers();
+      rotatingWord.classList.remove("is-changing");
     }
-
-    function stopRotation() {
-      if (!rotationTimer) return;
-      window.clearInterval(rotationTimer);
-      rotationTimer = null;
-    }
-
-    startRotation();
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        stopRotation();
+      if (document.hidden) stop();
+      else start();
+    });
+
+    motionPreference.addEventListener?.("change", () => {
+      if (motionPreference.matches) {
+        stop();
       } else {
-        startRotation();
+        start();
       }
     });
 
-    reducedMotion.addEventListener?.("change", () => {
-      if (reducedMotion.matches) {
-        stopRotation();
-      } else {
-        startRotation();
-      }
-    });
+    start();
   }
 })();
