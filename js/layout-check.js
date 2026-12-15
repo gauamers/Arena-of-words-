@@ -30,7 +30,6 @@ if(typeof require==="function"&&typeof process!=="undefined"){
 "use strict";
 const {readFileSync,existsSync}=require("node:fs");
 const assert=require("node:assert/strict");
-import{readFileSync}from"node:fs";import assert from"node:assert/strict";
 const read=p=>readFileSync(p,"utf8"),html=read("index.html"),css=read("css/style.css"),responsive=read("css/responsive.css"),central=read("js/system/system.js"),system=central,lobby=read("js/system/lobby.js"),wallpaper=read("js/assets/wallpaper/system.js"),config=read("js/assets/wallpaper/config.js"),effects=read("js/assets/wallpaper/effects.js"),transitions=read("js/assets/wallpaper/transitions.js");
 let passed=0;function check(n,c){assert.ok(c,n);passed++;process.stdout.write("PASS "+n+"\n");}
 function balanced(s){let d=0;for(const c of s.replace(/\/\*[\s\S]*?\*\//g,"")){if(c==="{")d++;if(c==="}")d--;if(d<0)return false;}return d===0;}
