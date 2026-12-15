@@ -50,7 +50,7 @@ check("the old full-screen press wave is no longer created",!behavior.includes("
 check("lobby long press threshold is 2000ms",/LONG_PRESS_MS=2000/.test(behavior));
 check("only lobby buttons use press/release interaction",behavior.includes('b.classList.contains("lobby-button")')&&behavior.includes("is-long-pressing"));
 check("X uses ADS and sound before unified panel fade",behavior.includes('type:"ADS"')&&behavior.includes("playCloseSound")&&behavior.includes("ooc:requestwindowclose"));
-check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-compressed")')&&behavior.includes("ooc:requestwindowclose"));
+check("panel close begins after the X ADS is released",behavior.includes('lease.release("close-control-activated")')&&behavior.includes("ooc:requestwindowclose"));
 check("panel contour and contents share one subtle opening animation",lobby.includes('transition:"soft-fade"')&&css.includes("@keyframes window-soft-enter"));
 check("X, border, panel and text share one subtle closing animation",lobby.includes('dialog.classList.add("is-closing")')&&css.includes("@keyframes window-soft-exit")&&!css.includes("@keyframes window-dust-disintegration"));
 check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
@@ -58,7 +58,7 @@ check("comets use physical viewport area",effects.includes("physicalWidth=width*
 check("browser zoom is normalised with raw devicePixelRatio",effects.includes("pixelRatio=window.devicePixelRatio||1")&&effects.includes("physicalWidth=width*pixelRatio"));
 check("comet count scales by area from 2 to 60",/cometAreaPerUnit:45000/.test(config)&&/minComets:2/.test(config)&&/maxComets:60/.test(config));
 check("comets are staggered across a launch window under 5.2 seconds",config.includes("cometLaunchWindow:5200")&&transitions.includes("progress*launchWindow"));
-check("comet count is based on available CSS viewport area",config.includes("cometAreaPerUnit:150000")&&transitions.includes("this.renderer.width")&&transitions.includes("this.renderer.height"));
+check("comet count is based on available CSS viewport area",config.includes("cometAreaPerUnit:45000")&&transitions.includes("this.renderer.width")&&transitions.includes("this.renderer.height"));
 check("portrait, square and landscape screens use distinct downward trajectories",config.includes("portraitAngleMin:62")&&config.includes("landscapeAngleMin:28")&&effects.includes("aspect<.85")&&effects.includes("aspect>1.2")&&effects.includes("uy=Math.sin(angle)")&&effects.includes("ux=-Math.cos(angle)"));
 check("comets use separate diagonal lanes with bounded jitter",effects.includes("laneSpan")&&effects.includes("cfg.cometLaneJitter")&&effects.includes("centerX-ux*extent"));
 check("all comets finish passing within eight seconds",config.includes("maxComets:60")&&config.includes("maxCometDuration:2600")&&transitions.includes("Math.min(8000,Math.max(1000,latestEnd+180"));
