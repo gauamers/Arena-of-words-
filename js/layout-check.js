@@ -59,9 +59,10 @@ check("adaptive compositions cover phone, tablet, desktop and ultrawide",
   responsive.includes("@media (min-width: 900px)") &&
   responsive.includes("@media (min-width: 1440px)") &&
   responsive.includes("@media (min-width: 1920px)"));
-check("touch landscape phones and short fine-pointer desktop windows have distinct compositions",
+check("touch landscape phones and short desktop windows have distinct compositions",
   responsive.includes("(pointer: coarse) and (orientation: landscape) and (min-width: 560px) and (max-height: 620px)") &&
-  responsive.includes("(pointer: fine) and (orientation: landscape) and (max-height: 620px) and (min-width: 600px)"));
+  responsive.includes("(orientation: landscape) and (max-height: 620px) and (min-width: 600px)") &&
+  responsive.includes('html:not([data-visual-profile="touch-landscape"]) .lobby'));
 check("touch desktop-site mode is classified centrally and receives a portrait composition",
   read("js/system/visualization.js").includes('profile = "touch-desktop-portrait"') &&
   responsive.includes('html[data-visual-profile="touch-desktop-portrait"] .lobby') &&
