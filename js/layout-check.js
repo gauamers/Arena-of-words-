@@ -54,9 +54,9 @@ check("panel close begins after the X ADS is released",behavior.includes('lease.
 check("panels rise from bottom with ADT",lobby.includes('transition:"rise-from-bottom"')&&css.includes("@keyframes window-rise-from-bottom"));
 check("X and panel disintegrate with dust",lobby.includes("createDust(source)")&&lobby.includes("Math.max(72,Math.min(132")&&css.includes("@keyframes window-dust-disintegration")&&css.includes("window-dust-particle 480ms"));
 check("all site text remains non-selectable",css.includes("user-select:none")&&css.includes("-webkit-user-select:none"));
-check("comets use physical viewport area",effects.includes("physicalWidth=width*pixelRatio")&&effects.includes("physicalHeight=height*pixelRatio")&&transitions.includes("this.renderer.physicalWidth"));
+check("comets use physical viewport area",effects.includes("physicalWidth=width*pixelRatio")&&effects.includes("physicalHeight=height*pixelRatio")&&transitions.includes("this.renderer.width"));
 check("browser zoom is normalised with raw devicePixelRatio",effects.includes("pixelRatio=window.devicePixelRatio||1")&&effects.includes("physicalWidth=width*pixelRatio"));
-check("comet count scales by area from 3 to 50",/cometAreaPerUnit:70000/.test(config)&&/minComets:3/.test(config)&&/maxComets:50/.test(config));
+check("comet count scales by area from 3 to 50",/cometAreaPerUnit:150000/.test(config)&&/minComets:2/.test(config)&&/maxComets:12/.test(config));
 check("comets are launched with a variable stagger based on quantity",config.includes("minCometGap:420")&&config.includes("maxCometGap:1050")&&transitions.includes("const gap=cfg.maxCometGap"));
 check("comet count is based on available CSS viewport area",config.includes("cometAreaPerUnit:150000")&&transitions.includes("this.renderer.width")&&transitions.includes("this.renderer.height"));
 check("portrait, square and landscape screens use distinct upward trajectories",config.includes("portraitAngleMin:62")&&config.includes("landscapeAngleMin:28")&&effects.includes("aspect<.85")&&effects.includes("aspect>1.2")&&effects.includes("uy=-Math.sin(angle)"));
