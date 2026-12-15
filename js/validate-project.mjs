@@ -28,7 +28,7 @@ check("visual stability controller loads first", html.indexOf("resilience.js") >
 check("animation modules load in dependency order", ["config.js","eligibility.js","effects.js","transitions.js","wallpaper/system.js","system/lobby.js"].every((name,i,array)=>html.indexOf(name)<(i===array.length-1?Infinity:html.indexOf(array[i+1]))));
 check("two primary actions are present", /data-navigation="play"/.test(html) && /data-navigation="achievements"/.test(html));
 check("data access is a separate utility action", /class="utility-button"[^>]*data-navigation="data"/.test(html));
-check("only two actions occupy the primary navigation", (html.match(/class="lobby-button/g)||[]).length===2);
+check("only two actions occupy the primary navigation", (html.match(/<button class="lobby-button[^"]*"[^>]*data-navigation=/g)||[]).length===2);
 check("three total navigation entry points exist", (html.match(/data-navigation=/g)||[]).length===3);
 check("navigation actions expose dialog semantics", (html.match(/aria-haspopup="dialog"/g)||[]).length===3);
 check("two visual cards remain present", (html.match(/class="game-card game-card--/g)||[]).length===2);
