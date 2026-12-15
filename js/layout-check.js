@@ -114,7 +114,7 @@ check("P0 through P3 priorities are assigned to actual interface elements",
   ["data-visual-priority=\"P0\"","data-visual-priority=\"P1\"","data-visual-priority=\"P2\"","data-visual-priority=\"P3\""].every(x => html.includes(x)) &&
   read("js/system/visualization.js").includes("if (priority === \"P0\") return \"SHOW\""));
 check("desktop title has no forced line break and can wrap at natural word boundaries",
-  !/<h1[^>]*>[\\s\\S]*?<br\\s*\\/?>([\\s\\S]*?)<\\/h1>/i.test(html) &&
+  !/<h1[^>]*>[\s\S]*?<br\s*\/?>([\s\S]*?)<\/h1>/i.test(html) &&
   style.includes(".hero__title-first") && style.includes("flex-wrap: wrap") && responsive.includes("flex-wrap: nowrap"));
 check("editorial type tokens and complete interactive button states exist",
   style.includes("--font-display") && style.includes("--font-ui") &&
