@@ -182,6 +182,106 @@
     .lobby-button { min-height: 3.25rem; }
   }
 
+  /*
+   * Touch phone requesting the desktop website.
+   * The browser may expose a desktop-sized CSS viewport while the physical
+   * display is still a narrow, tall touch screen. Pointer + aspect ratio
+   * identify that combination without user-agent sniffing or zoom hacks.
+   */
+  @media (pointer: coarse) and (min-width: 900px) and (orientation: portrait) and (max-aspect-ratio: 7/10) {
+    :root { --gutter: clamp(1.25rem, 5vw, 2.5rem); }
+    .lobby {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "hero" "navigation";
+      gap: clamp(1.75rem, 5svh, 3rem);
+      padding: clamp(2rem, 5svh, 4rem) var(--gutter);
+    }
+    .hero { place-items: center; }
+    .hero__copy { width: min(100%, 48rem); margin-inline: auto; text-align: center; }
+    .hero__eyebrow { justify-content: center; font-size: clamp(.78rem, 1.8vw, .95rem); }
+    .hero__title { font-size: clamp(4.5rem, 11vw, 7.5rem); line-height: .86; }
+    .hero__subline {
+      flex-direction: column;
+      align-items: center;
+      gap: .2rem;
+      margin-block-start: clamp(.9rem, 2.2svh, 1.5rem);
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      text-align: center;
+    }
+    .word-switch { justify-content: center; width: min(100%, 26rem); }
+    .lobby-navigation {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-self: center;
+      width: min(100%, 29rem);
+      gap: .8rem;
+    }
+    .lobby-button { min-height: 3.75rem; font-size: clamp(.95rem, 1.6vw, 1.1rem); }
+    .section-window { width: min(calc(100vw - 2rem), 52rem); max-height: 88dvh; }
+  }
+
+  /* Touch-first landscape phones: use a compact stage with a two-action rail. */
+  @media (pointer: coarse) and (orientation: landscape) and (min-width: 600px) and (max-height: 600px) {
+    .lobby {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "hero" "navigation";
+      gap: clamp(.8rem, 2.5svh, 1.4rem);
+      padding: max(.75rem, 3svh) max(1rem, 4vw);
+    }
+    .hero { place-items: center; }
+    .hero__copy { width: min(100%, 54rem); text-align: center; }
+    .hero__eyebrow { justify-content: center; margin-block-end: .35rem; font-size: clamp(.65rem, 1.5vw, .8rem); }
+    .hero__title { font-size: clamp(3.2rem, 10vh, 5.2rem); line-height: .82; }
+    .hero__subline { flex-direction: row; justify-content: center; gap: .5rem; margin-block-start: .45rem; font-size: clamp(.9rem, 2.4vh, 1.05rem); }
+    .word-switch { width: auto; min-width: min(14rem, 55%); min-height: 1.6rem; }
+    .lobby-navigation {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 38rem);
+      gap: .65rem;
+    }
+    .lobby-button { min-height: 2.75rem; padding: .55rem .7rem; font-size: clamp(.82rem, 1.8vw, .98rem); }
+    .section-window { max-height: 90dvh; }
+  }
+
+  /* Compact landscape windows: avoid treating a narrow desktop window as a phone. */
+  @media (min-width: 600px) and (max-width: 899px) and (orientation: landscape) and (min-height: 600px) {
+    .lobby {
+      grid-template-columns: minmax(0, 1.2fr) minmax(13rem, .8fr);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "hero navigation";
+      gap: clamp(1rem, 3vw, 2rem);
+      padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+    }
+    .hero { justify-items: start; }
+    .hero__copy { text-align: start; }
+    .hero__eyebrow { justify-content: flex-start; font-size: .7rem; }
+    .hero__title { font-size: clamp(3.8rem, 8vw, 5.8rem); }
+    .hero__subline { align-items: flex-start; text-align: start; font-size: clamp(.95rem, 1.8vw, 1.1rem); }
+    .lobby-navigation { width: 100%; }
+    .lobby-button { min-height: 3.25rem; font-size: .9rem; }
+  }
+
+  /* Near-square and foldable inner displays: balanced centre with a paired action row. */
+  @media (pointer: coarse) and (min-width: 600px) and (min-height: 600px) and (min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10) {
+    .lobby {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "hero" "navigation";
+      gap: clamp(1.5rem, 4svh, 2.75rem);
+      padding: clamp(2rem, 5svh, 4rem) clamp(1.5rem, 5vw, 3rem);
+    }
+    .hero__copy { width: min(100%, 54rem); text-align: center; }
+    .hero__eyebrow { justify-content: center; }
+    .hero__title { font-size: clamp(5rem, 10vw, 8rem); }
+    .hero__subline { justify-content: center; text-align: center; }
+    .lobby-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 48rem); }
+    .lobby-button { min-height: 3.75rem; }
+  }
+
   /* Container adaptation for panel content, independent of the viewport breakpoint. */
   @container panel (max-width: 38rem) {
     .window__bar { padding: .75rem 1rem; }
