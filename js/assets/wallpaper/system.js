@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 const api=window.OOCWallpaper,central=window.OutOfContextAnimations;if(!api?.Renderer||!api?.eligibility||!central)return;
-const canvas=document.querySelector("#effect-canvas"),renderer=new api.Renderer(canvas);
+const canvas=document.querySelector("#ambient-canvas"),renderer=new api.Renderer(canvas);
 let disposed=false,lease=null;
 function startVisuals(){if(disposed||!api.eligibility.refresh())return;renderer.setQuality(api.eligibility.getQuality());renderer.start();}
 function stopVisuals(){renderer.stop();}
