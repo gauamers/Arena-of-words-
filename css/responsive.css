@@ -406,4 +406,25 @@
     to { opacity: 0; transform: translate3d(30px, 0, 0) scale(.99); filter: blur(4px); }
   }
 
+
+  /* Consume Visualization Core's decisions directly; essential P0 content is never collapsed. */
+  .lobby-navigation[data-visual-decision="REPOSITION"] { justify-self: end; }
+  .lobby-navigation[data-visual-decision="REORDER"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .section-window[data-visual-decision="ALTERNATIVE"] {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: min(88dvh, 50rem);
+    margin: auto 0 0;
+    border-radius: 1.35rem 1.35rem 0 0;
+    border-bottom: 0;
+    transform-origin: bottom center;
+  }
+  .section-window[data-visual-decision="RESIZE"] {
+    max-height: min(92dvh, 54rem);
+  }
+
 }
