@@ -231,3 +231,8 @@
   .console-card--upper-right{top:-46px;right:6px}
   .console-card--lower-left{bottom:-46px;left:6px}
 }
+
+@media(max-width:760px){
+  .console-card--upper-right{top:-58px}
+  .console-card--lower-left{bottom:-58px}
+}

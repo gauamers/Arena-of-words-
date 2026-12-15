@@ -537,3 +537,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 @keyframes card-float-upper{0%,100%{transform:translateY(0) rotate(7deg)}50%{transform:translateY(-3px) rotate(5.5deg)}}
 @keyframes card-float-lower{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(3px) rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){.console-card--upper-right,.console-card--lower-left{animation:none!important}}
+
+/* Final card sizing: leave a clean gap between each card and the screen. */
+.console-card{width:clamp(43px,5.1vw,48px)}
+.console-card--upper-right{top:-78px}
+.console-card--lower-left{bottom:-78px}

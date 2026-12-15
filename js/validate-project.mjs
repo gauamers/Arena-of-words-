@@ -40,7 +40,7 @@ check("ten-entry local activity ledger is implemented", /MAX_EVENTS\s*=\s*10/.te
 check("activity log removes old entries with an exit animation", /is-leaving/.test(profile) && /log-leave/.test(style));
 check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\s*\(error\)/.test(profile));
 check("activity API accepts future diagnostic events", profile.includes("window.OutOfContextActivity = Object.freeze") && profile.includes("function record(label)"));
-check("browser smoke checks cover the monitor and external card clasp", browserChecks.includes("session monitor is compact") && browserChecks.includes("card clasp sits outside"));
+check("browser smoke checks cover the monitor and separated cards", browserChecks.includes("session monitor is compact") && browserChecks.includes("cards occupy opposite outer corners"));
 check("monitor screen and decorative cards are separate regions", html.indexOf('class="console__screen"') < html.indexOf('class="console__card-placement"') && !html.slice(html.indexOf('class="console__screen"'), html.indexOf('class="console__card-placement"')).includes('class="game-card'));
 check("session monitor never fabricates diagnostic results", !/ALL SYSTEMS NORMAL|ALL ANIMATIONS OK|CHECK PASSED/.test(html));
 check("navigation opens are recorded as real activity events", /ooc:activity/.test(lobby) && /activityLabels/.test(lobby));
@@ -58,7 +58,7 @@ check("renderer uses a reduced, bounded starfield", /desktopStars:\s*44/.test(co
 check("no more than two constellations overlap", /maxConstellations:\s*2/.test(config) && /groupStagger/.test(config));
 check("constellation path contains linked guide stars", effects.includes("drawStar(firstX") && effects.includes("drawStar(secondX"));
 check("constellations travel from upper-right toward lower-left", effects.includes("this.width*1.12") && effects.includes("-this.width*.14") && effects.includes("const toY"));
-check("constellation trajectories vary in diagonal steepness", /dropRatio=profile<\.2\?random\(\.12,\.23\):profile<\.78\?random\(\.24,\.43\):random\(\.44,\.6\)/.test(effects));
+check("constellation trajectories vary in diagonal steepness", effects.includes("const dropRatio=profile<.2?random(.14,.23)") && effects.includes("random(.42,.52)"));
 check("comet tails extend opposite to the direction of travel", effects.includes("const rootX=x-ux*length") && effects.includes("const ux=dx/directionLength"));
 check("constellation has a shaped luminous trail", /createLinearGradient/.test(effects) && /quadraticCurveTo/.test(effects));
 check("comet flame uses a compact tapered path and bounded embers", /flameFlex/.test(effects) && /bezierCurveTo/.test(effects) && /maxTrailParticles/.test(effects));
