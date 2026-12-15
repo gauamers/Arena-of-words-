@@ -296,21 +296,21 @@
   html[data-visual-profile="touch-square"] .lobby-button { min-height: 3.7rem; }
 
   /* Low-height desktop windows keep the two-column composition but reduce only vertical rhythm. */
-  @media (pointer: fine) and (orientation: landscape) and (max-height: 620px) and (min-width: 600px) {
-    .lobby {
+  @media (orientation: landscape) and (max-height: 620px) and (min-width: 600px) {
+    html:not([data-visual-profile="touch-landscape"]) .lobby {
       grid-template-columns: minmax(0, 1.18fr) minmax(13rem, .82fr);
       grid-template-rows: minmax(0, 1fr);
       grid-template-areas: "hero navigation";
       padding-block: max(.8rem, 2.5svh);
       column-gap: clamp(1rem, 3vw, 2.8rem);
     }
-    .hero { justify-items: start; }
-    .hero__copy { text-align: start; }
-    .hero__eyebrow { justify-content: flex-start; margin-block-end: .45rem; }
-    .hero__title { justify-content: flex-start; font-size: clamp(3.6rem, 10vh, 6.8rem); }
-    .hero__subline { justify-content: flex-start; margin-block-start: .55rem; text-align: start; }
-    .lobby-navigation { width: 100%; }
-    .lobby-button { min-height: 3rem; }
+    html:not([data-visual-profile="touch-landscape"]) .hero { justify-items: start; }
+    html:not([data-visual-profile="touch-landscape"]) .hero__copy { text-align: start; }
+    html:not([data-visual-profile="touch-landscape"]) .hero__eyebrow { justify-content: flex-start; margin-block-end: .45rem; }
+    html:not([data-visual-profile="touch-landscape"]) .hero__title { justify-content: flex-start; font-size: clamp(3.6rem, 10vh, 6.8rem); }
+    html:not([data-visual-profile="touch-landscape"]) .hero__subline { justify-content: flex-start; margin-block-start: .55rem; text-align: start; }
+    html:not([data-visual-profile="touch-landscape"]) .lobby-navigation { width: 100%; }
+    html:not([data-visual-profile="touch-landscape"]) .lobby-button { min-height: 3rem; }
   }
 
   /* Central Visualization decisions: P0 is never hidden; only complementary/decorative elements collapse. */
