@@ -27,6 +27,7 @@ jobs:
           node --check js/system/system.js
           node --check js/system/behavior.js
           node --check js/system/lobby.js
+          node --check js/system/visualization.js
           node --check js/layout-check.js
           node --check js/responsive-browser-check.js
           node --check js/system/languageengine.js
@@ -38,5 +39,13 @@ jobs:
         run: |
           node js/layout-check.js
           node js/responsive-browser-check.js
+      - name: Upload responsive visual proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outext-visual-proof
+          path: visual-proof/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Check patch whitespace
         run: git diff --check HEAD^ HEAD
