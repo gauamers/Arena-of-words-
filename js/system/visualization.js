@@ -100,6 +100,16 @@
     const priority = element.dataset.visualPriority || "P2";
     const role = element.dataset.visualRole || "";
 
+    if (role === "navigation") {
+      if (context.profile === "touch-landscape") return "REORDER";
+      if (["desktop", "notebook", "ultrawide", "compact-desktop", "compact-landscape"].includes(context.profile)) return "REPOSITION";
+      return "SHOW";
+    }
+    if (role === "dialog") {
+      if (context.profile === "phone-portrait" || context.profile === "touch-desktop-portrait") return "ALTERNATIVE";
+      if (context.profile === "touch-landscape" || context.lowHeight) return "RESIZE";
+      return "SHOW";
+    }
     if (priority === "P0") return "SHOW";
 
     if (role === "hero-support") {
@@ -113,18 +123,8 @@
       return context.profile === "touch-landscape" || context.profile === "touch-square" ||
         context.profile === "tablet-portrait" ? "REPOSITION" : "SHOW";
     }
-    if (role === "navigation") {
-      if (context.profile === "touch-landscape") return "REORDER";
-      if (context.profile === "desktop" || context.profile === "notebook" ||
-          context.profile === "ultrawide" || context.profile === "compact-desktop" ||
-          context.profile === "compact-landscape") return "REPOSITION";
-      return "SHOW";
-    }
-    if (role === "dialog") {
-      if (context.profile === "phone-portrait" || context.profile === "touch-desktop-portrait") return "ALTERNATIVE";
-      if (context.profile === "touch-landscape" || context.lowHeight) return "RESIZE";
-      return "SHOW";
-    }
+
+
     if (priority === "P2") {
       return context.veryCompact || context.lowHeight ? "COLLAPSE" : "SHOW";
     }
