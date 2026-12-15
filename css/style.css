@@ -18,13 +18,14 @@
 *,*::before,*::after { box-sizing:border-box; }
 html,body {
   width:100%; height:100%; min-width:0; min-height:0;
-  margin:0; overflow:auto; background:var(--ink);
+  margin:0; overflow:hidden; background:var(--ink);
+  overscroll-behavior:none;
 }
 html {
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }
 body {
-  position:relative; color:var(--white); font-family:var(--ui);
+  position:fixed; inset:0; color:var(--white); font-family:var(--ui);
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 }
@@ -93,8 +94,7 @@ button:focus-visible,a:focus-visible {
 .app {
   position:fixed; z-index:1; inset:0; display:grid;
   grid-template-rows:auto minmax(0,1fr) auto;
-  width:100%; height:100vh; height:100svh; height:100dvh;
-  min-height:0; overflow:hidden;
+  width:100%; height:100%; min-height:0; overflow:hidden;
 }
 .header {
   position:relative; z-index:10; display:flex; align-items:center;
@@ -314,4 +314,56 @@ button:focus-visible,a:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; }
   .lobby-button:hover { transform:none; }
+}
+
+
+/* Viewport stability: pinch zoom must not trigger a layout redesign. */
+.environment,
+.global-effects {
+  contain: layout paint;
+}
+.lobby,
+.hero,
+.hero__copy,
+.hero__art,
+.card-environment,
+.lobby-navigation,
+.footer {
+  min-width: 0;
+  min-height: 0;
+}
+.lobby-navigation {
+  flex: 0 0 auto;
+}
+.lobby-button {
+  flex: 1 1 0;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.word-switch {
+  flex: 0 0 auto;
+  contain: layout paint;
+}
+.word-switch__word {
+  will-change: opacity, transform;
+}
+@media (hover: none) {
+  .lobby-button:hover {
+    transform: none;
+    border-color: rgba(208,212,219,.25);
+    background: rgba(18,19,23,.58);
+    color: var(--silver);
+  }
+  .lobby-button--primary:hover {
+    border-color: rgba(231,233,237,.72);
+    background: linear-gradient(135deg,#e2e3e5,#aeb2b9);
+    color: #111216;
+  }
+}
+@media (max-width: 420px) {
+  .lobby-button {
+    gap: 4px;
+    padding-inline: 4px;
+    letter-spacing: .025em;
+  }
 }

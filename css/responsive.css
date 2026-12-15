@@ -98,3 +98,15 @@
   .hero__title { font-size:clamp(2.5rem,8vh,3.8rem); }
   .lobby__microcopy { display:none; }
 }
+
+
+/* Keep the lobby composition independent from visual-viewport pinch changes. */
+@media (max-width: 760px) {
+  .lobby-navigation { flex: 0 0 auto; }
+  .footer { flex: 0 0 auto; }
+}
+@media (max-height: 560px) {
+  .lobby { min-height: 0; }
+  .hero, .hero__art { min-height: 0; }
+  .lobby-navigation, .footer { flex-shrink: 0; }
+}

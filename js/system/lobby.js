@@ -49,6 +49,7 @@
       dialog.close();
     } else {
       dialog.removeAttribute("open");
+      navigation?.querySelector("[data-navigation]")?.focus();
     }
   }
 
@@ -66,9 +67,11 @@
 
   dialog?.addEventListener("close", () => {
     const activeId = dialog.returnValue;
-    if (activeId) navigation?.querySelector(
-      '[data-navigation="' + activeId + '"]'
-    )?.focus();
+    if (activeId && sections[activeId]) {
+      navigation?.querySelector(
+        '[data-navigation="' + activeId + '"]'
+      )?.focus();
+    }
   });
 
   if (rotatingWord) {
@@ -132,13 +135,15 @@
       else start();
     });
 
-    motionPreference.addEventListener?.("change", () => {
-      if (motionPreference.matches) {
-        stop();
-      } else {
-        start();
-      }
-    });
+    const handleMotionChange = () => {
+      if (motionPreference.matches) stop();
+      else start();
+    };
+    if (typeof motionPreference.addEventListener === "function") {
+      motionPreference.addEventListener("change", handleMotionChange);
+    } else {
+      motionPreference.addListener?.(handleMotionChange);
+    }
 
     start();
   }
