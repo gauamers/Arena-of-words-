@@ -95,8 +95,6 @@ async function inspect(label,width,height,mobile,expected,touch=false){
     assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": tablet should have two action columns");
   }else if(expected==="mobile-desktop"){
     assert.equal(snap.pointer,"coarse",label+": touch input was not detected");
-    assert.equal(snap.profile,"touch-landscape",label+": touch landscape profile was not selected");
-    assert.equal(snap.dialogDecision,"RESIZE",label+": compact side-panel policy was not selected");
     assert.equal(snap.profile,"touch-desktop-portrait",label+": desktop-site phone profile was not selected");
     assert.equal(snap.dialogDecision,"ALTERNATIVE",label+": mobile dialog alternative was not selected");
     assert.equal(snap.navDisplay,"flex",label+": mobile desktop-site navigation should use flex");
@@ -104,6 +102,8 @@ async function inspect(label,width,height,mobile,expected,touch=false){
     assert.ok(snap.hero.bottom<=snap.nav.top+2,label+": mobile desktop-site should restore a vertical composition");
   }else if(expected==="touch-landscape"){
     assert.equal(snap.pointer,"coarse",label+": touch input was not detected");
+    assert.equal(snap.profile,"touch-landscape",label+": touch landscape profile was not selected");
+    assert.equal(snap.dialogDecision,"RESIZE",label+": compact side-panel policy was not selected");
     assert.equal(snap.navDisplay,"grid",label+": touch landscape should use a paired action rail");
     assert.equal(snap.navColumns.trim().split(/\s+/).length,2,label+": touch landscape should have two action columns");
   }else if(expected==="wide-layout"){
