@@ -4,7 +4,7 @@
 const dialog=document.querySelector("#section-window"),frame=dialog?.querySelector(".window__frame"),title=document.querySelector("#window-title"),eyebrow=document.querySelector("#window-eyebrow"),copy=document.querySelector("#window-copy"),navigation=document.querySelector(".lobby-navigation"),word=document.querySelector("[data-rotating-word]"),central=window.OutOfContextAnimations;
 if(!central){console.error("Animation central unavailable to lobby.");return;}
 const sections=Object.freeze({play:{eyebrow:"THE MAIN EXPERIENCE",title:"The arena is waiting.",copy:"The main experience will open here. Your first game experience is being prepared."},achievements:{eyebrow:"YOUR DISCOVERIES",title:"Every insight leaves a trace.",copy:"Achievements and personal milestones will be introduced in a later stage."}});
-const OPEN=520,CLOSE=440,reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+const OPEN=440,CLOSE=360,reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 let lastTrigger=null,opening=false,closing=false,disposed=false,transitionTimer=0,transitionLease=null;
 central.register("panel-open",{type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-close","window-close-button"],priority:110,conflictMode:"interrupt"});
 central.register("panel-close",{type:"ADT",resources:["panel:section-window","panel:transition"],conflictsWith:["panel-open","window-close-button"],priority:110,conflictMode:"interrupt"});
