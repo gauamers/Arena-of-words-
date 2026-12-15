@@ -12,7 +12,7 @@ class Renderer{
   if("ResizeObserver" in window){this.observer=new ResizeObserver(this.resize);this.observer.observe(canvas.parentElement||canvas);}
   window.addEventListener("resize",this.resize,{passive:true});
  }
- getFrameRate(){return this.running?(this.quality==="economy"?cfg.mobileFps:cfg.desktopFps):(this.quality==="economy"?cfg.mobileIdleFps:cfg.idleFps);}
+ getFrameRate(){return this.quality==="economy"?cfg.mobileFps:cfg.desktopFps;}
  resize(seed=true){
   if(this.disposed||!this.ctx)return;
   const rect=this.canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
