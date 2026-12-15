@@ -13,6 +13,7 @@ const jsFiles = [
   "js/system/system.js",
   "js/system/behavior.js",
   "js/system/lobby.js",
+  "js/system/visualization.js",
   "js/system/languageengine.js",
   "js/assets/wallpaper/config.js",
   "js/assets/wallpaper/eligibility.js",
@@ -97,6 +98,38 @@ check("cool constellation background and canvas are preserved",
 check("no warm accent palette remains in primary controls",
   style.includes("linear-gradient(135deg, #fff 0%, #eaf7ff 48%, #dce5ff 100%)") &&
   !/#(?:e94f69|ff8c78|f15d78|a94379)/i.test(style));
+check("Visualization Core loads before the visual modules and lobby",
+  html.indexOf("./js/system/visualization.js") > html.indexOf("./js/system/behavior.js") &&
+  html.indexOf("./js/system/visualization.js") < html.indexOf("./js/system/lobby.js"));
+check("Visualization Core classifies viewport, orientation and input capabilities",
+  read("js/system/visualization.js").includes("visualViewport") &&
+  read("js/system/visualization.js").includes("(pointer: coarse)") &&
+  read("js/system/visualization.js").includes("(hover: hover)") &&
+  read("js/system/visualization.js").includes("(orientation: portrait)"));
+check("Visualization Core observes real component dimensions and publishes policies",
+  read("js/system/visualization.js").includes("ResizeObserver") &&
+  read("js/system/visualization.js").includes("OutOfContextVisualization") &&
+  ["SHOW","HIDE","COLLAPSE","REPOSITION","RESIZE","REORDER","SIMPLIFY","ALTERNATIVE"].every(x => read("js/system/visualization.js").includes(x)));
+check("P0 through P3 priorities are assigned to actual interface elements",
+  ["data-visual-priority=\"P0\"","data-visual-priority=\"P1\"","data-visual-priority=\"P2\"","data-visual-priority=\"P3\""].every(x => html.includes(x)) &&
+  read("js/system/visualization.js").includes("if (priority === \"P0\") return \"SHOW\""));
+check("desktop title has no forced line break and can wrap at natural word boundaries",
+  !/<h1[^>]*>[\\s\\S]*?<br\\s*\\/?>([\\s\\S]*?)<\\/h1>/i.test(html) &&
+  style.includes(".hero__title-first") && style.includes("flex-wrap: wrap") && responsive.includes("flex-wrap: nowrap"));
+check("editorial type tokens and complete interactive button states exist",
+  style.includes("--font-display") && style.includes("--font-ui") &&
+  style.includes("--type-heading") && style.includes(".lobby-button:active") &&
+  style.includes(".lobby-button:disabled") && style.includes(".lobby-button:focus-visible"));
+check("dialog has dedicated phone sheet and landscape side-panel compositions",
+  responsive.includes("section-window.is-opening") &&
+  responsive.includes("window-sheet-enter") && responsive.includes("window-side-enter") &&
+  responsive.includes('data-visual-profile="touch-desktop-portrait"'));
+check("dialog footer presents status rather than non-functional pseudo-actions",
+  html.includes("INTERFACE PREVIEW") && !html.includes("DISCOVER MORE"));
+check("browser proof captures and repeated open/close checks are included",
+  read("js/responsive-browser-check.js").includes("Page.captureScreenshot") &&
+  read("js/responsive-browser-check.js").includes("Start a Session dialog did not close cleanly") &&
+  read("js/responsive-browser-check.js").includes("Achievements did not open after a previous close"));
 check("existing application scripts and modules remain present",
   jsFiles.every(exists));
 check("all active JavaScript modules parse",
@@ -113,7 +146,7 @@ check("central animation director and wallpaper lifecycle remain connected",
 check("CSS braces are balanced",
   balanced(style) && balanced(responsive));
 check("workflow runs syntax and integrity validation",
-  workflow.includes("node --check js/system/lobby.js") &&
+  workflow.includes("node --check js/system/lobby.js") && workflow.includes("node --check js/system/visualization.js") &&
   workflow.includes("node js/layout-check.js"));
 
 const auditedEmptyModules = [
