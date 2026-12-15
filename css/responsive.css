@@ -260,7 +260,7 @@
     .hero__copy { text-align: start; }
     .hero__eyebrow { justify-content: flex-start; font-size: .7rem; }
     .hero__title { font-size: clamp(3.8rem, 8vw, 5.8rem); }
-    .hero__subline { align-items: flex-start; text-align: start; font-size: clamp(.95rem, 1.8vw, 1.1rem); }
+    .hero__subline { align-items: flex-start; text-align: start; font-size: clamp(1rem, 1.8vw, 1.1rem); }
     .lobby-navigation { width: 100%; }
     .lobby-button { min-height: 3.25rem; font-size: .9rem; }
   }
