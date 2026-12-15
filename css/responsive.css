@@ -1,473 +1,100 @@
-/* =========================================================
-   OUT OF CONTEXT — RESPONSIVE COMPOSITION
-========================================================= */
-
-/* Wide screens */
-
-@media (min-width: 1500px) {
-  .hero {
-    width: min(100%, 1380px);
-  }
-
-  .hero__art {
-    height: min(67vh, 700px);
-  }
-
-  .game-card {
-    width: clamp(250px, 17vw, 310px);
-  }
+/* OUT OF CONTEXT — responsive layout */
+@media (min-width:1500px) {
+  .hero { width:min(100%,1360px); }
+  .hero__art { height:min(66vh,680px); }
+  .game-card { width:clamp(210px,15vw,275px); }
 }
-
-/* Short desktop and laptop screens */
-
-@media (max-height: 760px) and (min-width: 761px) {
-  .header {
-    min-height: 55px;
-  }
-
-  .hero {
-    margin-top: -2vh;
-  }
-
-  .hero__art {
-    height: min(58vh, 490px);
-    min-height: 290px;
-  }
-
-  .hero__title {
-    font-size: clamp(3.8rem, 7vw, 6.4rem);
-  }
-
-  .hero__subline {
-    margin-top: 22px;
-  }
-
-  .game-card {
-    width: clamp(175px, 17vw, 235px);
-  }
-
-  .lobby-button {
-    min-height: 42px;
-  }
-
-  .lobby__microcopy {
-    margin-top: 10px;
-  }
-
-  .footer {
-    min-height: 28px;
-  }
+@media (max-height:760px) and (min-width:761px) {
+  .header { min-height:54px; }
+  .hero { margin-top:-1vh; }
+  .hero__art { height:min(57vh,470px); min-height:270px; }
+  .hero__title { font-size:clamp(3.6rem,7vw,6.2rem); }
+  .hero__subline { margin-top:20px; }
+  .game-card { width:clamp(155px,15vw,210px); }
+  .lobby-button { min-height:44px; }
+  .lobby__microcopy { margin-top:9px; }
+  .footer { min-height:28px; }
 }
-
-/* Tablet landscape */
-
-@media (min-width: 761px) and (max-width: 1050px) {
-  :root {
-    --gutter: 42px;
-  }
-
-  .hero {
-    grid-template-columns: minmax(270px, .9fr) minmax(330px, 1.1fr);
-  }
-
-  .hero__title {
-    font-size: clamp(4rem, 8vw, 6.2rem);
-  }
-
-  .game-card {
-    width: clamp(165px, 21vw, 220px);
-  }
-
-  .lobby__coordinates--left {
-    left: 12px;
-  }
-
-  .lobby__coordinates--right {
-    right: 12px;
-  }
+@media (min-width:761px) and (max-width:1050px) {
+  :root { --gutter:38px; }
+  .hero { grid-template-columns:minmax(260px,.9fr) minmax(310px,1.1fr); }
+  .hero__title { font-size:clamp(3.8rem,7.8vw,6rem); }
+  .game-card { width:clamp(150px,19vw,205px); }
 }
-
-/* Tablet portrait */
-
-@media (max-width: 760px) {
-  :root {
-    --gutter: 25px;
-  }
-
-  .header {
-    min-height: 56px;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-    width: 100%;
-    margin-top: -1vh;
-  }
-
-  .hero__copy {
-    padding-left: 0;
-  }
-
-  .hero__title {
-    font-size: clamp(3.1rem, 9vw, 5rem);
-  }
-
-  .hero__art {
-    height: min(57vh, 500px);
-    min-height: 290px;
-    margin-top: -3vh;
-  }
-
-  .game-card {
-    width: clamp(135px, 24vw, 190px);
-  }
-
-  .game-card__inner {
-    padding: 9px;
-  }
-
-  .game-card__top,
-  .game-card__bottom {
-    font-size: .4rem;
-  }
-
-  .game-card__caption {
-    font-size: .39rem;
-  }
-
-  .game-card__wording strong {
-    font-size: clamp(1.2rem, 3vw, 1.7rem);
-  }
-
-  .lobby__coordinates--left {
-    left: 8px;
-  }
-
-  .lobby__coordinates--right {
-    right: 8px;
-  }
-
-  .lobby-button {
-    min-width: 125px;
-    min-height: 44px;
-    padding: 0 14px;
-    font-size: .56rem;
-  }
+@media (max-width:760px) {
+  :root { --gutter:24px; }
+  .header { min-height:55px; }
+  .hero { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); width:100%; }
+  .hero__copy { padding-left:0; }
+  .hero__title { font-size:clamp(3rem,8.8vw,4.8rem); }
+  .hero__art { height:min(56vh,470px); min-height:270px; }
+  .game-card { width:clamp(130px,22vw,185px); }
+  .game-card__inner { padding:8px; }
+  .game-card__top,.game-card__bottom { font-size:.38rem; }
+  .game-card__caption { font-size:.36rem; }
+  .game-card__wording strong { font-size:clamp(1.15rem,2.8vw,1.6rem); }
+  .lobby-button { min-height:46px; padding:0 12px; }
 }
-
-/* Phone portrait */
-
-@media (max-width: 560px) and (orientation: portrait) {
-  :root {
-    --gutter: 18px;
-  }
-
-  .header {
-    min-height: 49px;
-  }
-
-  .brand {
-    gap: 8px;
-  }
-
-  .brand__symbol {
-    font-size: 1.4rem;
-  }
-
-  .brand__name {
-    font-size: .53rem;
-    letter-spacing: .15em;
-  }
-
-  .header__right {
-    gap: 8px;
-    font-size: .42rem;
-    letter-spacing: .1em;
-  }
-
-  .header__edition {
-    display: none;
-  }
-
-  .header__separator {
-    height: 12px;
-  }
-
-  .lobby {
-    justify-content: flex-start;
-    padding-top: 4vh;
-    padding-bottom: 10px;
-  }
-
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    margin-top: 0;
-  }
-
-  .hero__copy {
-    z-index: 4;
-    padding: 0 0 0 2px;
-  }
-
-  .hero__eyebrow {
-    gap: 8px;
-    margin-bottom: 13px;
-    font-size: .46rem;
-    letter-spacing: .16em;
-  }
-
-  .hero__eyebrow span {
-    width: 17px;
-  }
-
-  .hero__title {
-    font-size: clamp(3.65rem, 15vw, 5.1rem);
-    line-height: .78;
-  }
-
-  .hero__subline {
-    gap: 8px;
-    min-height: 28px;
-    margin-top: 17px;
-    font-size: .52rem;
-    letter-spacing: .13em;
-  }
-
-  .word-switch {
-    min-width: 145px;
-    min-height: 28px;
-  }
-
-  .hero__art {
-    height: min(39vh, 330px);
-    min-height: 220px;
-    margin-top: -1vh;
-  }
-
-  .art__halo {
-    width: min(80vw, 340px);
-  }
-
-  .art__orbit {
-    width: 94%;
-    height: 55%;
-  }
-
-  .art__orbit--two {
-    height: 40%;
-  }
-
-  .art__orbit--three {
-    width: 72%;
-    height: 88%;
-  }
-
-  .game-card {
-    width: clamp(125px, 39vw, 170px);
-    padding: 5px;
-  }
-
-  .game-card--back {
-    left: 23%;
-    transform: translate(-50%, -50%) rotate(-13deg) scale(.87);
-  }
-
-  .game-card--front {
-    left: 66%;
-    transform: translate(-50%, -50%) rotate(8deg);
-  }
-
-  .game-card__inner {
-    padding: 7px;
-  }
-
-  .game-card__top,
-  .game-card__bottom {
-    font-size: .33rem;
-    letter-spacing: .12em;
-  }
-
-  .game-card__caption {
-    font-size: .32rem;
-    letter-spacing: .13em;
-  }
-
-  .game-card__wording {
-    gap: 5px;
-    padding-bottom: 7px;
-  }
-
-  .game-card__wording strong {
-    font-size: clamp(1.1rem, 5vw, 1.55rem);
-  }
-
-  .symbol__core {
-    font-size: 3.2rem;
-  }
-
-  .art__annotation {
-    font-size: .35rem;
-  }
-
-  .art__annotation--top {
-    top: 4%;
-    right: 1%;
-  }
-
-  .art__annotation--bottom {
-    right: 1%;
-    bottom: 3%;
-  }
-
-  .orbital-star {
-    font-size: 13px;
-  }
-
-  .lobby__coordinates {
-    display: none;
-  }
-
-  .lobby-navigation {
-    gap: 6px;
-    width: 100%;
-    margin-top: auto;
-  }
-
-  .lobby-button {
-    flex: 1;
-    min-width: 0;
-    min-height: 42px;
-    gap: 6px;
-    padding: 0 6px;
-    font-size: .49rem;
-    letter-spacing: .06em;
-  }
-
-  .lobby-button__symbol {
-    font-size: .8rem;
-  }
-
-  .lobby__microcopy {
-    gap: 7px;
-    margin-top: 13px;
-    font-size: .35rem;
-    letter-spacing: .13em;
-  }
-
-  .footer {
-    min-height: 25px;
-    gap: 7px;
-    font-size: .32rem;
-    letter-spacing: .07em;
-  }
+@media (max-width:560px) and (orientation:portrait) {
+  :root { --gutter:17px; }
+  .header { min-height:49px; }
+  .brand { gap:8px; }
+  .brand__symbol { font-size:1.4rem; }
+  .brand__name { font-size:.52rem; letter-spacing:.15em; }
+  .header__right { font-size:.42rem; letter-spacing:.1em; }
+  .lobby { justify-content:flex-start; padding-top:3.5vh; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  .hero { display:flex; flex-direction:column; align-items:stretch; margin-top:0; }
+  .hero__copy { padding:0 0 0 2px; }
+  .hero__eyebrow { gap:8px; margin-bottom:12px; font-size:.45rem; letter-spacing:.15em; }
+  .hero__eyebrow span { width:17px; }
+  .hero__title { font-size:clamp(3.45rem,14.2vw,4.8rem); line-height:.79; }
+  .hero__subline { gap:8px; min-height:28px; margin-top:16px; font-size:.5rem; letter-spacing:.12em; }
+  .word-switch { min-width:142px; min-height:28px; }
+  .hero__art { height:min(37vh,310px); min-height:205px; margin-top:-.5vh; }
+  .art__halo { width:min(75vw,320px); }
+  .art__orbit { width:90%; height:54%; }
+  .art__orbit--two { height:39%; }
+  .art__orbit--three { width:70%; height:86%; }
+  .game-card { width:clamp(112px,34vw,153px); padding:5px; }
+  .game-card--back { left:25%; transform:translate(-50%,-50%) rotate(-12deg) scale(.88); }
+  .game-card--front { left:66%; transform:translate(-50%,-50%) rotate(7deg); }
+  .game-card__inner { padding:6px; }
+  .game-card__top,.game-card__bottom { font-size:.3rem; letter-spacing:.1em; }
+  .game-card__caption { font-size:.29rem; letter-spacing:.1em; }
+  .game-card__wording { gap:4px; padding-bottom:6px; }
+  .game-card__wording strong { font-size:clamp(1rem,4.7vw,1.35rem); }
+  .symbol__core { font-size:2.8rem; }
+  .orbital-star { font-size:12px; }
+  .lobby-navigation { gap:6px; width:100%; margin-top:auto; }
+  .lobby-button { min-height:46px; gap:5px; padding:0 5px; font-size:.47rem; letter-spacing:.04em; }
+  .lobby-button__symbol { font-size:.78rem; }
+  .lobby__microcopy { gap:7px; margin-top:11px; font-size:.33rem; letter-spacing:.1em; }
+  .footer { min-height:25px; gap:7px; padding-bottom:env(safe-area-inset-bottom); font-size:.3rem; letter-spacing:.06em; }
 }
-
-/* Very narrow phones */
-
-@media (max-width: 360px) and (orientation: portrait) {
-  .hero__title {
-    font-size: 3.45rem;
-  }
-
-  .hero__art {
-    height: 34vh;
-    min-height: 195px;
-  }
-
-  .game-card {
-    width: 119px;
-  }
-
-  .lobby-button {
-    font-size: .44rem;
-  }
-
-  .footer__centre {
-    display: none;
-  }
+@media (max-width:360px) and (orientation:portrait) {
+  .hero__title { font-size:3.25rem; }
+  .hero__art { height:32vh; min-height:185px; }
+  .game-card { width:108px; }
+  .lobby-button { font-size:.42rem; }
+  .footer__centre { display:none; }
 }
-
-/* Landscape phones */
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .header {
-    min-height: 42px;
-  }
-
-  .lobby {
-    padding-top: 5px;
-    padding-bottom: 5px;
-  }
-
-  .hero {
-    grid-template-columns: .9fr 1.1fr;
-    margin-top: -2vh;
-  }
-
-  .hero__eyebrow {
-    margin-bottom: 9px;
-    font-size: .42rem;
-  }
-
-  .hero__title {
-    font-size: clamp(2.8rem, 10vh, 4.2rem);
-  }
-
-  .hero__subline {
-    min-height: 25px;
-    margin-top: 13px;
-    font-size: .48rem;
-  }
-
-  .word-switch {
-    min-height: 25px;
-  }
-
-  .hero__art {
-    height: 65vh;
-    min-height: 170px;
-    margin-top: -3vh;
-  }
-
-  .game-card {
-    width: clamp(100px, 22vh, 145px);
-  }
-
-  .lobby-navigation {
-    gap: 8px;
-    margin-top: -5px;
-  }
-
-  .lobby-button {
-    min-height: 34px;
-  }
-
-  .lobby__microcopy {
-    margin-top: 6px;
-    font-size: .3rem;
-  }
-
-  .footer {
-    min-height: 21px;
-  }
-
-  .lobby__coordinates {
-    display: none;
-  }
+@media (max-height:500px) and (orientation:landscape) {
+  .header { min-height:40px; }
+  .lobby { padding-top:4px; padding-bottom:calc(4px + env(safe-area-inset-bottom)); }
+  .hero { grid-template-columns:.9fr 1.1fr; margin-top:-1vh; }
+  .hero__eyebrow { margin-bottom:8px; font-size:.4rem; }
+  .hero__title { font-size:clamp(2.7rem,9.5vh,4rem); }
+  .hero__subline { min-height:24px; margin-top:11px; font-size:.45rem; }
+  .word-switch { min-height:24px; }
+  .hero__art { height:62vh; min-height:155px; margin-top:-2vh; }
+  .game-card { width:clamp(94px,19vh,132px); }
+  .lobby-navigation { gap:7px; margin-top:-4px; }
+  .lobby-button { min-height:36px; }
+  .lobby__microcopy { margin-top:5px; font-size:.28rem; }
+  .footer { min-height:20px; }
 }
-
-/* Reduced motion */
-
-@media (prefers-reduced-motion: reduce) {
-  .word-switch__word,
-  .word-switch__word.is-leaving {
-    animation: none;
-  }
-
-  .lobby-button {
-    transition: none;
-  }
+@media (max-height:430px) and (min-width:561px) {
+  .hero__art { height:53vh; min-height:140px; }
+  .hero__title { font-size:clamp(2.5rem,8vh,3.8rem); }
+  .lobby__microcopy { display:none; }
 }
