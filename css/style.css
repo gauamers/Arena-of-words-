@@ -34,8 +34,21 @@
     --radius-sm: .25rem;
     --radius-md: .5rem;
     --ease-ui: 260ms cubic-bezier(.2, .75, .25, 1);
-    --display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-    --ui: Inter, "Segoe UI", Arial, sans-serif;
+    --font-display: "Bodoni 72", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-ui: "Inter", "Geist", "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --type-display: clamp(4.25rem, 7.3vw, 9.5rem);
+    --type-heading: clamp(2.2rem, 4.8vw, 4.8rem);
+    --type-body: clamp(1rem, 1.12vw, 1.16rem);
+    --type-supporting: clamp(.92rem, 1vw, 1.04rem);
+    --type-label: clamp(.74rem, .78vw, .86rem);
+    --leading-display: .92;
+    --leading-body: 1.72;
+    --surface-glass: rgb(15 24 42 / 82%);
+    --surface-raised: rgb(23 34 56 / 92%);
+    --shadow-panel: 0 28px 88px rgb(0 0 0 / 52%), 0 1px 0 rgb(255 255 255 / 7%) inset;
+    --shadow-control: 0 14px 32px rgb(0 0 0 / 24%), 0 1px 0 rgb(255 255 255 / 88%) inset;
+    --ease-enter: 420ms cubic-bezier(.18, .78, .22, 1);
+    --ease-control: 190ms cubic-bezier(.2, .7, .2, 1);
   }
 }
 
