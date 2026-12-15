@@ -74,7 +74,7 @@ check("browser matrix emulates touch and includes desktop-site phone dimensions"
   read("js/responsive-browser-check.js").includes("smartphone desktop-site portrait") &&
   read("js/responsive-browser-check.js").includes("touch foldable near-square"));
 check("modal is bounded by viewport and its content can scroll internally",
-  style.includes("max-height: min(88dvh, 56rem)") &&
+  style.includes("max-height: min(88dvh, 54rem)") &&
   style.includes("overscroll-behavior: contain") && style.includes("overflow: auto"));
 check("global zoom hacks are absent",
   !/^\s*zoom\s*:/mi.test(style + "\n" + responsive) &&
