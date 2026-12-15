@@ -129,6 +129,11 @@
       return context.veryCompact || context.lowHeight ? "COLLAPSE" : "SHOW";
     }
     if (priority === "P3") {
+      if (role === "background") return context.constrained ? "SIMPLIFY" : "SHOW";
+      if (role === "ambient") {
+        if (context.veryCompact) return "HIDE";
+        return context.lowPower && context.constrained ? "SIMPLIFY" : "SHOW";
+      }
       if (context.veryCompact || (context.lowPower && context.constrained)) return "HIDE";
       if (context.constrained) return "SIMPLIFY";
       return "SHOW";
