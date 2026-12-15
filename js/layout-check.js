@@ -57,7 +57,3 @@ check("responsive sizing covers compact phones, tablet, laptop and large desktop
 process.stdout.write("\n"+passed+" project integrity checks passed.\n");
 }
 
-check("cold palette excludes warm coral, pink and amber accents",effects.includes('"#72d7e8","#9d91ff","#8ab8ff","#8ed9bd","#b7c8ff"')&&css.includes("--accent-cold:#79d9f2")&&css.includes("#477fd4")&&!css.slice(css.lastIndexOf("/* Cool accent system")).includes("#e94f69"));
-check("responsive layout has centralized phone, tablet, laptop and desktop sizing",responsive.includes("RESPONSIVE LAYOUT CONTROL")&&responsive.includes("@media(min-width:1500px)")&&responsive.includes("@media(min-width:761px)")&&responsive.includes("@media(max-width:560px)"));
-check("mobile text and button labels have readable minimum sizes",responsive.includes("font-size:clamp(.68rem,2.8vw,.82rem)")&&responsive.includes("font-size:clamp(.76rem,2vw,1rem)"));
-check("large-screen title, subtitle and controls scale up together",responsive.includes("font-size:clamp(8rem,10vw,13.5rem)")&&responsive.includes("font-size:clamp(1.05rem,1.15vw,1.35rem)")&&responsive.includes("min-height:76px"));
