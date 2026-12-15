@@ -38,7 +38,7 @@ check("primary actions precede the lower profile console", html.indexOf("class=\
 check("compact monitor exposes a live session clock", /data-session-time/.test(html) && /class="console__session"/.test(html));
 check("ten-entry local activity ledger is implemented", /MAX_EVENTS\s*=\s*10/.test(profile) && /ooc\.profile\.v1/.test(profile) && /data-activity-list/.test(profile));
 check("activity log removes old entries with an exit animation", /is-leaving/.test(profile) && /log-leave/.test(style));
-check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\\s*\\(error\\)/.test(profile));
+check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\s*\(error\)/.test(profile));
 check("activity API accepts future diagnostic events", profile.includes("window.OutOfContextActivity = Object.freeze") && profile.includes("function record(label)"));
 check("browser smoke checks cover the monitor and external card clasp", browserChecks.includes("session monitor is compact") && browserChecks.includes("card clasp sits outside"));
 check("monitor screen and decorative cards are separate regions", html.indexOf('class="console__screen"') < html.indexOf('class="console__card-clasp"') && !html.slice(html.indexOf('class="console__screen"'), html.indexOf('class="console__card-clasp"')).includes('class="game-card'));
