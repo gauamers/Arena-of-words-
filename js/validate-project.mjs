@@ -41,11 +41,11 @@ check("activity log removes old entries with an exit animation", /is-leaving/.te
 check("profile data stays local and handles storage failures", /localStorage/.test(profile) && /catch\s*\(error\)/.test(profile));
 check("activity API accepts future diagnostic events", profile.includes("window.OutOfContextActivity = Object.freeze") && profile.includes("function record(label)"));
 check("browser smoke checks cover the monitor and external card clasp", browserChecks.includes("session monitor is compact") && browserChecks.includes("card clasp sits outside"));
-check("monitor screen and decorative cards are separate regions", html.indexOf('class="console__screen"') < html.indexOf('class="console__card-clasp"') && !html.slice(html.indexOf('class="console__screen"'), html.indexOf('class="console__card-clasp"')).includes('class="game-card'));
+check("monitor screen and decorative cards are separate regions", html.indexOf('class="console__screen"') < html.indexOf('class="console__card-placement"') && !html.slice(html.indexOf('class="console__screen"'), html.indexOf('class="console__card-placement"')).includes('class="game-card'));
 check("session monitor never fabricates diagnostic results", !/ALL SYSTEMS NORMAL|ALL ANIMATIONS OK|CHECK PASSED/.test(html));
 check("navigation opens are recorded as real activity events", /ooc:activity/.test(lobby) && /activityLabels/.test(lobby));
 check("canvas effect layer is present", /id="effect-canvas"/.test(html));
-check("monitor frame contains an inset screen and external card clasp", /class="console__frame"/.test(html) && /class="console__screen"/.test(html) && /class="console__card-clasp"/.test(html));
+check("monitor frame contains an inset screen and external card accents", html.includes('class="console__frame"') && html.includes('class="console__screen"') && html.includes('console-card--upper-right') && html.includes('console-card--lower-left'));
 check("title and subtitle remain in the hero copy", /id="lobby-title"/.test(html) && /data-rotating-word/.test(html));
 check("dialog has accessible title and description", /aria-labelledby="window-title"/.test(html) && /aria-describedby="window-copy"/.test(html));
 check("safe-area insets are applied independently", /safe-area-inset-left/.test(style) && /safe-area-inset-right/.test(style));
@@ -56,10 +56,10 @@ check("canvas renderer has separate active and idle frame caps", /desktopFps:\s*
 check("renderer caps device pixel ratio for mobile and desktop", /maxDpr:\s*1\.25/.test(config) && /economyDpr:\s*0\.88/.test(config));
 check("renderer uses a reduced, bounded starfield", /desktopStars:\s*44/.test(config) && /mobileStars:\s*22/.test(config) && /adaptiveStars:\s*10/.test(config));
 check("no more than two constellations overlap", /maxConstellations:\s*2/.test(config) && /groupStagger/.test(config));
-check("constellation path has a multi-node structure", /nodes=\[/.test(effects) && /quadraticCurveTo\([\s\S]*?nodes\[1\]/.test(effects) && /lineTo\(nodes\[2\]/.test(effects));
-check("constellations travel from upper-right toward lower-left", /fromX=this\.width\*1\.16/.test(effects) && /toX=-this\.width\*\.18/.test(effects) && /toY/.test(effects));
+check("constellation path contains linked guide stars", effects.includes("drawStar(firstX") && effects.includes("drawStar(secondX"));
+check("constellations travel from upper-right toward lower-left", effects.includes("this.width*1.12") && effects.includes("-this.width*.14") && effects.includes("const toY"));
 check("constellation trajectories vary in diagonal steepness", /dropRatio=profile<\.2\?random\(\.12,\.23\):profile<\.78\?random\(\.24,\.43\):random\(\.44,\.6\)/.test(effects));
-check("comet tails follow the inverse travel direction", /trailX=-unitX/.test(effects) && /trailY=-unitY/.test(effects));
+check("comet tails extend opposite to the direction of travel", effects.includes("const rootX=x-ux*length") && effects.includes("const ux=dx/directionLength"));
 check("constellation has a shaped luminous trail", /createLinearGradient/.test(effects) && /quadraticCurveTo/.test(effects));
 check("comet flame uses a compact tapered path and bounded embers", /flameFlex/.test(effects) && /bezierCurveTo/.test(effects) && /maxTrailParticles/.test(effects));
 check("constellation depth changes scale, brightness and draw order", /depth,scale/.test(effects) && /opacity:\.3\+depth\*\.64/.test(effects) && /groups\.sort\(\(a,b\)=>a\.depth-b\.depth\)/.test(effects));
@@ -68,7 +68,7 @@ check("card reflections are clipped to card surfaces", /\.game-card\{overflow:hi
 check("animation loop uses requestAnimationFrame", /requestAnimationFrame/.test(effects));
 check("constellation renderer avoids expensive canvas blur and shadow filters", !/shadowBlur/.test(effects) && !/c\\.filter=/.test(effects));
 check("renderer adapts quality after sustained slow frames", /frameCost>8/.test(effects) && /slowFrames>=3/.test(effects) && /adaptiveLite=true/.test(effects));
-check("renderer bounds active effects and uses in-place cleanup", /maxConstellations:\\s*2/.test(config) && /groups\\.splice\\(i,1\\)/.test(effects));
+check("renderer bounds active effects and uses in-place cleanup", config.includes("maxConstellations: 2") && effects.includes("this.groups.splice(i,1)"));
 check("animation can be stopped and disposed", /cancelAnimationFrame/.test(effects) && /dispose\(\)/.test(effects));
 check("animation eligibility respects visibility and motion", /document.hidden/.test(eligibility) && /prefers-reduced-motion/.test(eligibility));
 check("sequenced effects support cancellation", /cancel\(\)/.test(transitions) && /this.token/.test(transitions));
